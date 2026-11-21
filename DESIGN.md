@@ -1,6 +1,6 @@
-# DESIGN.md : GAMEPLAY
+# DESIGN.md — GAMEPLAY
 
-Style sombre inspiré des launchers de jeux : grandes cartes arrondies, une couleur d'accent vive, et une fiche de jeu qui prend les couleurs du jeu ouvert. L'accent par défaut est le bleu.
+Un style sombre, comme les launchers de jeux : de grandes cartes arrondies, une couleur vive pour les actions, et une fiche de jeu qui prend la couleur du jeu ouvert. La couleur principale est le bleu.
 
 ## Principes
 - Mobile d'abord : tout doit marcher sur un écran de 375 px de large, puis s'élargir.
