@@ -1,0 +1,110 @@
+# DESIGN.md : GAMEPLAY
+
+Style sombre inspiré des launchers de jeux : grandes cartes arrondies, une couleur d'accent vive, et une fiche de jeu qui prend les couleurs du jeu ouvert. L'accent par défaut est le bleu.
+
+## Principes
+- Mobile d'abord : tout doit marcher sur un écran de 375 px de large, puis s'élargir.
+- Thème sombre uniquement pour le MVP.
+- La lisibilité passe avant la décoration : contraste WCAG AA vérifié pour chaque paire texte / fond.
+- Jamais de couleur en dur dans le code : uniquement les tokens de ce fichier (variables CSS et classes Tailwind qui les utilisent).
+- Une information n'est jamais donnée par la couleur seule : un badge de statut porte toujours son libellé.
+
+## Tokens
+
+### Couleurs de base
+| Token | Valeur | Usage |
+|---|---|---|
+| `background` | `#0B0F17` | Fond de l'appli |
+| `surface` | `#131A26` | Cartes, barre de navigation |
+| `surface-2` | `#1B2433` | Cartes en survol, champs, badges |
+| `border` | `#2A364C` | Séparateurs décoratifs |
+| `border-input` | `#64748B` | Contour des champs de formulaire |
+| `foreground` | `#F1F5F9` | Texte principal |
+| `muted-foreground` | `#94A3B8` | Texte secondaire (sous-titres, dates) |
+| `star` | `#FBBF24` | Étoiles de note |
+| `danger` | `#DC2626` | Bouton de suppression (texte blanc) |
+| `danger-text` | `#F87171` | Messages d'erreur sur fond sombre |
+
+### Accent et thèmes de jeu
+Chaque thème définit quatre valeurs. Le thème `bleu` est celui de l'appli par défaut.
+
+- `accent` : fond des boutons principaux, cercle de progression, élément actif de la navigation
+- `on-accent` : texte posé sur `accent`
+- `accent-text` : texte, icônes et liens d'accent sur fond sombre, anneau de focus
+- `accent-tint` : couleur sombre du dégradé en haut de la fiche d'un jeu
+
+| Thème | `accent` | `on-accent` | `accent-text` | `accent-tint` | Exemple de jeu |
+|---|---|---|---|---|---|
+| bleu | `#2563EB` | `#FFFFFF` | `#60A5FA` | `#0B1A3A` | Par défaut |
+| rouge | `#DC2626` | `#FFFFFF` | `#F87171` | `#3A0D0D` | Red Dead Redemption 2 |
+| rose | `#BE185D` | `#FFFFFF` | `#F472B6` | `#3A0B24` | GTA 6 |
+| orange | `#C2410C` | `#FFFFFF` | `#FB923C` | `#3A1A08` | CS2 |
+| jaune | `#FACC15` | `#0B0F17` | `#FACC15` | `#33270A` | GeoGuessr |
+| vert | `#15803D` | `#FFFFFF` | `#4ADE80` | `#0B2A16` | Minecraft, Football Manager |
+| cyan | `#0E7490` | `#FFFFFF` | `#22D3EE` | `#062A33` | |
+| violet | `#7C3AED` | `#FFFFFF` | `#A78BFA` | `#22103F` | Fortnite |
+
+Mise en œuvre : les quatre valeurs sont des variables CSS (`--accent`, `--on-accent`, `--accent-text`, `--accent-tint`) définies dans `app/globals.css`, une fois par thème, sous un attribut `data-theme="rouge"`, etc. La fiche d'un jeu pose `data-theme` sur son conteneur avec le thème du jeu. Le reste de l'appli utilise `bleu`.
+
+### Typographie
+- Police : Inter, chargée avec `next/font`.
+- Tailles : 12, 14, 16, 20, 24, 32 px. Le texte courant est en 16 px, jamais sous 14 px sauf les mentions secondaires en 12 px.
+- Graisses : 400 pour le texte, 600 pour les titres et les boutons, 700 pour les gros chiffres du tableau de bord.
+
+### Espacements
+Échelle : 4, 8, 12, 16, 24, 32, 48 px. Marge de page : 16 px sur mobile, 32 px sur desktop. Espace entre les cartes : 16 px.
+
+### Rayons
+- `sm` 8 px : badges, petits boutons
+- `md` 12 px : champs, boutons
+- `lg` 20 px : cartes, bandeau, barre de navigation
+- `full` : avatars, boutons ronds, puces de filtre
+
+### Points de rupture
+- Mobile : moins de 768 px (une colonne, navigation en bas de l'écran)
+- Tablette : 768 px (deux colonnes de cartes)
+- Desktop : 1024 px (barre d'icônes à gauche, trois colonnes de cartes)
+
+## Composants
+- **Navigation** : barre d'icônes verticale à gauche sur desktop, barre fixe en bas sur mobile. Liens : Tableau de bord, Bibliothèque, Ajouter un jeu. L'élément actif a un fond `accent`. Chaque icône a un libellé accessible.
+- **En-tête** : « Bonsoir, [pseudo] » (ou « Bonjour » selon l'heure), barre de recherche et bouton de déconnexion.
+- **Button** : variantes `primary` (fond `accent`, texte `on-accent`), `secondary` (fond `surface-2`, texte `foreground`), `ghost` (transparent, texte `accent-text`) et `destructive` (fond `danger`, texte blanc). Hauteur minimale 44 px.
+- **Input et Select** : fond `surface-2`, contour `border-input`, libellé toujours visible au-dessus du champ, message d'erreur en `danger-text` sous le champ.
+- **SearchBar** : champ arrondi (`full`) avec une icône de loupe.
+- **FilterChips** : puces arrondies pour les statuts et les plateformes. Puce active en fond `accent`.
+- **GameCard** : carte `surface` en `lg` avec le nom du jeu, la plateforme, un badge de statut, les heures et les étoiles. Une bande ou un dégradé de la couleur du thème du jeu en haut de la carte. Toute la carte est cliquable vers la fiche.
+- **HeroBanner** : grand bandeau en haut du tableau de bord avec le jeu le plus joué. Dégradé de `accent-tint` vers `surface`, nom du jeu en 32 px, heures et note. Image du jeu en fond quand elle existe (Could, avec RAWG).
+- **StatRing** : cercle de progression qui affiche le total d'heures au centre, trait en `accent`.
+- **StatCard** : petit bloc avec un chiffre en 24 px et un libellé (ex. « 12 · À jouer »).
+- **StatusBadge** : fond `surface-2`, pastille de couleur et libellé du statut (À jouer, En cours, Terminé, En rotation, En pause, Abandonné).
+- **PlatformBadge** : libellé de la plateforme (PC Steam, PC Epic, PS5, Xbox, Switch, Mobile).
+- **StarRating** : cinq étoiles en `star`, avec des demi-étoiles. En lecture, il affiche la note ; en saisie, un clic sur la moitié gauche d'une étoile donne une demi-étoile, la moitié droite une étoile entière. Utilisable au clavier (flèches gauche et droite par pas de 0,5) et annoncé aux lecteurs d'écran (« 2,5 étoiles sur 5 »).
+- **ConfirmDialog** : fenêtre de confirmation avant une suppression, avec « Annuler » et « Supprimer ».
+- **EmptyState**, **Skeleton**, **ErrorState** : voir les états ci-dessous.
+
+## Écrans
+- **Tableau de bord** : HeroBanner, puis StatRing du total d'heures et StatCards par statut, puis la liste des derniers jeux ajoutés ou modifiés en GameCards.
+- **Bibliothèque** : SearchBar, FilterChips (statut et plateforme), grille de GameCards (1 colonne sur mobile, 2 sur tablette, 3 sur desktop).
+- **Fiche d'un jeu** : prend le thème du jeu. Bandeau en dégradé `accent-tint`, nom du jeu, plateforme, statut, heures, StarRating, avis, favori, boutons « Modifier » et « Supprimer ».
+- **Formulaires** (connexion, inscription, ajout, modification) : une colonne, largeur maximale 480 px, bouton principal en bas.
+
+## États
+Chaque liste et chaque écran qui charge des données prévoit trois états :
+- **Vide** : EmptyState avec une icône, une phrase (« Ta bibliothèque est vide ») et un bouton d'action (« Ajouter mon premier jeu »).
+- **Chargement** : Skeleton qui a la forme des cartes, sans texte qui saute.
+- **Erreur** : ErrorState avec un message en `danger-text` et un bouton « Réessayer ».
+
+Les boutons d'envoi passent en état désactivé avec « Enregistrement… » pendant l'envoi pour éviter les doubles clics.
+
+## Accessibilité
+- Contrastes vérifiés (WCAG AA) :
+  - `foreground` sur `background` : 17,5:1 ; sur `surface-2` : 14,2:1
+  - `muted-foreground` sur `background` : 7,5:1 ; sur `surface-2` : 6,1:1
+  - `on-accent` sur `accent` : 4,8:1 au minimum (thème rouge), 5,2:1 pour le bleu
+  - `accent-text` sur `background`, `surface` et `accent-tint` : 6,1:1 au minimum, pour tous les thèmes
+  - `accent` sur `background` (éléments d'interface) : 3,2:1 au minimum
+  - `border-input` sur `surface` : 3,7:1 ; `star` sur `surface` : 10,5:1 ; `danger-text` sur `surface` : 6,3:1
+- Focus clavier toujours visible : anneau de 2 px en `accent-text`.
+- Zones cliquables d'au moins 44 × 44 px sur mobile.
+- Chaque icône seule a un `aria-label`, chaque image a un texte alternatif.
+- Un nouveau thème de jeu n'est ajouté qu'après avoir vérifié ses contrastes avec les mêmes règles.

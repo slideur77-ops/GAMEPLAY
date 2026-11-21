@@ -31,13 +31,14 @@ Il veut savoir en un coup d'œil quels jeux il a et sur quel launcher, suivre o�
 - Données protégées : chaque utilisateur ne voit que sa propre bibliothèque (RLS)
 
 ### Should have
+- Thème visuel par jeu : chaque jeu a une couleur choisie dans la palette de DESIGN.md (bleu, rouge, rose, orange, jaune, vert, cyan, violet), et sa fiche prend cette couleur
 - Afficher les favoris sur le tableau de bord
 - Répartition des jeux par plateforme sur le tableau de bord
 - Filtrer par genre et par favoris
 
 ### Could have
 - Bouton « À quoi je joue ce soir ? » qui tire au hasard un jeu « À jouer »
-- Recherche dans la base RAWG pour remplir la jaquette et le genre automatiquement (API externe, bonus)
+- Recherche dans la base RAWG pour remplir la jaquette et le genre automatiquement (API externe, bonus), et afficher l'image du jeu dans le bandeau de sa fiche
 - Trier la bibliothèque par date d'ajout, par note ou par heures
 
 ### Won't have (this time)
@@ -56,7 +57,7 @@ Il veut savoir en un coup d'œil quels jeux il a et sur quel launcher, suivre o�
 ## Entités métier
 
 - **profiles** : l'utilisateur connecté, relié à `auth.users` de Supabase. Il a un pseudo et il est créé automatiquement à l'inscription.
-- **games** : un jeu, enregistré une seule fois pour tout le monde. Il a un nom et un genre ; la jaquette RAWG viendra plus tard (Could).
+- **games** : un jeu, enregistré une seule fois pour tout le monde. Il a un nom, un genre et un thème de couleur (`bleu` par défaut, Should) ; la jaquette RAWG viendra plus tard (Could).
 - **library_entries** : un jeu dans la bibliothèque d'un utilisateur. Une entrée garde la plateforme, le statut, les heures jouées, la note, l'avis, le favori, la date d'ajout et la date de modification.
 
 Un profil a plusieurs `library_entries`. Chaque `library_entry` pointe vers un seul `game`, et un même `game` peut se trouver dans la bibliothèque de plusieurs utilisateurs.
