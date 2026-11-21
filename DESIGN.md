@@ -88,6 +88,19 @@ Mise en œuvre : les quatre valeurs sont des variables CSS (`--accent`, `--on-ac
 - **Fiche d'un jeu** : prend le thème du jeu. Bandeau en dégradé `accent-tint`, nom du jeu, plateforme, statut, heures, StarRating, avis, favori, boutons « Modifier » et « Supprimer ».
 - **Formulaires** (connexion, inscription, ajout, modification) : une colonne, largeur maximale 480 px, bouton principal en bas.
 
+## Écrans de référence
+Les captures validées sont dans `docs/screens/`. Elles servent de référence visuelle à l'agent : il implémente chaque écran avec les composants et les tokens de ce fichier, sans recopier de code de maquette.
+
+Maquettes mobiles (couleurs et tokens de ce fichier) :
+- Parcours principal : [Accueil](docs/screens/01-accueil.png), [Connexion](docs/screens/02-connexion.png), [Tableau de bord](docs/screens/03-tableau-de-bord.png), [Bibliothèque](docs/screens/04-bibliotheque.png), [Ajouter un jeu](docs/screens/05-ajouter-un-jeu.png), [Fiche d'un jeu](docs/screens/06-fiche-jeu.png)
+- États et interactions : [Vide](docs/screens/07-etat-vide.png), [Chargement](docs/screens/08-etat-chargement.png), [Erreur](docs/screens/09-etat-erreur.png), [Filtres](docs/screens/10-filtres.png), [Aucun résultat](docs/screens/11-aucun-resultat.png), [Suppression](docs/screens/12-suppression.png)
+
+Maquettes desktop : [Tableau de bord](docs/screens/13-tableau-de-bord-desktop.png), [Bibliothèque](docs/screens/14-bibliotheque-desktop.png)
+
+Wireframes basse fidélité (niveaux de gris) : les fichiers `docs/screens/wf-*.png`, pour les six écrans du parcours principal et les états vide, chargement et erreur.
+
+Sur ces maquettes, les jeux, les heures et les notes sont des exemples.
+
 ## États
 Chaque liste et chaque écran qui charge des données prévoit trois états :
 - **Vide** : EmptyState avec une icône, une phrase (« Ta bibliothèque est vide ») et un bouton d'action (« Ajouter mon premier jeu »).
