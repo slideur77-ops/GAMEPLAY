@@ -1,43 +1,48 @@
-# Brief — GAMEPLAY
+# Brief : GAMEPLAY
 
-## Nom provisoire
-GAMEPLAY (sujet fil rouge : GameBacklog)
+## Le projet
+GAMEPLAY, c'est mon projet fil rouge sur le sujet GameBacklog : une appli web pour ranger tous mes jeux au même endroit.
 
-## Utilisateurs cibles
-Joueurs multi-plateformes (PC Steam / Epic, PS5, Xbox, Switch, mobile) qui accumulent les jeux — achetés, récupérés en promo ou gratuits — et ne savent plus ce qu'ils possèdent ni où ils en sont.
-Profil type : joue à des jeux « sans fin » (CS2, Fortnite, Minecraft, GeoGuessr, Football Manager) et à des jeux avec une histoire (GTA 6).
+## Pour qui
+Pour les joueurs comme moi qui ont des jeux un peu partout : Steam, Epic, PS5, Xbox, Switch, mobile. On en achète en promo, on en récupère des gratuits, et au bout d'un moment on ne sait plus trop ce qu'on a.
 
-## Problème à résoudre
-Les joueurs multi-plateformes ne savent plus quels jeux ils possèdent, sur quelle plateforme, ni où ils en sont sur chacun, parce que leur bibliothèque est éparpillée entre plusieurs launchers et consoles. Résultat : ils oublient des jeux, en rachètent ou n'y jouent jamais.
+Moi par exemple, je joue à CS2, Minecraft, Fortnite, Football Manager 27, GeoGuessr et GTA 6. La plupart de ces jeux ne se terminent jamais vraiment, on y revient tout le temps. GTA 6, lui, a une vraie fin.
 
-## Proposition de valeur
-Pour les joueurs qui ont des jeux sur plusieurs plateformes, GAMEPLAY est une bibliothèque personnelle qui réunit tous leurs jeux au même endroit, avec la plateforme, le statut, les heures jouées, une note et un avis. Contrairement aux launchers (Steam, Epic, PlayStation…) qui ne montrent que leurs propres jeux, GAMEPLAY regroupe tout et gère aussi les jeux qui ne se « terminent » jamais grâce au statut « En rotation ».
+## Le problème
+Quand on joue sur plusieurs plateformes, notre bibliothèque est éparpillée entre plein de launchers et de consoles. On oublie des jeux qu'on a, on ne sait plus sur quelle plateforme on les a pris, et on ne sait plus où on en est. Du coup, certains jeux ne sont jamais lancés, et il arrive même qu'on rachète un jeu qu'on avait déjà.
 
-## Fonctionnalités du MVP
-1. Créer un compte, se connecter, se déconnecter
-2. Ajouter, modifier et supprimer un jeu (nom, plateforme, genre, statut, heures jouées, note, avis, favori), en saisie manuelle
-3. Statuts : À jouer · En cours · Terminé · En rotation · En pause · Abandonné
-4. Rechercher un jeu par nom et filtrer par statut et par plateforme
-5. Dashboard : nombre de jeux par statut, total d'heures et jeu le plus joué, derniers jeux ajoutés ou modifiés
+## Ce que l'appli apporte
+GAMEPLAY regroupe tous mes jeux dans une seule liste, peu importe la plateforme. Pour chaque jeu, je vois où je l'ai, où j'en suis, combien d'heures j'y ai passé, la note que je lui donne et ce que j'en pense.
 
-Choix de données : une seule plateforme par jeu (liste fixe : PC Steam, PC Epic, PS5, Xbox, Switch, Mobile), genre en liste fixe (FPS, Battle Royale, Bac à sable, Gestion / Sport, Action-Aventure, Culture / Quiz…).
+Steam ne montre que les jeux Steam, le PlayStation Store que les jeux PlayStation. Ici, tout est réuni. Et comme beaucoup de jeux n'ont pas de fin, j'ai ajouté un statut « En rotation » pour ceux auxquels je reviens régulièrement.
 
-## Pistes pour après le MVP
-- Should : favoris sur le dashboard, répartition par plateforme, filtres par genre et par favoris
-- Could : suggestion « À quoi jouer ? » (jeu « À jouer » tiré au hasard) ; recherche de jeux via l'API RAWG (jaquette et genre remplis automatiquement) — bonus, seulement une fois le MVP fonctionnel
-- Won't have (this time) : amis et profils publics, messagerie, import automatique Steam / Epic / PlayStation, suivi automatique du temps de jeu, rangs et classements en jeu
+## Ce que je veux dans la première version (MVP)
+1. Créer un compte, me connecter et me déconnecter.
+2. Ajouter, modifier et supprimer un jeu. Pour chaque jeu : le nom, la plateforme, le genre, le statut, les heures jouées, une note, un avis et un favori. Je remplis tout à la main.
+3. Choisir un statut parmi : À jouer, En cours, Terminé, En rotation, En pause, Abandonné.
+4. Chercher un jeu par son nom et filtrer ma liste par statut ou par plateforme.
+5. Avoir un tableau de bord avec le nombre de jeux par statut, mon total d'heures, mon jeu le plus joué et mes derniers ajouts.
 
-## Hors périmètre (ne pas faire)
-- Pas de prix, d'alertes promo ni d'achat de jeux
-- Pas de compte administrateur ni de modération
-- Pas d'application mobile native (site responsive uniquement)
+Pour rester simple, chaque jeu a une seule plateforme, que je choisis dans une liste (PC Steam, PC Epic, PS5, Xbox, Switch, Mobile). Pareil pour le genre : FPS, Battle Royale, Bac à sable, Gestion / Sport, Action-Aventure, Culture / Quiz, etc.
 
-## Contraintes
-- Projet individuel, débutant, sur Windows
-- Stack : Next.js (App Router, TypeScript), Tailwind, Supabase (BDD + Auth), GitHub, Vercel
-- Développé avec Claude Code, en mode « l'IA propose, je valide »
-- Socle obligatoire du module : auth, BDD, au moins 2 entités reliées, CRUD, recherche / filtrage, dashboard, responsive, Design System, Git, déploiement
-- Aucun secret (clé API, mot de passe) dans le code ni sur GitHub
+## Si j'ai le temps après
+- Afficher mes favoris et la répartition par plateforme sur le tableau de bord, et pouvoir filtrer par genre ou par favoris.
+- Un bouton « À quoi je joue ce soir ? » qui tire au hasard un jeu « À jouer ».
+- Chercher un jeu dans la base RAWG pour remplir la jaquette et le genre automatiquement. C'est un bonus, je ne le fais que si tout le reste marche.
 
-## Critère de réussite
-J'ai ajouté mes vrais jeux (CS2, Minecraft, Fortnite, FM27, GTA 6, GeoGuessr), je retrouve en moins de 10 secondes ce que j'ai sur chaque plateforme et où j'en suis, et l'application est en ligne sur Vercel.
+Les idées que je garde pour plus tard (pas dans cette version) : les amis et les profils publics, une messagerie, l'import automatique depuis Steam, Epic ou PlayStation, le suivi automatique du temps de jeu et les rangs en jeu.
+
+## Ce que l'appli ne fera pas
+- Pas de prix, d'alertes promo ou d'achat de jeux.
+- Pas de compte administrateur ni de modération.
+- Pas d'appli mobile à télécharger : le site s'adapte au téléphone, ça suffit.
+
+## Mes contraintes
+- Je travaille seul et je débute. Je code sur Windows et sur Mac.
+- J'utilise Next.js avec TypeScript, Tailwind, Supabase pour la base de données et les comptes, GitHub pour le code et Vercel pour la mise en ligne.
+- Je développe avec Claude Code. Il propose, je relis, puis je valide.
+- Je dois couvrir tout le socle du module : comptes, base de données avec au moins deux tables liées, ajout / modification / suppression, recherche et filtres, tableau de bord, affichage mobile, Design System, Git et mise en ligne.
+- Aucun mot de passe ni aucune clé secrète dans le code ou sur GitHub.
+
+## Comment je saurai que c'est réussi
+J'ai ajouté mes vrais jeux (CS2, Minecraft, Fortnite, FM27, GTA 6, GeoGuessr). En moins de 10 secondes, je retrouve ce que j'ai sur chaque plateforme et où j'en suis. Et l'appli est en ligne sur Vercel.
