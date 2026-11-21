@@ -4,7 +4,7 @@ Ce fichier garde une trace des décisions prises avec l'IA : une entrée par tâ
 
 Chaque entrée est datée du cours Projet NoCode & IA auquel elle se rattache.
 
-## 2026-11-23 — Choix du sujet et mini-brief (séance 1)
+## 2026-09-28 — Choix du sujet et mini-brief (séance 1)
 - **Outil** : Claude, en conversation, avec le prompt d'interview du cours (« pose-moi les questions une par une »)
 - **Prompt** : je lui ai donné les supports du cours et je lui ai demandé de m'interviewer pour construire le brief
 - **Résultat** :
@@ -14,7 +14,7 @@ Chaque entrée est datée du cours Projet NoCode & IA auquel elle se rattache.
   - Vérifié que les fonctionnalités couvrent le socle obligatoire du module
 - **Décision** : accepté après mes choix. J'ai pris le sujet GameBacklog et je l'ai appelé GAMEPLAY. J'ai ajouté le statut « En rotation », parce que la plupart de mes jeux n'ont pas de fin. Une seule plateforme par jeu, pour rester simple. Je voulais la recherche automatique de jeux (API RAWG), mais je l'ai mise en bonus, parce que le cours interdit les API externes dans le Must. J'ai ensuite fait reformuler le brief avec des mots plus simples, sans changer le contenu.
 
-## 2026-11-23 — PROJECT.md (séance 2)
+## 2026-09-30 — PROJECT.md (séance 2)
 - **Outil** : Claude, en conversation, avec le prompt de départ de l'atelier (rôle de product owner, questions une par une)
 - **Prompt** : produire PROJECT.md à partir du brief : problème, persona, MoSCoW, hors périmètre, entités, user stories et critères Étant donné / Quand / Alors
 - **Résultat** :
@@ -25,7 +25,7 @@ Chaque entrée est datée du cours Projet NoCode & IA auquel elle se rattache.
   - Le tableau de couverture du socle est complet
 - **Décision** : modifié. Le persona, c'est moi (Matteo, 22 ans, environ 15 h de jeu par semaine sur Steam et Epic). Je n'avais pas compris le modèle de données au début : je l'ai fait réexpliquer avec un exemple, puis j'ai validé deux tables (`games` et `library_entries`, reliées à `profiles`). J'ai changé la note sur 10 en étoiles, puis j'ai ajouté les demi-étoiles. Elles sont stockées en entier de 1 à 10 pour éviter les nombres à virgule.
 
-## 2026-11-23 — DESIGN.md (séance 2)
+## 2026-09-30 — DESIGN.md (séance 2)
 - **Outil** : Claude, en conversation, à partir d'une image d'inspiration (tableau de bord de jeu sombre)
 - **Prompt** : écrire le Design System à partir de l'image : couleurs, police, espacements, rayons, composants, états vide / chargement / erreur, contraste WCAG AA
 - **Résultat** :
@@ -35,7 +35,7 @@ Chaque entrée est datée du cours Projet NoCode & IA auquel elle se rattache.
   - Contraste calculé pour chaque paire texte / fond : tout passe le WCAG AA (au moins 4,8:1 pour le texte des boutons)
 - **Décision** : modifié. J'ai pris le bleu comme couleur principale au lieu du rouge de l'image, donc le fond est bleu nuit au lieu de bordeaux. J'ai ajouté une couleur par jeu (8 couleurs au choix), que la fiche du jeu reprend. L'image du jeu dans le bandeau reste en bonus, avec RAWG. La colonne d'amis, le panier et les téléchargements de l'image sont hors périmètre.
 
-## 2026-11-23 — AGENTS.md et CLAUDE.md (séance 2)
+## 2026-09-30 — AGENTS.md et CLAUDE.md (séance 2)
 - **Outil** : Claude, en conversation (quatre questions, puis rédaction)
 - **Prompt** : définir les règles de travail du coding agent : langue, niveau de délégation, Git, interdits
 - **Résultat** :
@@ -46,7 +46,7 @@ Chaque entrée est datée du cours Projet NoCode & IA auquel elle se rattache.
   - Aucun secret dans les fichiers
 - **Décision** : accepté avec mes ajouts. Code en anglais, interface en français. Niveau 2 du cours : l'agent propose un plan et attend mon accord. Une branche par story ; le push et la fusion, c'est moi. J'ai demandé que le projet reste modulable : je peux changer le design ou ajouter une fonctionnalité, à condition de mettre d'abord le fichier `.md` à jour. Un push de documentation a été bloqué par ma propre règle : j'ai ajouté une exception pour la documentation uniquement, jamais pour le code.
 
-## 2026-11-23 — User flow, wireframes et maquettes (séance 2)
+## 2026-09-30 — User flow, wireframes et maquettes (séance 2)
 - **Outil** : Claude, outil de maquettes Design (pages cliquables)
 - **Prompt** : wireframes des écrans clés avec les états vide, chargement et erreur, puis user flow en Mermaid
 - **Résultat** :
