@@ -65,7 +65,7 @@ Un profil a plusieurs `library_entries`. Chaque `library_entry` pointe vers un s
 Règles sur les données :
 - Un utilisateur ne peut pas avoir deux fois le même jeu sur la même plateforme.
 - À l'ajout, si un jeu du même nom existe déjà dans `games` (sans tenir compte des majuscules), on le réutilise au lieu d'en créer un deuxième.
-- Plateformes (liste fixe) : PC Steam, PC Epic, PS5, Xbox, Switch, Mobile.
+- Plateformes (liste fixe) : PC Steam, PC Epic, PC (autre), PS5, Xbox, Switch, Mobile. « PC (autre) » couvre les jeux PC qui ont leur propre launcher, comme Minecraft ou les jeux Battle.net, Riot et EA.
 - Genres (liste fixe) : FPS, Battle Royale, Bac à sable, Gestion / Sport, Action-Aventure, Culture / Quiz, Autre.
 - Statuts : À jouer, En cours, Terminé, En rotation, En pause, Abandonné. « En rotation » sert aux jeux sans fin auxquels on revient régulièrement (CS2, Fortnite, GeoGuessr).
 - Heures jouées : nombre entier, 0 ou plus.
@@ -133,6 +133,39 @@ Règles sur les données :
 | Fiche d'un jeu | `/library/[id]` | Voir, modifier ou supprimer un jeu |
 
 Parcours principal : Accueil, Connexion, Tableau de bord, Ajouter un jeu, Bibliothèque filtrée, Fiche du jeu.
+
+### User flow
+Le joueur entre par l'accueil (`/`) ou par un lien direct vers une page protégée. Il sort du parcours quand son jeu est enregistré et à jour dans sa bibliothèque. Les branches couvrent la redirection vers la connexion, les identifiants faux, le formulaire invalide, le doublon, le filtre sans résultat et la suppression.
+
+```mermaid
+flowchart TD
+    A(["Entrée : accueil /"]) --> B{"Connecté ?"}
+    Z(["Entrée : lien direct vers /dashboard ou /library"]) --> B
+    B -->|Non| C["/login : Connexion"]
+    C --> D{"Identifiants valides ?"}
+    D -->|Non| E["Message « Email ou mot de passe incorrect »"]
+    E --> C
+    D -->|Oui| F["/dashboard : Tableau de bord"]
+    B -->|Oui| F
+    F --> G["/library/new : Ajouter un jeu"]
+    G --> H{"Formulaire valide ?"}
+    H -->|"Non : nom vide"| I["Erreur sous le champ"]
+    I --> G
+    H -->|Oui| J{"Déjà présent sur cette plateforme ?"}
+    J -->|Oui| K["Message « Déjà dans ta bibliothèque »"]
+    K --> G
+    J -->|Non| L["/library : Bibliothèque"]
+    F --> L
+    L --> M{"Recherche ou filtre"}
+    M -->|Aucun résultat| N["« Aucun jeu pour ce filtre » et bouton Effacer les filtres"]
+    N --> L
+    M -->|Résultats| O["/library/[id] : Fiche du jeu"]
+    O --> P["Modifier statut, heures, note, avis, favori"]
+    P --> Q(["Sortie : jeu à jour dans la bibliothèque"])
+    O --> R{"Supprimer ce jeu ?"}
+    R -->|Annuler| O
+    R -->|Confirmer| L
+```
 
 Chaque liste prévoit trois états : vide, chargement et erreur avec un bouton « Réessayer » (voir DESIGN.md).
 

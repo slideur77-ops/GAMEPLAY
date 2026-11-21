@@ -77,7 +77,7 @@ Mise en œuvre : les quatre valeurs sont des variables CSS (`--accent`, `--on-ac
 - **StatRing** : cercle de progression qui affiche le total d'heures au centre, trait en `accent`.
 - **StatCard** : petit bloc avec un chiffre en 24 px et un libellé (ex. « 12 · À jouer »).
 - **StatusBadge** : fond `surface-2`, pastille de couleur et libellé du statut (À jouer, En cours, Terminé, En rotation, En pause, Abandonné).
-- **PlatformBadge** : libellé de la plateforme (PC Steam, PC Epic, PS5, Xbox, Switch, Mobile).
+- **PlatformBadge** : libellé de la plateforme (PC Steam, PC Epic, PC (autre), PS5, Xbox, Switch, Mobile).
 - **StarRating** : cinq étoiles en `star`, avec des demi-étoiles. En lecture, il affiche la note ; en saisie, un clic sur la moitié gauche d'une étoile donne une demi-étoile, la moitié droite une étoile entière. Utilisable au clavier (flèches gauche et droite par pas de 0,5) et annoncé aux lecteurs d'écran (« 2,5 étoiles sur 5 »).
 - **ConfirmDialog** : fenêtre de confirmation avant une suppression, avec « Annuler » et « Supprimer ».
 - **EmptyState**, **Skeleton**, **ErrorState** : voir les états ci-dessous.

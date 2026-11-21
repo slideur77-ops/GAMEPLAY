@@ -23,7 +23,7 @@ Steam ne montre que les jeux Steam et le PlayStation Store que les jeux PlayStat
 4. Chercher un jeu par son nom et filtrer ma liste par statut ou par plateforme.
 5. Avoir un tableau de bord avec le nombre de jeux par statut, mon total d'heures, mon jeu le plus joué et mes derniers ajouts.
 
-Pour rester simple, chaque jeu a une seule plateforme, que je choisis dans une liste (PC Steam, PC Epic, PS5, Xbox, Switch, Mobile). Pareil pour le genre : FPS, Battle Royale, Bac à sable, Gestion / Sport, Action-Aventure, Culture / Quiz, etc.
+Pour rester simple, chaque jeu a une seule plateforme, que je choisis dans une liste (PC Steam, PC Epic, PC (autre), PS5, Xbox, Switch, Mobile). Pareil pour le genre : FPS, Battle Royale, Bac à sable, Gestion / Sport, Action-Aventure, Culture / Quiz, etc.
 
 ## Si j'ai le temps après
 - Afficher mes favoris et la répartition par plateforme sur le tableau de bord, et pouvoir filtrer par genre ou par favoris.

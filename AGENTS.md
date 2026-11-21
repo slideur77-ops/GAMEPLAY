@@ -48,7 +48,7 @@ Règles de travail pour tout agent de code sur ce dépôt (Claude Code, Codex, C
 - Ne pas supprimer un fichier ni le réécrire entièrement sans mon accord.
 - Ne pas modifier `PROJECT.md`, `DESIGN.md` ou `AGENTS.md` de ta propre initiative. Tu peux me proposer un changement ; tu l'appliques quand je le demande.
 - Ne pas coder de ta propre initiative une fonctionnalité absente de `PROJECT.md`, ni une fonctionnalité listée en « Hors périmètre » ou « Won't have ».
-- Jamais de `git push`, de fusion dans `main` ni de commande Git destructrice (`reset --hard`, `push --force`, `clean -fd`, `checkout .`).
+- Jamais de `git push`, de fusion dans `main` ni de commande Git destructrice (`reset --hard`, `push --force`, `clean -fd`, `checkout .`). Seule exception : les fichiers de documentation (`.md`) modifiés avec Claude en ligne, à ma demande, peuvent être commités et poussés directement sur `main`. Le code n'est jamais concerné par cette exception.
 
 ## Workflow pour chaque tâche
 1. Lire les fichiers de contexte et résumer la tâche en une ou deux phrases.
