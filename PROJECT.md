@@ -67,7 +67,8 @@ Règles sur les données :
 - Plateformes (liste fixe) : PC Steam, PC Epic, PS5, Xbox, Switch, Mobile.
 - Genres (liste fixe) : FPS, Battle Royale, Bac à sable, Gestion / Sport, Action-Aventure, Culture / Quiz, Autre.
 - Statuts : À jouer, En cours, Terminé, En rotation, En pause, Abandonné. « En rotation » sert aux jeux sans fin auxquels on revient régulièrement (CS2, Fortnite, GeoGuessr).
-- Heures jouées : nombre entier, 0 ou plus. Note : de 1 à 5 étoiles, facultative.
+- Heures jouées : nombre entier, 0 ou plus.
+- Note : facultative, de 0,5 à 5 étoiles par demi-étoile (0,5, 1, 1,5… 5). En base, elle est stockée en nombre entier de 1 à 10, où 1 vaut une demi-étoile : 2,5 étoiles donnent 5.
 
 ## User stories (Must)
 - **US-01** : En tant que joueur, je veux créer un compte et me connecter, afin de retrouver ma bibliothèque sur tous mes appareils.
@@ -94,6 +95,7 @@ Règles sur les données :
 ### US-03 : Modifier un jeu
 - Étant donné un jeu dans ma bibliothèque, quand je change son statut en « En rotation » et ses heures en 850 puis enregistre, alors la fiche et la liste affichent les nouvelles valeurs.
 - Étant donné un jeu sans note, quand je clique sur la quatrième étoile puis enregistre, alors le jeu affiche 4 étoiles sur 5 dans la fiche et dans la liste.
+- Étant donné un jeu sans note, quand je clique sur la moitié gauche de la troisième étoile puis enregistre, alors le jeu affiche 2,5 étoiles.
 - Étant donné que je saisis -5 heures, quand j'enregistre, alors un message d'erreur s'affiche et rien n'est modifié.
 - Étant donné que je marque un jeu en favori, quand je reviens sur ma bibliothèque, alors il est signalé comme favori.
 
@@ -147,5 +149,5 @@ Chaque liste prévoit trois états : vide, chargement et erreur avec un bouton �
 ## Décisions et hypothèses
 - Saisie manuelle des jeux pour le MVP. La recherche RAWG reste un bonus, à faire seulement quand le MVP fonctionne.
 - Une seule plateforme par entrée. Si j'ai Minecraft sur PC et sur Switch, ce sont deux entrées.
-- Note en étoiles, de 1 à 5. Heures saisies à la main.
+- Note en étoiles, de 0,5 à 5 avec des demi-étoiles, stockée en entier de 1 à 10 pour éviter les nombres à virgule en base. Heures saisies à la main.
 - Hypothèse à vérifier auprès de trois joueurs : le filtre par plateforme sert plus que la recherche par nom.
