@@ -1,26 +1,60 @@
 @import "tailwindcss";
 
+/* Couleurs de base (DESIGN.md) : thème sombre uniquement */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0B0F17;
+  --surface: #131A26;
+  --surface-2: #1B2433;
+  --border: #2A364C;
+  --border-input: #64748B;
+  --foreground: #F1F5F9;
+  --muted-foreground: #94A3B8;
+  --star: #FBBF24;
+  --danger: #DC2626;
+  --danger-text: #F87171;
+}
+
+/* Thèmes de jeu (DESIGN.md) : bleu par défaut pour toute l'appli */
+:root,
+[data-theme="bleu"] {
+  --accent: #2563EB;
+  --on-accent: #FFFFFF;
+  --accent-text: #60A5FA;
+  --accent-tint: #0B1A3A;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-input: var(--border-input);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-muted-foreground: var(--muted-foreground);
+  --color-star: var(--star);
+  --color-danger: var(--danger);
+  --color-danger-text: var(--danger-text);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-tint: var(--accent-tint);
+
+  /* Rayons (DESIGN.md) ; « full » est déjà fourni par Tailwind */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  /* Typographie (DESIGN.md) : 32 px pour les grands titres */
+  --text-3xl: 2rem;
+
+  /* Largeur maximale du contenu des pages (DESIGN.md) : 1120 px */
+  --container-page: 70rem;
+
+  --font-sans: var(--font-inter);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }

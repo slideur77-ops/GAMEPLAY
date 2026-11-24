@@ -58,3 +58,18 @@ Chaque entrée est datée du cours Projet NoCode & IA auquel elle se rattache.
   - Le parcours est cliquable de bout en bout
   - Captures ouvertes une par une
 - **Décision** : première version refusée, je la trouvais surchargée et mal agencée. La deuxième est minimaliste : une action principale par écran, les filtres dans un panneau, des listes simples, et deux écrans desktop en plus. J'ai gardé une version en gris pour la consigne « basse fidélité ». En plaçant mes jeux, on a vu que Minecraft n'entrait dans aucune plateforme : j'ai ajouté « PC (autre) » dans PROJECT.md, DESIGN.md et brief.md.
+
+## 2026-11-26 — Page statique « Ma bibliothèque » (séance 3)
+- **Outil** : Claude Code, niveau 2 (plan validé avant le code)
+- **Prompt** : réaliser tache.md : page /library avec 6 jeux fictifs, tokens de DESIGN.md, GameCard réutilisable
+- **Résultat** :
+  - app/globals.css, app/layout.tsx
+  - lib/constants.ts, lib/types.ts, lib/games.ts
+  - components/GameCard.tsx, app/library/page.tsx
+  - DESIGN.md (largeur maximale du contenu, 4 colonnes en grand écran)
+  - AGENTS.md (bloc ajouté par next dev)
+- **Vérification** :
+  - npm run lint et npm run build passent
+  - 6 jeux affichés, état vide testé, aucune couleur en dur ni `any`
+  - Affichage vérifié à 375 px et sur desktop
+- **Décision** : Accepté. L'agent a vu que les maquettes avaient une couleur par jeu alors que la tâche demandait du bleu : j'ai choisi de rester sur la tâche et de faire le thème par jeu plus tard. 5 étoiles avec demi-étoiles au lieu du « ★ 4,5 » des maquettes. Liste compacte sur mobile, cartes sur desktop. next dev a ajouté un bloc dans AGENTS.md : je l'ai gardé dans un commit séparé, car il revient à chaque lancement et demande de lire la doc de Next.js 16. Corrigé après vérification visuelle : marges et largeur maximale oubliées sur desktop. DESIGN.md mis à jour : contenu limité à 1120 px, 4 colonnes à partir de 1280 px.
