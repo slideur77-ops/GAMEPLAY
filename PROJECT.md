@@ -26,6 +26,7 @@ Les joueurs qui ont des jeux sur plusieurs plateformes ne savent plus ce qu'ils 
 
 ## Should / Could have
 - S : une couleur de thème par jeu, choisie dans la palette de DESIGN.md ; la fiche du jeu prend cette couleur
+- S : image du jeu par lien : un champ facultatif où je colle l'adresse d'une image (jaquette ou illustration) ; la carte, la fiche et le bandeau du tableau de bord l'affichent. Pas d'API externe.
 - S : favoris et répartition par plateforme sur le tableau de bord
 - S : filtres par genre et par favoris
 - C : bouton « À quoi je joue ce soir ? » qui tire au hasard un jeu « À jouer »
@@ -48,7 +49,7 @@ Les joueurs qui ont des jeux sur plusieurs plateformes ne savent plus ce qu'ils 
 ## Entités métier et relations
 - **profiles** : le joueur connecté, relié à `auth.users` de Supabase. Il a un pseudo. Il est créé tout seul à l'inscription.
 - **games** : un jeu, enregistré une seule fois pour tout le monde. Il a un nom, un genre et une couleur de thème (`bleu` par défaut). La jaquette RAWG viendra plus tard (Could).
-- **library_entries** : un jeu dans la bibliothèque d'un joueur. Elle garde la plateforme, le statut, les heures, la note, l'avis, le favori, la date d'ajout et la date de modification.
+- **library_entries** : un jeu dans la bibliothèque d'un joueur. Elle garde la plateforme, le statut, les heures, la note, l'avis, le favori, le lien de l'image (facultatif, Should), la date d'ajout et la date de modification.
 - Relations : un profil a plusieurs `library_entries`. Chaque `library_entry` pointe vers un seul `game`. Un même `game` peut être dans la bibliothèque de plusieurs joueurs.
 
 Exemple : Minecraft n'existe qu'une fois dans `games`, mais Matteo et un autre joueur ont chacun leur ligne dans `library_entries`, avec leurs propres heures et leur propre note.
@@ -176,3 +177,4 @@ flowchart TD
 - Une seule plateforme par ligne : si j'ai Minecraft sur PC et sur Switch, ça fait deux lignes.
 - Note en étoiles, avec des demi-étoiles. Heures tapées à la main.
 - Hypothèse à vérifier avec trois joueurs : le filtre par plateforme sert plus que la recherche par nom.
+- Image du jeu par lien (Should) : le lien est gardé sur la ligne de chaque joueur (`library_entries`), pas dans le catalogue partagé, pour que personne ne change l'image d'un autre. Le lien doit commencer par `https://` ; sans image, la carte garde le dégradé aux couleurs du jeu. Les images automatiques via RAWG restent un bonus (Could).
