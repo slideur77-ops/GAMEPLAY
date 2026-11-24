@@ -55,3 +55,13 @@ Le code est en anglais (fichiers, composants, variables, tables). Tout ce qui s'
 Si tu n'es pas sûr de quelque chose, pose-moi la question au lieu de deviner.
 
 Si je demande une nouvelle fonctionnalité ou un changement de design : mettre d'abord à jour PROJECT.md ou DESIGN.md (et vérifier le contraste WCAG AA pour une nouvelle couleur), me montrer le changement, puis coder dans une tâche à part. Si je te corrige deux fois sur le même point, propose-moi une nouvelle règle pour ce fichier.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

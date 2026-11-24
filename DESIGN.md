@@ -52,7 +52,7 @@ Mise en œuvre : les quatre valeurs sont des variables CSS (`--accent`, `--on-ac
 - Graisses : 400 pour le texte, 600 pour les titres et les boutons, 700 pour les gros chiffres du tableau de bord.
 
 ### Espacements
-Échelle : 4, 8, 12, 16, 24, 32, 48 px. Marge de page : 16 px sur mobile, 32 px sur desktop. Espace entre les cartes : 16 px.
+Échelle : 4, 8, 12, 16, 24, 32, 48 px. Marge de page : 16 px sur mobile, 32 px sur desktop. Espace entre les cartes : 16 px. Largeur maximale du contenu : 1120 px, centré.
 
 ### Rayons
 - `sm` 8 px : badges, petits boutons
@@ -64,6 +64,7 @@ Mise en œuvre : les quatre valeurs sont des variables CSS (`--accent`, `--on-ac
 - Mobile : moins de 768 px (une colonne, navigation en bas de l'écran)
 - Tablette : 768 px (deux colonnes de cartes)
 - Desktop : 1024 px (barre d'icônes à gauche, trois colonnes de cartes)
+- Grand écran : 1280 px (quatre colonnes de cartes)
 
 ## Composants
 - **Navigation** : barre d'icônes verticale à gauche sur desktop, barre fixe en bas sur mobile. Liens : Tableau de bord, Bibliothèque, Ajouter un jeu. L'élément actif a un fond `accent`. Chaque icône a un libellé accessible.
@@ -84,7 +85,7 @@ Mise en œuvre : les quatre valeurs sont des variables CSS (`--accent`, `--on-ac
 
 ## Écrans
 - **Tableau de bord** : HeroBanner, puis StatRing du total d'heures et StatCards par statut, puis la liste des derniers jeux ajoutés ou modifiés en GameCards.
-- **Bibliothèque** : SearchBar, FilterChips (statut et plateforme), grille de GameCards (1 colonne sur mobile, 2 sur tablette, 3 sur desktop).
+- **Bibliothèque** : SearchBar, FilterChips (statut et plateforme), grille de GameCards (1 colonne sur mobile, 2 sur tablette, 3 sur desktop, 4 à partir de 1280 px).
 - **Fiche d'un jeu** : prend le thème du jeu. Bandeau en dégradé `accent-tint`, nom du jeu, plateforme, statut, heures, StarRating, avis, favori, boutons « Modifier » et « Supprimer ».
 - **Formulaires** (connexion, inscription, ajout, modification) : une colonne, largeur maximale 480 px, bouton principal en bas.
 
