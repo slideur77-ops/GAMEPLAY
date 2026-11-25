@@ -52,7 +52,7 @@ Ce sont les mêmes couleurs que les tokens de DESIGN.md (`background`, `accent` 
 - Réécrire le nom avec une autre police
 
 ## Dans l'appli
-- Favicon et icône : copier `icons/favicon.ico` et `icons/app-icon.svg` dans `app/` (ticket T3).
+- Favicon et icône : copier `icons/favicon.ico`, `icons/favicon.svg` (renommé `icon.svg`) et `icons/app-icon-180.png` (renommé `apple-icon.png`) dans `app/` (ticket T3).
 - Barre de navigation : le symbole seul, avec la couleur du token `accent`.
 - Future version `.exe` : utiliser `icons/app-icon-256.png` et `app-icon-512.png` pour l'icône Windows.
 

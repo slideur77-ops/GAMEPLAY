@@ -67,7 +67,7 @@ Mise en œuvre : les quatre valeurs sont des variables CSS (`--accent`, `--on-ac
 - Grand écran : 1280 px (quatre colonnes de cartes)
 
 ## Composants
-- **Navigation** : barre d'icônes verticale à gauche sur desktop, barre fixe en bas sur mobile. Liens : Tableau de bord, Bibliothèque, Ajouter un jeu. L'élément actif a un fond `accent`. Chaque icône a un libellé accessible.
+- **Navigation** : barre d'icônes verticale à gauche sur desktop, barre fixe en bas sur mobile. Liens : Tableau de bord, Bibliothèque, Ajouter un jeu. L'élément actif a son icône et son libellé en `accent-text` (et un fond `surface-2` sur desktop) ; seul le bouton Ajouter un jeu a un fond `accent`. Chaque icône a un libellé accessible.
 - **En-tête** : « Bonsoir, [pseudo] » (ou « Bonjour » selon l'heure), barre de recherche et bouton de déconnexion.
 - **Button** : variantes `primary` (fond `accent`, texte `on-accent`), `secondary` (fond `surface-2`, texte `foreground`), `ghost` (transparent, texte `accent-text`) et `destructive` (fond `danger`, texte blanc). Hauteur minimale 44 px.
 - **Input et Select** : fond `surface-2`, contour `border-input`, libellé toujours visible au-dessus du champ, message d'erreur en `danger-text` sous le champ.
