@@ -82,3 +82,17 @@ Chaque entrée est datée du cours Projet NoCode & IA auquel elle se rattache.
 - **Vérification** :
   - Le Must ne change pas, et aucune API externe n'est ajoutée avant le bonus
 - **Décision** : ajouté en Should. Ce qui rend mon inspiration belle, ce sont surtout les images des jeux. RAWG (images automatiques) reste un bonus, mais je peux coller moi-même le lien d'une image pour chaque jeu, sans API. Le lien est gardé sur ma ligne de bibliothèque, pas dans le catalogue partagé, pour que personne ne change l'image d'un autre. Il doit commencer par `https://` ; sans image, la carte garde le dégradé. Je le ferai après le CRUD, avec la couleur par jeu.
+
+## 2026-11-25 — Fiche des données et plan de construction (séance 4)
+- **Outil** : Claude, en conversation, à partir des supports de la séance 4
+- **Prompt** : préparer data-model.md et BUILD-PLAN.md à partir de PROJECT.md, au format des générateurs du cours
+- **Résultat** :
+  - data-model.md
+  - BUILD-PLAN.md (8 tickets dans l'ordre du cours)
+  - PROJECT.md (entités, critères US-01 et US-02, décisions)
+  - AGENTS.md (lire data-model.md avant un ticket sur les données, suivre BUILD-PLAN.md)
+- **Vérification** :
+  - Chaque tableau a un identifiant unique, des colonnes claires et une règle d'accès par opération
+  - Un tableau Profils lié aux comptes, créé automatiquement à l'inscription
+  - Les tickets suivent l'ordre données → comptes → CRUD → lien entre entités → recherche → tableau de bord, chacun avec un « terminé quand »
+- **Décision** : modifié par mes choix. Chacun son catalogue : pas de catalogue de jeux partagé, chaque joueur a ses propres jeux. Les règles de sécurité sont plus simples (chacun ne touche qu'à ses données), mais le même jeu existe une fois par joueur. Du coup, le lien de l'image est rangé sur le jeu (`games`) et non plus sur la ligne de bibliothèque comme prévu dans l'entrée précédente. Pseudo obligatoire et unique, demandé à l'inscription. Projet Supabase créé avec l'API activée, l'accès automatique aux nouvelles tables et la RLS activée automatiquement sur chaque nouvelle table. Je n'ai pas relié Supabase au dépôt GitHub : le cours ne le demande pas et les migrations sont exécutées à la main dans le SQL Editor.
