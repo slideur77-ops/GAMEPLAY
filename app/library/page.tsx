@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import GameCard from "@/components/GameCard";
+import { requireUser } from "@/lib/auth";
 import { games } from "@/lib/games";
 
 export const metadata: Metadata = {
   title: "Bibliothèque",
 };
 
-export default function LibraryPage() {
+export default async function LibraryPage() {
+  // Réservé aux membres : sinon, renvoi vers /login (les jeux restent fictifs jusqu'à T4)
+  await requireUser();
+
   const count = games.length;
 
   return (

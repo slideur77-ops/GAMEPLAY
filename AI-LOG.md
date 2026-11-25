@@ -139,3 +139,22 @@ Chaque entrée est datée du cours Projet NoCode & IA auquel elle se rattache.
   - Les couleurs du logo sont celles des tokens de DESIGN.md
   - Aucun texte ni image intégrée dans les SVG
 - **Décision** : trois pistes proposées (A Progression, B Pile, C Cristal). J'ai choisi la C, le cristal de sauvegarde avec une flèche dans la facette : c'est la plus nette en petit et la plus « jeu » sans cliché. Le nom est en Inter Bold, la police de l'appli. Une version petite taille avec une facette plus ouverte sert sous 32 px. Recherche de marque déposée encore à faire avant de rendre l'appli publique.
+
+## 2026-11-25 — T2 : comptes, profil automatique et pages réservées (séance 4)
+- **Outil** : Claude Code, niveau 2 (plan validé avant le code)
+- **Prompt** : réaliser le ticket T2 de BUILD-PLAN.md après lecture de PROJECT.md (US-01, sécurité), data-model.md, DESIGN.md et de la maquette 02-connexion ; proxy de Next 16 et vérification serveur avec getUser()
+- **Résultat** :
+  - supabase/migrations/20261125210555_auth_profiles.sql (fonction « pseudo libre ? », déclencheur qui crée le profil)
+  - proxy.ts, lib/supabase/proxy.ts, lib/auth.ts, lib/actions/auth.ts, lib/validation.ts, lib/types.ts, lib/constants.ts
+  - components/ui/Button.tsx, components/ui/Input.tsx, components/LoginForm.tsx, components/SignUpForm.tsx
+  - app/(auth)/ (/login, /signup), app/dashboard/, app/library/ (page protégée et écrans de chargement), app/globals.css (token max-w-form)
+  - BUILD-PLAN.md (T2 coché)
+- **Vérification** :
+  - npm run lint et npm run build passent, aussi après la correction de l'alerte Date.now()
+  - Déconnecté : /dashboard, /library et /library/123 renvoient vers /login
+  - Inscription : j'arrive sur /dashboard avec « Bonjour, mateo », et le profil apparaît dans profiles
+  - Pseudo « mateo » et « MATEO » refusés avec « Ce pseudo est déjà pris »
+  - Mauvais mot de passe : « Email ou mot de passe incorrect » ; déconnexion : retour à l'accueil
+  - Second compte « matteooo » créé avec son profil
+  - Test direct du déclencheur (inscription envoyée à Supabase sans passer par la vérification du formulaire, pseudo « MATEO ») : Supabase répond « Database error saving new user » (erreur 500, sans code), l'appli affiche « Ce pseudo est déjà pris », et aucun compte n'est créé
+- **Décision** : accepté. Deux contrôles : le proxy fait un tri rapide avec getClaims et renouvelle la session ; chaque page réservée vérifie auprès de Supabase avec getUser(). Le pseudo est vérifié avant de créer le compte (fonction qui répond seulement oui ou non), et le déclencheur annule l'inscription si le profil ne peut pas être créé : jamais de compte sans profil. L'erreur générique « Database error saving new user » est traduite en « Ce pseudo est déjà pris » ; Supabase n'envoie pas de code pour cette erreur, donc l'appli reconnaît le texte du message. Mot de passe de 8 caractères minimum, dans l'appli et dans Supabase. La déconnexion ne concerne que l'appareil utilisé. Corrigé après mes tests : en mode dev, Next affichait « Blocking Route » sur /dashboard, parce que Supabase lit l'heure (Date.now()) pour savoir si le badge de connexion a expiré pendant que Next préparait la page à l'avance. Ajout de `await connection()` dans requireUser() : la vérification attend toujours une vraie visite. J'ai écarté `"use cache: private"`, qui aurait gardé le résultat 5 minutes sans refaire getUser(). « Confirm email » est désactivé dans Supabase pour arriver directement sur /dashboard : **la confirmation d'email est à réactiver avant de rendre l'appli publique** (il faudra alors une page qui reçoit le lien de confirmation).

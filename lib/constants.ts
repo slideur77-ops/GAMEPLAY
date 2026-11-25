@@ -21,6 +21,12 @@ export const GENRE_LABELS = {
   other: "Autre",
 } as const;
 
+// Comptes (data-model.md) : pseudo de 3 à 20 caractères, mot de passe de 8 caractères minimum
+// (le même minimum est réglé dans Supabase).
+export const USERNAME_MIN_LENGTH = 3;
+export const USERNAME_MAX_LENGTH = 20;
+export const PASSWORD_MIN_LENGTH = 8;
+
 export const STATUS_LABELS = {
   to_play: "À jouer",
   playing: "En cours",

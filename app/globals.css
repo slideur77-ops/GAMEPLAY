@@ -51,6 +51,9 @@
   /* Largeur maximale du contenu des pages (DESIGN.md) : 1120 px */
   --container-page: 70rem;
 
+  /* Largeur maximale des formulaires (DESIGN.md) : 480 px */
+  --container-form: 30rem;
+
   --font-sans: var(--font-inter);
 }
 
