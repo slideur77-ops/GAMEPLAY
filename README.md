@@ -14,6 +14,7 @@ Projet du module Projet NoCode & IA (Bachelor 2).
 - [BUILD-PLAN.md](BUILD-PLAN.md) : les tickets de construction, dans l'ordre
 - [taches/](taches/) : les fichiers de tâche donnés au coding agent
 - [docs/screens/](docs/screens/) : wireframes et maquettes
+- [docs/brand/](docs/brand/CHARTE.md) : logo et charte graphique
 
 ## Stack
 Next.js (App Router, TypeScript), Tailwind CSS, Supabase, GitHub, Vercel.

@@ -127,3 +127,15 @@ Chaque entrée est datée du cours Projet NoCode & IA auquel elle se rattache.
   - À la racine, il ne reste que les fichiers demandés par le cours
   - Le MVP et les tickets T2 à T8 ne changent pas
 - **Décision** : je voulais faire directement une application `.exe` qui détecte mes jeux toute seule. Le cours note une application web en ligne, donc je garde l'ordre : d'abord la v1 web (tickets T2 à T8, puis mise en ligne), ensuite la v2 `.exe` qui emballe la même appli. La détection automatique des jeux installés n'est possible que dans un `.exe`. Pour les images façon Red Dead Redemption 2, piste SteamGridDB. Mes inspirations et ressources sont dans DESIGN.md. À éviter : manettes, pixel art, néon.
+
+## 2026-11-25 — Logo et charte graphique (séance 4)
+- **Outil** : Claude, en conversation, avec un skill de création de logo
+- **Prompt** : créer un logo symbole et une charte graphique complète ; mots de la marque : premium, joueur, rapide ; à éviter : manettes, pixel art, néon
+- **Résultat** :
+  - docs/brand/ (logos SVG et PNG, icônes, favicon, planche charte-graphique.png, CHARTE.md)
+  - DESIGN.md (section « Logo et charte graphique »), README.md, BUILD-PLAN.md (T3 utilise le logo)
+- **Vérification** :
+  - Chaque version affichée et regardée de 512 px à 16 px, sur fond clair, sombre et bleu
+  - Les couleurs du logo sont celles des tokens de DESIGN.md
+  - Aucun texte ni image intégrée dans les SVG
+- **Décision** : trois pistes proposées (A Progression, B Pile, C Cristal). J'ai choisi la C, le cristal de sauvegarde avec une flèche dans la facette : c'est la plus nette en petit et la plus « jeu » sans cliché. Le nom est en Inter Bold, la police de l'appli. Une version petite taille avec une facette plus ouverte sert sous 32 px. Recherche de marque déposée encore à faire avant de rendre l'appli publique.

@@ -149,3 +149,10 @@ Ressources :
 - microinteractions.dev : idées de micro-interactions
 - pierre.computer/writing/on-drawing-icons : comment dessiner des icônes cohérentes
 - d3motion.pro/resources : animations et graphiques
+
+## Logo et charte graphique
+Le logo et la charte complète sont dans `docs/brand/` : lire `docs/brand/CHARTE.md` avant toute tâche qui affiche le logo (barre de navigation, page d'accueil, favicon, icône de l'appli).
+- Symbole : un cristal de sauvegarde dont la facette cache une flèche vers l'avant.
+- Couleurs du logo : Bleu GAMEPLAY `#2563EB`, Nuit `#0B0F17`, Blanc `#F1F5F9`, Bleu clair `#60A5FA` (les mêmes que les tokens ci-dessus).
+- Nom en Inter Bold, capitales, espacement +10 %.
+- En dessous de 32 px : `gameplay-symbol-small.svg` ou le favicon.
