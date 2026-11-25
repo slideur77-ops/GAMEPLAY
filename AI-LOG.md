@@ -82,3 +82,20 @@ Chaque entrée est datée du cours Projet NoCode & IA auquel elle se rattache.
 - **Vérification** :
   - Le Must ne change pas, et aucune API externe n'est ajoutée avant le bonus
 - **Décision** : ajouté en Should. Ce qui rend mon inspiration belle, ce sont surtout les images des jeux. RAWG (images automatiques) reste un bonus, mais je peux coller moi-même le lien d'une image pour chaque jeu, sans API. Le lien est gardé sur ma ligne de bibliothèque, pas dans le catalogue partagé, pour que personne ne change l'image d'un autre. Il doit commencer par `https://` ; sans image, la carte garde le dégradé. Je le ferai après le CRUD, avec la couleur par jeu.
+
+## 2026-11-25 — T1 : brancher Supabase et créer les tableaux (séance 4)
+- **Outil** : Claude Code, niveau 2 (plan validé avant le code)
+- **Prompt** : réaliser le ticket T1 de BUILD-PLAN.md après lecture de data-model.md : clients Supabase, .env.example, migration SQL avec RLS
+- **Résultat** :
+  - package.json, package-lock.json (@supabase/supabase-js 2.119.2, @supabase/ssr 0.12.7)
+  - .gitignore (`!.env.example`), .env.example
+  - lib/supabase/client.ts, lib/supabase/server.ts
+  - supabase/migrations/20261125011359_create_tables.sql
+  - BUILD-PLAN.md (T1 coché)
+- **Vérification** :
+  - Script entier relu en conversation avant de l'exécuter dans Supabase
+  - Migration exécutée dans le SQL Editor : 3 tableaux, RLS activée partout, 10 règles d'accès
+  - Test de connexion avec la clé publique : un visiteur non connecté est refusé sur les 3 tableaux (permission denied)
+  - `.env.local` ignoré par Git, aucune clé dans le code
+  - npm run lint et npm run build passent
+- **Décision** : accepté. Chacun son catalogue, comme dans data-model.md. Pseudo unique en ignorant les majuscules. Listes fixes en texte avec une règle de vérification plutôt qu'un type enum, plus simple à modifier. Le propriétaire vient toujours du compte connecté (`auth.uid()`), jamais du formulaire. En relisant la migration, une autre session de Claude Code (dans VS Code) a proposé d'ajouter un `revoke` pour les visiteurs non connectés (anon) : je l'ai accepté, c'est un deuxième verrou en plus de la RLS. L'agent a d'abord installé Supabase au mauvais endroit (dans le dossier de Next, parce que son terminal était resté dans la doc) : réparé avec `npm ci`, puis réinstallé à la racine du projet. La création automatique du profil et le proxy viendront en T2.

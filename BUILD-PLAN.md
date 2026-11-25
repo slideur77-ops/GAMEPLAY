@@ -1,7 +1,7 @@
 # BUILD-PLAN.md — GAMEPLAY
 
 ## Tickets ordonnés
-- [ ] T1 — Brancher Supabase et créer les tableaux (profils, jeux, ma bibliothèque) avec la sécurité par ligne — terminé quand les 3 tableaux sont visibles dans Supabase, que la sécurité est activée partout, et que `.env.local` n'apparaît pas dans `git status`
+- [x] T1 — Brancher Supabase et créer les tableaux (profils, jeux, ma bibliothèque) avec la sécurité par ligne — terminé quand les 3 tableaux sont visibles dans Supabase, que la sécurité est activée partout, et que `.env.local` n'apparaît pas dans `git status`
 - [ ] T2 — Inscription (avec pseudo), connexion, déconnexion, profil automatique, pages réservées aux membres — terminé quand un nouveau compte crée son profil, qu'un pseudo déjà pris est refusé, et que /dashboard et /library renvoient vers /login si je suis déconnecté
 - [ ] T3 — Navigation et page d'accueil (barre en bas sur mobile, barre à gauche sur desktop, page / refaite) — terminé quand je passe d'une page à l'autre sur mobile et sur desktop, et que la page d'accueil suit DESIGN.md
 - [ ] T4 — Ajouter et lister mes jeux (US-02, la liste de /library vient de Supabase) — terminé quand un jeu ajouté apparaît dans /library et dans Supabase, avec les états chargement, vide, erreur et succès
