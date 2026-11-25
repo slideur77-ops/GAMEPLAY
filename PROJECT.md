@@ -47,16 +47,17 @@ Les joueurs qui ont des jeux sur plusieurs plateformes ne savent plus ce qu'ils 
 - Rien de ce qui est listé dans « Won't have »
 
 ## Entités métier et relations
-- **profiles** : le joueur connecté, relié à `auth.users` de Supabase. Il a un pseudo. Il est créé tout seul à l'inscription.
-- **games** : un jeu, enregistré une seule fois pour tout le monde. Il a un nom, un genre et une couleur de thème (`bleu` par défaut). La jaquette RAWG viendra plus tard (Could).
-- **library_entries** : un jeu dans la bibliothèque d'un joueur. Elle garde la plateforme, le statut, les heures, la note, l'avis, le favori, le lien de l'image (facultatif, Should), la date d'ajout et la date de modification.
-- Relations : un profil a plusieurs `library_entries`. Chaque `library_entry` pointe vers un seul `game`. Un même `game` peut être dans la bibliothèque de plusieurs joueurs.
+- **profiles** : le joueur connecté, relié à `auth.users` de Supabase. Il a un pseudo obligatoire et unique, demandé à l'inscription. Le profil est créé tout seul à l'inscription.
+- **games** : un jeu de MON catalogue. Chaque joueur a son propre catalogue : il n'y a pas de catalogue partagé. Un jeu a un nom, un genre, une couleur de thème (`bleu` par défaut, Should) et un lien d'image (facultatif, Should).
+- **library_entries** : un jeu sur une plateforme précise. Elle garde la plateforme, le statut, les heures, la note, l'avis, le favori, la date d'ajout et la date de modification.
+- Relations : un profil a plusieurs `games` (un-à-plusieurs). Un `game` a une ou plusieurs `library_entries`, une par plateforme (un-à-plusieurs).
 
-Exemple : Minecraft n'existe qu'une fois dans `games`, mais Matteo et un autre joueur ont chacun leur ligne dans `library_entries`, avec leurs propres heures et leur propre note.
+Exemple : Matteo a Minecraft une seule fois dans ses `games`. S'il l'a sur PC et sur Switch, il a deux lignes dans `library_entries`, chacune avec ses heures, son statut et sa note. Un autre joueur qui ajoute Minecraft a son propre « Minecraft », sans lien avec celui de Matteo.
 
 Règles sur les données :
 - Un joueur ne peut pas avoir deux fois le même jeu sur la même plateforme.
-- À l'ajout, si un jeu du même nom existe déjà dans `games` (majuscules ignorées), on le réutilise au lieu d'en créer un deuxième.
+- À l'ajout, si j'ai déjà un jeu du même nom dans mes `games` (majuscules ignorées), on le réutilise au lieu d'en créer un deuxième.
+- Chaque joueur ne voit et ne modifie que ses propres `games` et `library_entries`.
 - Plateformes (liste fixe) : PC Steam, PC Epic, PC (autre), PS5, Xbox, Switch, Mobile. « PC (autre) » sert aux jeux PC qui ont leur propre launcher, comme Minecraft ou les jeux Battle.net, Riot et EA.
 - Genres (liste fixe) : FPS, Battle Royale, Bac à sable, Gestion / Sport, Action-Aventure, Culture / Quiz, Autre.
 - Statuts : À jouer, En cours, Terminé, En rotation, En pause, Abandonné. « En rotation » sert aux jeux sans fin auxquels on revient souvent (CS2, Fortnite, GeoGuessr).
@@ -75,7 +76,8 @@ Règles sur les données :
 ## Critères d'acceptation clés
 
 ### US-01 — Compte et connexion
-- Étant donné que je n'ai pas de compte, quand je m'inscris avec un email et un mot de passe valides, alors mon compte et mon profil sont créés et j'arrive sur /dashboard.
+- Étant donné que je n'ai pas de compte, quand je m'inscris avec un pseudo, un email et un mot de passe valides, alors mon compte et mon profil sont créés et j'arrive sur /dashboard.
+- Étant donné que le pseudo « matteo » est déjà pris, quand je m'inscris avec ce pseudo, alors le message « Ce pseudo est déjà pris » s'affiche et aucun compte n'est créé.
 - Étant donné que je me trompe de mot de passe, quand je valide, alors le message « Email ou mot de passe incorrect » s'affiche et je reste sur /login.
 - Étant donné que je suis connecté, quand je clique sur « Se déconnecter », alors je reviens à l'accueil et /dashboard n'est plus accessible.
 
@@ -83,7 +85,7 @@ Règles sur les données :
 - Étant donné que je suis connecté, quand je remplis le nom, la plateforme, le genre et le statut puis valide, alors le jeu apparaît dans ma bibliothèque.
 - Étant donné que CS2 est déjà dans ma bibliothèque sur PC Steam, quand je l'ajoute encore sur PC Steam, alors le message « Déjà dans ta bibliothèque » s'affiche et rien n'est créé.
 - Étant donné que le nom est vide, quand je valide, alors un message d'erreur s'affiche sous le champ et rien n'est enregistré.
-- Étant donné que Minecraft existe déjà dans `games`, quand j'ajoute « minecraft », alors ma ligne pointe vers ce jeu et aucun doublon n'est créé dans `games`.
+- Étant donné que j'ai déjà Minecraft sur PC (autre), quand j'ajoute « minecraft » sur Switch, alors une nouvelle ligne est créée pour la Switch et aucun doublon de Minecraft n'est créé dans mes `games`.
 
 ### US-03 — Modifier un jeu
 - Étant donné un jeu de ma bibliothèque, quand je mets le statut « En rotation » et 850 heures puis j'enregistre, alors la fiche et la liste montrent les nouvelles valeurs.
@@ -177,4 +179,6 @@ flowchart TD
 - Une seule plateforme par ligne : si j'ai Minecraft sur PC et sur Switch, ça fait deux lignes.
 - Note en étoiles, avec des demi-étoiles. Heures tapées à la main.
 - Hypothèse à vérifier avec trois joueurs : le filtre par plateforme sert plus que la recherche par nom.
-- Image du jeu par lien (Should) : le lien est gardé sur la ligne de chaque joueur (`library_entries`), pas dans le catalogue partagé, pour que personne ne change l'image d'un autre. Le lien doit commencer par `https://` ; sans image, la carte garde le dégradé aux couleurs du jeu. Les images automatiques via RAWG restent un bonus (Could).
+- Chacun son catalogue : pas de catalogue de jeux partagé. Chaque joueur crée et modifie ses propres jeux. Les règles de sécurité sont plus simples (chacun ne touche qu'à ses données), et personne ne peut changer le jeu d'un autre. Le même jeu peut donc exister une fois par joueur.
+- Pseudo obligatoire et unique, demandé à l'inscription.
+- Image du jeu par lien (Should) : le lien est gardé sur le jeu (`games`), qui appartient au joueur. Le lien doit commencer par `https://` ; sans image, la carte garde le dégradé aux couleurs du jeu. Les images automatiques via RAWG restent un bonus (Could).

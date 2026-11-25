@@ -1,0 +1,31 @@
+# BUILD-PLAN.md — GAMEPLAY
+
+## Tickets ordonnés
+- [ ] T1 — Brancher Supabase et créer les tableaux (profils, jeux, ma bibliothèque) avec la sécurité par ligne — terminé quand les 3 tableaux sont visibles dans Supabase, que la sécurité est activée partout, et que `.env.local` n'apparaît pas dans `git status`
+- [ ] T2 — Inscription (avec pseudo), connexion, déconnexion, profil automatique, pages réservées aux membres — terminé quand un nouveau compte crée son profil, qu'un pseudo déjà pris est refusé, et que /dashboard et /library renvoient vers /login si je suis déconnecté
+- [ ] T3 — Navigation et page d'accueil (barre en bas sur mobile, barre à gauche sur desktop, page / refaite) — terminé quand je passe d'une page à l'autre sur mobile et sur desktop, et que la page d'accueil suit DESIGN.md
+- [ ] T4 — Ajouter et lister mes jeux (US-02, la liste de /library vient de Supabase) — terminé quand un jeu ajouté apparaît dans /library et dans Supabase, avec les états chargement, vide, erreur et succès
+- [ ] T5 — Modifier et supprimer un jeu (US-03, US-04, fiche /library/[id], étoiles, favori) — terminé quand les modifications sont gardées après rechargement et que la suppression demande une confirmation
+- [ ] T6 — Un jeu sur plusieurs plateformes (lien entre les jeux et ma bibliothèque) — terminé quand ajouter Minecraft sur Switch réutilise mon Minecraft existant et que la même plateforme en double est refusée
+- [ ] T7 — Recherche par nom et filtres par statut et plateforme (US-05, US-06) — terminé quand les critères sont dans l'adresse de la page, restent après rechargement, et que « Aucun jeu pour ce filtre » s'affiche si rien ne correspond
+- [ ] T8 — Tableau de bord (US-07) — terminé quand les compteurs par statut, le total d'heures, le jeu le plus joué et les derniers jeux correspondent aux données de Supabase, et sont à zéro pour un second compte
+
+Ensuite (Should, une fois le MVP fini) : couleur de thème par jeu, image du jeu par lien, favoris et répartition par plateforme sur le tableau de bord.
+
+## Comment je vérifie chaque ticket
+- Dans le navigateur : la fonctionnalité marche, sur mobile (375 px) et sur desktop
+- Dans Supabase (Table Editor) : les données sont bien rangées, rien de manquant ni d'inventé
+- Avec un second compte : je ne vois jamais les jeux de l'autre
+- `npm run lint` puis `npm run build` passent sans erreur
+- `git status` et `git diff` : seulement les fichiers prévus, aucun `.env.local`
+
+## Mon modèle de message de sauvegarde (commit)
+`feat: T4 ajouter et lister mes jeux` (type `feat`, `fix` ou `docs`, puis le numéro du ticket et ce qu'il fait)
+
+## Ma définition de « terminé » commune à tous les tickets
+- Le critère « terminé quand » du ticket est vérifié dans le navigateur
+- Les critères d'acceptation de PROJECT.md concernés sont vérifiés
+- Lint et build passent
+- Aucune clé secrète dans le code ni sur GitHub
+- Un commit par ticket, sur sa propre branche, fusionné dans `main`
+- Une entrée dans AI-LOG.md, et le ticket coché dans ce fichier
