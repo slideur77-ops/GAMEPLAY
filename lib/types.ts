@@ -20,3 +20,19 @@ export type Game = {
   hoursPlayed: number;
   rating: Rating | null;
 };
+
+// Champs des formulaires de compte
+export type SignUpField = "username" | "email" | "password";
+export type SignInField = "email" | "password";
+
+export type SignUpValues = Record<SignUpField, string>;
+export type SignInValues = Record<SignInField, string>;
+
+// Un message d'erreur par champ (affiché sous le champ)
+export type FieldErrors<Field extends string> = Partial<Record<Field, string>>;
+
+// Réponse d'une Server Action de formulaire : erreurs par champ et erreur générale
+export type FormState<Field extends string> = {
+  fieldErrors: FieldErrors<Field>;
+  formError?: string;
+};
