@@ -14,13 +14,63 @@
   --danger-text: #F87171;
 }
 
-/* Thèmes de jeu (DESIGN.md) : bleu par défaut pour toute l'appli */
+/* Thèmes de jeu (DESIGN.md) : bleu par défaut pour toute l'appli.
+   Un élément qui porte data-theme="vert" (par exemple) prend les couleurs de ce thème. */
 :root,
 [data-theme="bleu"] {
   --accent: #2563EB;
   --on-accent: #FFFFFF;
   --accent-text: #60A5FA;
   --accent-tint: #0B1A3A;
+}
+
+[data-theme="rouge"] {
+  --accent: #DC2626;
+  --on-accent: #FFFFFF;
+  --accent-text: #F87171;
+  --accent-tint: #3A0D0D;
+}
+
+[data-theme="rose"] {
+  --accent: #BE185D;
+  --on-accent: #FFFFFF;
+  --accent-text: #F472B6;
+  --accent-tint: #3A0B24;
+}
+
+[data-theme="orange"] {
+  --accent: #C2410C;
+  --on-accent: #FFFFFF;
+  --accent-text: #FB923C;
+  --accent-tint: #3A1A08;
+}
+
+[data-theme="jaune"] {
+  --accent: #FACC15;
+  --on-accent: #0B0F17;
+  --accent-text: #FACC15;
+  --accent-tint: #33270A;
+}
+
+[data-theme="vert"] {
+  --accent: #15803D;
+  --on-accent: #FFFFFF;
+  --accent-text: #4ADE80;
+  --accent-tint: #0B2A16;
+}
+
+[data-theme="cyan"] {
+  --accent: #0E7490;
+  --on-accent: #FFFFFF;
+  --accent-text: #22D3EE;
+  --accent-tint: #062A33;
+}
+
+[data-theme="violet"] {
+  --accent: #7C3AED;
+  --on-accent: #FFFFFF;
+  --accent-text: #A78BFA;
+  --accent-tint: #22103F;
 }
 
 @theme inline {

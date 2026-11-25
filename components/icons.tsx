@@ -1,0 +1,66 @@
+import type { ReactNode } from "react";
+
+// Icônes simples, dessinées à la main dans le même style : trait de 2 px, bouts arrondis.
+// Elles prennent la couleur du texte (currentColor) et sont cachées aux lecteurs d'écran :
+// le lien ou le bouton qui les contient porte toujours un libellé.
+
+type IconProps = {
+  className?: string;
+};
+
+function IconBase({ className, children }: IconProps & { children: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      {children}
+    </svg>
+  );
+}
+
+// Maison : Accueil (tableau de bord)
+export function HomeIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <path d="M4 10 12 3.5 20 10v9.5a1 1 0 0 1-1 1h-4.5V15h-5v5.5H5a1 1 0 0 1-1-1z" />
+    </IconBase>
+  );
+}
+
+// Grille de 4 carrés : Bibliothèque
+export function LibraryIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+    </IconBase>
+  );
+}
+
+// Plus : Ajouter un jeu
+export function PlusIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <path d="M12 5v14M5 12h14" />
+    </IconBase>
+  );
+}
+
+// Silhouette : avatar quand le pseudo n'a pas pu être lu
+export function UserIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <circle cx="12" cy="8.5" r="3.5" />
+      <path d="M5 20a7 7 0 0 1 14 0" />
+    </IconBase>
+  );
+}

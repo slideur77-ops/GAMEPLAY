@@ -2,6 +2,8 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Pages réservées aux membres, et pages réservées aux visiteurs non connectés.
+// L'accueil (/) est aussi pour les visiteurs : un membre connecté part sur /dashboard
+// (parcours de PROJECT.md).
 const MEMBER_ROUTES = ["/dashboard", "/library"];
 const GUEST_ROUTES = ["/login", "/signup"];
 
@@ -55,7 +57,10 @@ export async function updateSession(request: NextRequest) {
   let response: NextResponse;
   if (!isSignedIn && matchesRoute(pathname, MEMBER_ROUTES)) {
     response = NextResponse.redirect(new URL("/login", request.url));
-  } else if (isSignedIn && matchesRoute(pathname, GUEST_ROUTES)) {
+  } else if (
+    isSignedIn &&
+    (pathname === "/" || matchesRoute(pathname, GUEST_ROUTES))
+  ) {
     response = NextResponse.redirect(new URL("/dashboard", request.url));
   } else {
     response = NextResponse.next({ request });

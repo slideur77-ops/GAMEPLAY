@@ -8,7 +8,11 @@ export default function LibraryLoading() {
           Chargement…
         </p>
         <div aria-hidden="true">
-          <div className="mb-6 h-10 w-48 animate-pulse rounded-md bg-surface" />
+          {/* Même forme que l'en-tête : le titre à gauche, l'avatar à droite */}
+          <div className="mb-6 flex items-center justify-between gap-4">
+            <div className="h-10 w-48 animate-pulse rounded-md bg-surface" />
+            <div className="size-11 shrink-0 animate-pulse rounded-full bg-surface" />
+          </div>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {[1, 2, 3].map((item) => (
               <div key={item} className="h-20 animate-pulse rounded-lg bg-surface md:h-44" />
