@@ -36,6 +36,7 @@ Ensuite (Should, une fois le MVP fini) : couleur de thème par jeu, image du jeu
 - [ ] Aucune clé secrète dans le code ni dans l'historique Git
 - [ ] Variables d'environnement ajoutées dans Vercel, déploiement testé sur l'URL publique
 - [ ] README.md complété : installation, lancement, lien de l'appli en ligne
+- [ ] Réactiver « Confirm email » dans Supabase (Authentication → Sign In / Providers), désactivé pendant le développement en T2
 - [ ] AI-LOG.md à jour
 
 ## Après le MVP
