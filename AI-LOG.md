@@ -73,3 +73,12 @@ Chaque entrée est datée du cours Projet NoCode & IA auquel elle se rattache.
   - 6 jeux affichés, état vide testé, aucune couleur en dur ni `any`
   - Affichage vérifié à 375 px et sur desktop
 - **Décision** : Accepté. L'agent a vu que les maquettes avaient une couleur par jeu alors que la tâche demandait du bleu : j'ai choisi de rester sur la tâche et de faire le thème par jeu plus tard. 5 étoiles avec demi-étoiles au lieu du « ★ 4,5 » des maquettes. Liste compacte sur mobile, cartes sur desktop. next dev a ajouté un bloc dans AGENTS.md : je l'ai gardé dans un commit séparé, car il revient à chaque lancement et demande de lire la doc de Next.js 16. Corrigé après vérification visuelle : marges et largeur maximale oubliées sur desktop. DESIGN.md mis à jour : contenu limité à 1120 px, 4 colonnes à partir de 1280 px.
+
+## 2026-11-26 — Image du jeu par lien (séance 3)
+- **Outil** : Claude, en conversation
+- **Prompt** : comparer la page /library avec mon image d'inspiration et voir comment s'en rapprocher sans casser la méthode du cours
+- **Résultat** :
+  - PROJECT.md (Should, entité `library_entries`, décisions)
+- **Vérification** :
+  - Le Must ne change pas, et aucune API externe n'est ajoutée avant le bonus
+- **Décision** : ajouté en Should. Ce qui rend mon inspiration belle, ce sont surtout les images des jeux. RAWG (images automatiques) reste un bonus, mais je peux coller moi-même le lien d'une image pour chaque jeu, sans API. Le lien est gardé sur ma ligne de bibliothèque, pas dans le catalogue partagé, pour que personne ne change l'image d'un autre. Il doit commencer par `https://` ; sans image, la carte garde le dégradé. Je le ferai après le CRUD, avec la couleur par jeu.
