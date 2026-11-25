@@ -29,3 +29,15 @@ Ensuite (Should, une fois le MVP fini) : couleur de thème par jeu, image du jeu
 - Aucune clé secrète dans le code ni sur GitHub
 - Un commit par ticket, sur sa propre branche, fusionné dans `main`
 - Une entrée dans AI-LOG.md, et le ticket coché dans ce fichier
+
+## Avant la livraison (séances 5 et 6)
+- [ ] Audit de sécurité complet. Rappel : télécharger et utiliser l'outil d'audit de sécurité de Cloudflare.
+- [ ] Isolation des données testée avec deux comptes sur toutes les pages
+- [ ] Aucune clé secrète dans le code ni dans l'historique Git
+- [ ] Variables d'environnement ajoutées dans Vercel, déploiement testé sur l'URL publique
+- [ ] README.md complété : installation, lancement, lien de l'appli en ligne
+- [ ] AI-LOG.md à jour
+
+## Après le MVP
+- Should de PROJECT.md : couleur de thème par jeu, image du jeu par lien
+- La v2 `.exe` : voir « Après le cours » dans PROJECT.md

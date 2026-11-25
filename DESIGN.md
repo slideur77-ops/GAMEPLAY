@@ -122,3 +122,30 @@ Les boutons d'envoi passent en état désactivé avec « Enregistrement… » pe
 - Zones cliquables d'au moins 44 × 44 px sur mobile.
 - Chaque icône seule a un `aria-label`, chaque image a un texte alternatif.
 - Un nouveau thème de jeu n'est ajouté qu'après avoir vérifié ses contrastes avec les mêmes règles.
+
+## Inspirations
+Ce que je veux : une appli ultra ergonomique et ultra minimaliste, avec un côté premium. Ces références servent de direction ; on ne recopie aucun écran.
+
+| Référence | Ce que je garde |
+|---|---|
+| Tableau de bord développeur sombre (fenêtre macOS, cartes « Uptime », « CPU », logs) | Le minimalisme sombre et premium : barre d'icônes très compacte, cartes très arrondies, petites statistiques avec mini-graphiques, beaucoup d'espace, texte fin et discret |
+| Tableau de bord de cours en ligne (clair, violet) | La hiérarchie : une grande bannière, des cartes « continuer » avec une barre de progression, une colonne de statistiques à droite, des sections nommées dans la barre latérale |
+| Tableau de bord de ventes (clair, rouge) | La densité maîtrisée : petites puces (chips), filtres en pastilles, gros chiffres avec un petit badge d'évolution, listes compactes |
+| Tableau de bord Red Dead Redemption 2 (bordeaux) | L'ambiance par jeu : la grande image du jeu en bannière, toute l'interface aux couleurs du jeu, le cercle du temps de jeu, les activités récentes en cartes illustrées |
+| Fiche de jeu style launcher (Dota 2, clair, bleu) | La fiche d'un jeu : grande bannière avec un bouton principal (« Jouer » dans la v2 `.exe`), des cartes de statistiques, un tableau des dernières sessions, une colonne d'actualités |
+
+Règles qui en découlent :
+- Thème sombre par défaut. La fiche d'un jeu prend la couleur de son thème et, quand elle existe, sa grande image en bannière.
+- Une seule action principale visible par écran. Les filtres et options secondaires sont rangés (panneau, menu).
+- Les chiffres importants sont gros, le texte secondaire est petit et en `muted-foreground`.
+- Les animations sont courtes et utiles (apparition d'une carte, survol, changement d'état), jamais décoratives.
+
+À éviter (interface et logo) : manettes, pixel art, effets néon, dégradés criards.
+
+Ressources :
+- easyui.site : idées de composants et de mises en page
+- keylineicons.com : icônes (vérifier la licence avant de les utiliser)
+- one.design/tools : outils de design
+- microinteractions.dev : idées de micro-interactions
+- pierre.computer/writing/on-drawing-icons : comment dessiner des icônes cohérentes
+- d3motion.pro/resources : animations et graphiques

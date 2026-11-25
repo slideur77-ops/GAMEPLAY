@@ -182,3 +182,12 @@ flowchart TD
 - Chacun son catalogue : pas de catalogue de jeux partagé. Chaque joueur crée et modifie ses propres jeux. Les règles de sécurité sont plus simples (chacun ne touche qu'à ses données), et personne ne peut changer le jeu d'un autre. Le même jeu peut donc exister une fois par joueur.
 - Pseudo obligatoire et unique, demandé à l'inscription.
 - Image du jeu par lien (Should) : le lien est gardé sur le jeu (`games`), qui appartient au joueur. Le lien doit commencer par `https://` ; sans image, la carte garde le dégradé aux couleurs du jeu. Les images automatiques via RAWG restent un bonus (Could).
+
+## Après le cours : la v2 en application `.exe`
+Le cours note une application web en ligne (Vercel). La v2 transformera la même appli en logiciel Windows, une fois le MVP livré. Rien de cette partie n'entre dans le MVP noté.
+- Emballer l'appli web en `.exe` avec Tauri ou Electron (choix à faire au moment de la v2).
+- Détecter automatiquement les jeux installés sur le PC en lisant les dossiers de Steam, d'Epic et des autres launchers. Seul un `.exe` peut le faire : un site n'a pas accès au disque.
+- Lancer un jeu depuis sa fiche (bouton « Jouer »).
+- Importer ses jeux et ses heures depuis l'API officielle de Steam (possible aussi dans la version web, avec une clé d'API). Epic n'a pas d'API publique.
+- Images des jeux (bannières, logos, jaquettes) via l'API de SteamGridDB, pour avoir des fiches comme ma référence Red Dead Redemption 2. À comparer avec RAWG.
+- Si la base de données doit changer pour la v2, on le décidera à ce moment-là.

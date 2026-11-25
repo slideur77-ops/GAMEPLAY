@@ -5,11 +5,14 @@ GAMEPLAY est une appli web qui met tous mes jeux vidéo dans une seule liste, qu
 Projet du module Projet NoCode & IA (Bachelor 2).
 
 ## Documentation du projet
-- [brief.md](brief.md) : l'idée de départ
+- [docs/brief.md](docs/brief.md) : l'idée de départ
 - [PROJECT.md](PROJECT.md) : ce qu'on construit, pour qui, jusqu'où (MVP, user stories, user flow)
 - [DESIGN.md](DESIGN.md) : le Design System et les écrans de référence
 - [AGENTS.md](AGENTS.md) : les règles de travail du coding agent
 - [AI-LOG.md](AI-LOG.md) : les décisions prises avec l'IA
+- [data-model.md](data-model.md) : les tableaux de la base, leurs liens et leurs règles d'accès
+- [BUILD-PLAN.md](BUILD-PLAN.md) : les tickets de construction, dans l'ordre
+- [taches/](taches/) : les fichiers de tâche donnés au coding agent
 - [docs/screens/](docs/screens/) : wireframes et maquettes
 
 ## Stack

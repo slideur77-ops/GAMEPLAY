@@ -113,3 +113,17 @@ Chaque entrée est datée du cours Projet NoCode & IA auquel elle se rattache.
   - `.env.local` ignoré par Git, aucune clé dans le code
   - npm run lint et npm run build passent
 - **Décision** : accepté. Chacun son catalogue, comme dans data-model.md. Pseudo unique en ignorant les majuscules. Listes fixes en texte avec une règle de vérification plutôt qu'un type enum, plus simple à modifier. Le propriétaire vient toujours du compte connecté (`auth.uid()`), jamais du formulaire. En relisant la migration, une autre session de Claude Code (dans VS Code) a proposé d'ajouter un `revoke` pour les visiteurs non connectés (anon) : je l'ai accepté, c'est un deuxième verrou en plus de la RLS. L'agent a d'abord installé Supabase au mauvais endroit (dans le dossier de Next, parce que son terminal était resté dans la doc) : réparé avec `npm ci`, puis réinstallé à la racine du projet. La création automatique du profil et le proxy viendront en T2.
+
+## 2026-11-25 — Rangement, vision v2 et inspirations (séance 4)
+- **Outil** : Claude, en conversation
+- **Prompt** : remettre le projet au propre après le cours, garder mes inspirations pour le design, et noter mon idée d'application `.exe`
+- **Résultat** :
+  - docs/brief.md (déplacé), taches/01-page-bibliotheque.md (déplacé)
+  - DESIGN.md (section « Inspirations »)
+  - PROJECT.md (section « Après le cours : la v2 en application `.exe` »)
+  - BUILD-PLAN.md (« Avant la livraison » avec le rappel d'audit de sécurité, et « Après le MVP »)
+  - README.md, AGENTS.md (liens mis à jour)
+- **Vérification** :
+  - À la racine, il ne reste que les fichiers demandés par le cours
+  - Le MVP et les tickets T2 à T8 ne changent pas
+- **Décision** : je voulais faire directement une application `.exe` qui détecte mes jeux toute seule. Le cours note une application web en ligne, donc je garde l'ordre : d'abord la v1 web (tickets T2 à T8, puis mise en ligne), ensuite la v2 `.exe` qui emballe la même appli. La détection automatique des jeux installés n'est possible que dans un `.exe`. Pour les images façon Red Dead Redemption 2, piste SteamGridDB. Mes inspirations et ressources sont dans DESIGN.md. À éviter : manettes, pixel art, néon.
