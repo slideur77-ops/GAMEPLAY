@@ -30,6 +30,14 @@ export const PASSWORD_MIN_LENGTH = 8;
 // Jeux (data-model.md) : nom de 100 caractères maximum
 export const GAME_NAME_MAX_LENGTH = 100;
 
+// Ma bibliothèque (data-model.md) : avis de 1000 caractères maximum
+export const REVIEW_MAX_LENGTH = 1000;
+
+// Heures : nombre entier, 0 ou plus. Ce maximum n'est pas une règle de l'appli :
+// c'est le plus grand entier que la colonne hours_played (integer) peut garder.
+// Il évite seulement une erreur de la base.
+export const HOURS_PLAYED_MAX = 2_147_483_647;
+
 export const STATUS_LABELS = {
   to_play: "À jouer",
   playing: "En cours",

@@ -1,8 +1,8 @@
 import type { createClient } from "@/lib/supabase/server";
-import type { LibraryEntry } from "@/lib/types";
-import { isPlatform, isRating, isStatus } from "@/lib/validation";
+import type { LibraryEntry, LibraryEntryDetail } from "@/lib/types";
+import { isGenre, isPlatform, isRating, isStatus } from "@/lib/validation";
 
-// Lecture de Ma bibliothèque pour la page /library.
+// Lecture de Ma bibliothèque pour la page /library et pour la fiche /library/[id].
 
 type ServerClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -16,7 +16,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function toLibraryEntry(row: unknown): LibraryEntry | null {
   if (!isRecord(row)) return null;
 
-  const { id, platform, status, hours_played: hoursPlayed, rating } = row;
+  const {
+    id,
+    platform,
+    status,
+    hours_played: hoursPlayed,
+    rating,
+    is_favorite: isFavorite,
+  } = row;
   // Le jeu relié à la ligne (games), lu en même temps
   const game = row.games;
   if (!isRecord(game)) return null;
@@ -29,14 +36,28 @@ function toLibraryEntry(row: unknown): LibraryEntry | null {
     !isStatus(status) ||
     typeof hoursPlayed !== "number" ||
     !Number.isInteger(hoursPlayed) ||
-    hoursPlayed < 0
+    hoursPlayed < 0 ||
+    typeof isFavorite !== "boolean"
   ) {
     return null;
   }
   // Note facultative : vide (null) ou un entier de 1 à 10
   if (rating !== null && !isRating(rating)) return null;
 
-  return { id, name, platform, status, hoursPlayed, rating };
+  return { id, name, platform, status, hoursPlayed, rating, isFavorite };
+}
+
+// Même vérification pour la fiche, avec en plus le genre du jeu et mon avis (facultatif)
+function toLibraryEntryDetail(row: unknown): LibraryEntryDetail | null {
+  const entry = toLibraryEntry(row);
+  if (!entry || !isRecord(row) || !isRecord(row.games)) return null;
+
+  const { review } = row;
+  const { genre } = row.games;
+  if (!isGenre(genre)) return null;
+  if (review !== null && typeof review !== "string") return null;
+
+  return { ...entry, genre, review };
 }
 
 // Mes lignes de Ma bibliothèque avec le nom du jeu, la plus récente en premier :
@@ -48,7 +69,7 @@ export async function getLibraryEntries(
 ): Promise<LibraryEntry[] | null> {
   const { data, error } = await supabase
     .from("library_entries")
-    .select("id, platform, status, hours_played, rating, games(name)")
+    .select("id, platform, status, hours_played, rating, is_favorite, games(name)")
     // La RLS ne renvoie déjà que mes lignes ; ce filtre est un deuxième verrou
     // et rend la lecture plus rapide (index library_entries_user_id_idx de T1).
     .eq("user_id", userId)
@@ -70,4 +91,38 @@ export async function getLibraryEntries(
     entries.push(entry);
   }
   return entries;
+}
+
+// Une ligne de Ma bibliothèque pour sa fiche (/library/[id]), avec le nom et le genre du jeu.
+// Trois réponses possibles :
+// - la ligne, si elle existe ET qu'elle est à moi ;
+// - "not_found" si elle n'existe pas OU qu'elle est à quelqu'un d'autre : la RLS ne la renvoie pas,
+//   et la page ne fait pas la différence (on ne révèle jamais qu'un jeu existe chez un autre) ;
+// - "error" si la lecture a échoué : la page affiche alors l'état d'erreur.
+// entryId doit déjà être un identifiant bien formé (isUuid).
+export async function getLibraryEntry(
+  supabase: ServerClient,
+  userId: string,
+  entryId: string,
+): Promise<LibraryEntryDetail | "not_found" | "error"> {
+  const { data, error } = await supabase
+    .from("library_entries")
+    .select("id, platform, status, hours_played, rating, review, is_favorite, games(name, genre)")
+    .eq("id", entryId)
+    // Deuxième verrou en plus de la RLS : seulement une ligne de mon compte
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Lecture du jeu impossible :", error.message);
+    return "error";
+  }
+  if (data === null) return "not_found";
+
+  const entry = toLibraryEntryDetail(data);
+  if (!entry) {
+    console.error("Lecture du jeu impossible : la ligne a une forme inattendue");
+    return "error";
+  }
+  return entry;
 }

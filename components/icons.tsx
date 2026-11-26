@@ -8,12 +8,16 @@ type IconProps = {
   className?: string;
 };
 
-function IconBase({ className, children }: IconProps & { children: ReactNode }) {
+function IconBase({
+  className,
+  filled = false,
+  children,
+}: IconProps & { filled?: boolean; children: ReactNode }) {
   return (
     <svg
       viewBox="0 0 24 24"
       aria-hidden="true"
-      fill="none"
+      fill={filled ? "currentColor" : "none"}
       stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"
@@ -60,6 +64,24 @@ export function CloseIcon({ className }: IconProps) {
   return (
     <IconBase className={className}>
       <path d="M6 6l12 12M18 6 6 18" />
+    </IconBase>
+  );
+}
+
+// Chevron vers la gauche : revenir de la fiche d'un jeu à la bibliothèque
+export function ChevronLeftIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <path d="m15 18-6-6 6-6" />
+    </IconBase>
+  );
+}
+
+// Cœur : favori. Vide quand le jeu n'est pas en favori, plein quand il l'est.
+export function HeartIcon({ className, filled = false }: IconProps & { filled?: boolean }) {
+  return (
+    <IconBase className={className} filled={filled}>
+      <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.1a4.3 4.3 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20z" />
     </IconBase>
   );
 }

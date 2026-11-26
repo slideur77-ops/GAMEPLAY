@@ -11,6 +11,7 @@
   --muted-foreground: #94A3B8;
   --star: #FBBF24;
   --danger: #DC2626;
+  --on-danger: #FFFFFF;
   --danger-text: #F87171;
 }
 
@@ -83,6 +84,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-star: var(--star);
   --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
   --color-danger-text: var(--danger-text);
 
   --color-accent: var(--accent);

@@ -3,14 +3,23 @@
 import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { AddGameField, FormState } from "@/lib/types";
-import { parseAddGameForm, validateAddGame } from "@/lib/validation";
+import type { ActionState, AddGameField, EditGameField, FormState } from "@/lib/types";
+import {
+  parseAddGameForm,
+  parseEditGameForm,
+  readEntryId,
+  validateAddGame,
+  validateEditGame,
+} from "@/lib/validation";
 
-// Server Action de l'ajout d'un jeu : elle tourne sur le serveur, jamais dans le navigateur.
+// Server Actions de Ma bibliothèque (ajouter, modifier, supprimer un jeu) :
+// elles tournent sur le serveur, jamais dans le navigateur.
 // Les champs sont revérifiés ici, même s'ils l'ont déjà été à l'écran.
 
 const ALREADY_IN_LIBRARY = "Déjà dans ta bibliothèque";
 const GENERIC_ERROR = "Une erreur est survenue. Réessaie dans un instant.";
+const GAME_NOT_FOUND = "Ce jeu n'est plus dans ta bibliothèque.";
+const DELETE_ERROR = "Impossible de supprimer ce jeu. Réessaie dans un instant.";
 
 // Code d'erreur de Postgres quand une règle d'unicité refuse l'ajout.
 // En T4, c'est l'index games_user_name_unique : j'ai déjà un jeu de ce nom (majuscules ignorées).
@@ -59,5 +68,104 @@ export async function addGame(
   revalidatePath("/library");
   // « replace » : le bouton retour ne ramène pas sur le formulaire déjà envoyé.
   // En dehors de tout try/catch : redirect() fonctionne en lançant une erreur spéciale.
+  redirect("/library", RedirectType.replace);
+}
+
+// Modifier un jeu depuis sa fiche : statut, heures, note, avis et favori (US-03).
+// Le nom et le genre ne sont jamais envoyés : ils ne se modifient pas.
+export async function updateGame(
+  _previousState: FormState<EditGameField>,
+  formData: FormData,
+): Promise<FormState<EditGameField>> {
+  const check = validateEditGame(parseEditGameForm(formData));
+  if (!check.ok) {
+    return { fieldErrors: check.fieldErrors };
+  }
+  const values = check.data;
+
+  // Identifiant mal formé : il ne peut correspondre à aucune ligne
+  const entryId = readEntryId(formData);
+  if (!entryId) {
+    return { fieldErrors: {}, formError: GAME_NOT_FOUND };
+  }
+
+  const supabase = await createClient();
+
+  // Qui est connecté ? On le redemande au serveur de Supabase :
+  // cette action peut être appelée sans passer par le formulaire.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    redirect("/login");
+  }
+
+  // Seulement ma ligne : la RLS l'impose, et le filtre sur user_id est un deuxième verrou.
+  // select("id") renvoie les lignes modifiées : aucune ligne = ce jeu n'est pas (ou plus) à moi.
+  // La date de modification (updated_at) se met à jour toute seule (déclencheur de T1).
+  const { data: updatedRows, error } = await supabase
+    .from("library_entries")
+    .update({
+      is_favorite: values.isFavorite,
+      status: values.status,
+      hours_played: values.hoursPlayed,
+      rating: values.rating,
+      review: values.review,
+    })
+    .eq("id", entryId)
+    .eq("user_id", user.id)
+    .select("id");
+
+  if (error) {
+    console.error("Modification du jeu impossible :", error.message);
+    return { fieldErrors: {}, formError: GENERIC_ERROR };
+  }
+  if (updatedRows.length === 0) {
+    return { fieldErrors: {}, formError: GAME_NOT_FOUND };
+  }
+
+  // La liste et la fiche doivent montrer les nouvelles valeurs
+  revalidatePath("/library");
+  revalidatePath(`/library/${entryId}`);
+  // Retour à la liste, comme après un ajout ; « replace » : le bouton retour
+  // ne ramène pas sur le formulaire déjà envoyé.
+  redirect("/library", RedirectType.replace);
+}
+
+// Supprimer un jeu depuis sa fiche, après la fenêtre de confirmation (US-04).
+// On supprime la ligne de Ma bibliothèque (ce jeu sur cette plateforme).
+// Si c'était sa dernière plateforme, la base supprime aussi le jeu de mon catalogue, dans la même
+// opération (supabase/migrations/20261126232513_delete_game_without_entries.sql).
+export async function deleteGame(
+  _previousState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const entryId = readEntryId(formData);
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    redirect("/login");
+  }
+
+  // Identifiant mal formé, ligne déjà supprimée (autre onglet) ou ligne d'un autre joueur :
+  // rien n'est supprimé, et on revient à la liste comme après une suppression.
+  if (entryId) {
+    const { error } = await supabase
+      .from("library_entries")
+      .delete()
+      .eq("id", entryId)
+      .eq("user_id", user.id);
+
+    if (error) {
+      console.error("Suppression du jeu impossible :", error.message);
+      return { formError: DELETE_ERROR };
+    }
+  }
+
+  revalidatePath("/library");
+  // « replace » : la fiche n'existe plus, le bouton retour ne doit pas y ramener
   redirect("/library", RedirectType.replace);
 }

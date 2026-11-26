@@ -12,7 +12,7 @@ export type Status = keyof typeof STATUS_LABELS;
 export type Rating = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
 // Une ligne de Ma bibliothèque (library_entries) : un jeu sur une plateforme, avec le nom du jeu.
-// C'est ce qu'affiche une carte de /library ; id est celui de la ligne (future fiche /library/[id]).
+// C'est ce qu'affiche une carte de /library ; id est celui de la ligne (sa fiche : /library/[id]).
 export type LibraryEntry = {
   id: string;
   name: string;
@@ -20,11 +20,31 @@ export type LibraryEntry = {
   status: Status;
   hoursPlayed: number;
   rating: Rating | null;
+  isFavorite: boolean;
+};
+
+// La même ligne vue sur sa fiche (/library/[id]) : en plus, le genre du jeu et mon avis
+export type LibraryEntryDetail = LibraryEntry & {
+  genre: Genre;
+  review: string | null;
 };
 
 // Champs du formulaire d'ajout d'un jeu
 export type AddGameField = "name" | "platform" | "status" | "genre";
 export type AddGameValues = Record<AddGameField, string>;
+
+// Champs du formulaire de la fiche (modifier un jeu), tels qu'envoyés par le navigateur
+export type EditGameField = "favorite" | "status" | "hours" | "rating" | "review";
+export type EditGameValues = Record<EditGameField, string>;
+
+// Ce qui est enregistré dans Ma bibliothèque, une fois le formulaire de la fiche vérifié
+export type EditGameData = {
+  isFavorite: boolean;
+  status: Status;
+  hoursPlayed: number;
+  rating: Rating | null;
+  review: string | null;
+};
 
 // Champs des formulaires de compte
 export type SignUpField = "username" | "email" | "password";
@@ -39,5 +59,10 @@ export type FieldErrors<Field extends string> = Partial<Record<Field, string>>;
 // Réponse d'une Server Action de formulaire : erreurs par champ et erreur générale
 export type FormState<Field extends string> = {
   fieldErrors: FieldErrors<Field>;
+  formError?: string;
+};
+
+// Réponse d'une Server Action sans champ à remplir (ex. la suppression) : une erreur générale seulement
+export type ActionState = {
   formError?: string;
 };
