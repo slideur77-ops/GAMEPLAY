@@ -1,7 +1,7 @@
 # AGENTS.md — GAMEPLAY
 
 ## Contexte à lire
-Lis PROJECT.md (ce qu'on construit, jusqu'où) et DESIGN.md (à quoi ça ressemble) avant toute tâche. Avant tout ticket qui touche aux données, lis data-model.md (tableaux, liens, règles d'accès). Suis l'ordre des tickets de BUILD-PLAN.md. Lis aussi le fichier de la tâche en cours dans le dossier `taches/` quand il y en a un, et AI-LOG.md pour connaître les décisions déjà prises.
+Lis PROJECT.md (ce qu'on construit, jusqu'où) et DESIGN.md (à quoi ça ressemble) avant toute tâche. Avant tout ticket qui touche aux données, lis data-model.md (tableaux, liens, règles d'accès). Suis l'ordre des tickets de BUILD-PLAN.md. Lis aussi le fichier de la tâche en cours dans le dossier `taches/` quand il y en a un. Lis les 3 dernières entrées d'AI-LOG.md pour savoir où en est le projet : les décisions durables sont déjà dans PROJECT.md, DESIGN.md et data-model.md.
 
 Le code est en anglais (fichiers, composants, variables, tables). Tout ce qui s'affiche à l'écran est en français. Tes réponses, plans et explications sont en français.
 
