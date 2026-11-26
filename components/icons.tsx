@@ -55,6 +55,34 @@ export function PlusIcon({ className }: IconProps) {
   );
 }
 
+// Croix : fermer le formulaire d'ajout et revenir à la bibliothèque
+export function CloseIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </IconBase>
+  );
+}
+
+// Chevron vers le bas : menus déroulants (Select)
+export function ChevronDownIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <path d="m6 9 6 6 6-6" />
+    </IconBase>
+  );
+}
+
+// Cercle avec un point d'exclamation : erreur de chargement
+export function AlertIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5v5.5M12 16.5h.01" />
+    </IconBase>
+  );
+}
+
 // Silhouette : avatar quand le pseudo n'a pas pu être lu
 export function UserIcon({ className }: IconProps) {
   return (

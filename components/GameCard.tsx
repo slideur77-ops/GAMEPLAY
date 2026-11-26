@@ -1,5 +1,5 @@
 import { PLATFORM_LABELS, STATUS_LABELS } from "@/lib/constants";
-import type { Game, Rating } from "@/lib/types";
+import type { LibraryEntry, Rating } from "@/lib/types";
 
 const numberFormatter = new Intl.NumberFormat("fr-FR", {
   maximumFractionDigits: 1,
@@ -68,7 +68,7 @@ function Stars({ rating }: { rating: Rating | null }) {
 }
 
 // Mobile : une ligne de liste. À partir de md : une carte avec un dégradé du thème en haut.
-export default function GameCard({ game }: { game: Game }) {
+export default function GameCard({ game }: { game: LibraryEntry }) {
   const platform = PLATFORM_LABELS[game.platform];
   const status = STATUS_LABELS[game.status];
   const hours = `${numberFormatter.format(game.hoursPlayed)} h`;

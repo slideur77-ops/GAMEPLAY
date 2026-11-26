@@ -27,6 +27,9 @@ export const USERNAME_MIN_LENGTH = 3;
 export const USERNAME_MAX_LENGTH = 20;
 export const PASSWORD_MIN_LENGTH = 8;
 
+// Jeux (data-model.md) : nom de 100 caractères maximum
+export const GAME_NAME_MAX_LENGTH = 100;
+
 export const STATUS_LABELS = {
   to_play: "À jouer",
   playing: "En cours",
