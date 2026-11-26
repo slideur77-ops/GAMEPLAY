@@ -15,6 +15,7 @@
 - Un profil a plusieurs jeux (un-à-plusieurs)
 - Un jeu a une ou plusieurs lignes dans Ma bibliothèque, une par plateforme (un-à-plusieurs)
 - Si je supprime un jeu, ses lignes de Ma bibliothèque sont supprimées avec lui
+- Si je supprime la dernière ligne d'un jeu dans Ma bibliothèque, le jeu est supprimé aussi : pas de jeu sans ligne (déclencheur ajouté en T5)
 
 ## Règles métier
 - Un joueur ne peut pas avoir deux jeux du même nom (majuscules ignorées) : à l'ajout, on réutilise le jeu existant

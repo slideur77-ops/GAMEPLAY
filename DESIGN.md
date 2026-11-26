@@ -23,6 +23,7 @@ Un style sombre, comme les launchers de jeux : de grandes cartes arrondies, une 
 | `muted-foreground` | `#94A3B8` | Texte secondaire (sous-titres, dates) |
 | `star` | `#FBBF24` | Étoiles de note |
 | `danger` | `#DC2626` | Bouton de suppression (texte blanc) |
+| `on-danger` | `#FFFFFF` | Texte posé sur `danger` : 4,8:1, ne change pas avec le thème du jeu |
 | `danger-text` | `#F87171` | Messages d'erreur sur fond sombre |
 
 ### Accent et thèmes de jeu
@@ -69,7 +70,7 @@ Mise en œuvre : les quatre valeurs sont des variables CSS (`--accent`, `--on-ac
 ## Composants
 - **Navigation** : barre d'icônes verticale à gauche sur desktop, barre fixe en bas sur mobile. Liens : Tableau de bord, Bibliothèque, Ajouter un jeu. L'élément actif a son icône et son libellé en `accent-text` (et un fond `surface-2` sur desktop) ; seul le bouton Ajouter un jeu a un fond `accent`. Chaque icône a un libellé accessible.
 - **En-tête** : « Bonsoir, [pseudo] » (ou « Bonjour » selon l'heure), barre de recherche et bouton de déconnexion.
-- **Button** : variantes `primary` (fond `accent`, texte `on-accent`), `secondary` (fond `surface-2`, texte `foreground`), `ghost` (transparent, texte `accent-text`) et `destructive` (fond `danger`, texte blanc). Hauteur minimale 44 px.
+- **Button** : variantes `primary` (fond `accent`, texte `on-accent`), `secondary` (fond `surface-2`, texte `foreground`), `ghost` (transparent, texte `accent-text`), `destructive` (fond `danger`, texte `on-danger`) et `danger-ghost` (transparent, texte `danger-text`, 6,9:1 sur `background`), pour « Supprimer ce jeu ». Hauteur minimale 44 px.
 - **Input et Select** : fond `surface-2`, contour `border-input`, libellé toujours visible au-dessus du champ, message d'erreur en `danger-text` sous le champ.
 - **SearchBar** : champ arrondi (`full`) avec une icône de loupe.
 - **FilterChips** : puces arrondies pour les statuts et les plateformes. Puce active en fond `accent`.
@@ -86,7 +87,7 @@ Mise en œuvre : les quatre valeurs sont des variables CSS (`--accent`, `--on-ac
 ## Écrans
 - **Tableau de bord** : HeroBanner, puis StatRing du total d'heures et StatCards par statut, puis la liste des derniers jeux ajoutés ou modifiés en GameCards.
 - **Bibliothèque** : SearchBar, FilterChips (statut et plateforme), grille de GameCards (1 colonne sur mobile, 2 sur tablette, 3 sur desktop, 4 à partir de 1280 px).
-- **Fiche d'un jeu** : prend le thème du jeu. Bandeau en dégradé `accent-tint`, nom du jeu, plateforme, statut, heures, StarRating, avis, favori, boutons « Modifier » et « Supprimer ».
+- **Fiche d'un jeu** : prend le thème du jeu. Bandeau en dégradé `accent-tint`, nom du jeu, plateforme, statut, heures, StarRating, avis, favori. Les champs se modifient directement : bouton principal « Enregistrer », puis « Supprimer ce jeu » (`danger-ghost`) qui ouvre la ConfirmDialog.
 - **Formulaires** (connexion, inscription, ajout, modification) : une colonne, largeur maximale 480 px, bouton principal en bas.
 
 ## Écrans de référence
