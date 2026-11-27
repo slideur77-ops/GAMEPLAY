@@ -128,7 +128,7 @@ Règles sur les données :
 
 Parcours principal : Accueil → Connexion → Tableau de bord → Ajouter un jeu → Bibliothèque filtrée → Fiche du jeu.
 
-Chaque liste prévoit trois états : vide, chargement et erreur avec un bouton « Réessayer » (voir DESIGN.md). Les wireframes et les maquettes sont dans `docs/screens/`.
+Chaque liste prévoit trois états : vide, chargement et erreur avec un bouton « Réessayer » (voir DESIGN.md). Les maquettes (desktop, mobile, états) sont dans `docs/screens/`.
 
 ### User flow
 On entre par l'accueil (`/`) ou par un lien direct vers une page protégée. On sort quand le jeu est enregistré et à jour. Les branches : pas connecté, mauvais mot de passe, formulaire invalide, jeu déjà présent, filtre sans résultat, suppression.

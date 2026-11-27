@@ -18,7 +18,8 @@ Le symbole est un **cristal de sauvegarde** : l'endroit où l'on reprend sa part
 | `icons/app-icon.svg` et `app-icon-*.png` | Icône de l'appli : tuile bleue, symbole blanc (16 à 512 px, 180 px pour iPhone) |
 | `icons/app-icon-dark.svg` | Variante sombre de l'icône |
 | `icons/favicon.svg`, `favicon.ico`, `favicon-*.png` | Onglet du navigateur |
-| `png/` | Versions PNG à fond transparent du symbole et des logos |
+| `logo/png/` | Versions PNG à fond transparent du symbole et des logos |
+| `platforms/` | Logos des plateformes de jeu (Steam, Epic, PlayStation, Switch) : ce ne sont pas des logos GAMEPLAY, voir `platforms/README.md` |
 
 Tous les SVG sont des formes vectorielles : pas de texte à installer, pas d'image intégrée.
 

@@ -12,12 +12,12 @@ Projet du module Projet NoCode & IA (Bachelor 2).
 - [AI-LOG.md](AI-LOG.md) : les décisions prises avec l'IA
 - [data-model.md](data-model.md) : les tableaux de la base, leurs liens et leurs règles d'accès
 - [BUILD-PLAN.md](BUILD-PLAN.md) : les tickets de construction, dans l'ordre
-- [taches/](taches/) : les fichiers de tâche donnés au coding agent
-- [docs/screens/](docs/screens/) : wireframes et maquettes
-- [docs/brand/](docs/brand/CHARTE.md) : logo et charte graphique
+- [taches/](taches/) : les fichiers de tâche donnés au coding agent (01 terminée, 02 à 04 : la refonte)
+- [docs/screens/](docs/screens/) : les maquettes (desktop, mobile, sans image, états)
+- [docs/brand/](docs/brand/CHARTE.md) : logo, charte graphique et logos des plateformes
 
 ## Stack
 Next.js (App Router, TypeScript), Tailwind CSS, Supabase, GitHub, Vercel.
 
 ## Installer et lancer le projet
-À compléter quand le projet Next.js sera créé (séance 3) : prérequis, installation, variables d'environnement et lien de l'appli en ligne.
+À compléter avant la livraison : prérequis, installation, variables d'environnement et lien de l'appli en ligne.

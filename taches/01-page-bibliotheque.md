@@ -1,5 +1,7 @@
 # Tâche agent — Page statique « Ma bibliothèque »
 
+> Tâche terminée (séance 3). Les maquettes citées ici ont été remplacées par celles de `docs/screens/` lors de la refonte.
+
 ## Objectif
 Créer la page /library qui affiche 6 jeux fictifs, en respectant DESIGN.md et les maquettes `docs/screens/04-bibliotheque.png` (mobile) et `docs/screens/14-bibliotheque-desktop.png` (desktop).
 
