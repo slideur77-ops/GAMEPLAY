@@ -41,4 +41,5 @@ Ensuite (Should, une fois le MVP fini) : couleur de thème par jeu, image du jeu
 
 ## Après le MVP
 - Should de PROJECT.md : couleur de thème par jeu, image du jeu par lien
+- Amis et suggestions de jeux : voir « Après le MVP : idées à garder » dans PROJECT.md
 - La v2 `.exe` : voir « Après le cours » dans PROJECT.md

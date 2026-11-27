@@ -183,6 +183,11 @@ flowchart TD
 - Pseudo obligatoire et unique, demandé à l'inscription.
 - Image du jeu par lien (Should) : le lien est gardé sur le jeu (`games`), qui appartient au joueur. Le lien doit commencer par `https://` ; sans image, la carte garde le dégradé aux couleurs du jeu. Les images automatiques via RAWG restent un bonus (Could).
 
+## Après le MVP : idées à garder
+Rien de cette partie n'entre dans le MVP noté. Ces idées restent pour après la livraison.
+- Amis : ajouter un ami avec son pseudo et voir sa collection, sans pouvoir la modifier. Il faudra une table des amitiés, des demandes à accepter et de nouvelles règles d'accès pour lire les jeux d'un ami. « Amis et profils publics » reste dans « Won't have » pour le MVP.
+- Suggestions : une page qui propose des jeux qui pourraient me plaire, d'après les genres et les notes de ma bibliothèque. Il faudra une base de jeux externe (RAWG ou SteamGridDB), car l'appli ne connaît que mes jeux.
+
 ## Après le cours : la v2 en application `.exe`
 Le cours note une application web en ligne (Vercel). La v2 transformera la même appli en logiciel Windows, une fois le MVP livré. Rien de cette partie n'entre dans le MVP noté.
 - Emballer l'appli web en `.exe` avec Tauri ou Electron (choix à faire au moment de la v2).
