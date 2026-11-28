@@ -4,6 +4,7 @@ import DeleteGameButton from "@/components/DeleteGameButton";
 import EditGameForm from "@/components/EditGameForm";
 import ErrorState from "@/components/ErrorState";
 import GameBanner from "@/components/GameBanner";
+import GamePlatforms from "@/components/GamePlatforms";
 import PageHeader from "@/components/PageHeader";
 import { requireUser } from "@/lib/auth";
 import { DEFAULT_THEME, PLATFORM_LABELS } from "@/lib/constants";
@@ -25,9 +26,10 @@ const BACK_LINK = { href: "/library", label: "Revenir à la bibliothèque" };
 // États : chargement (loading.tsx), introuvable (not-found.tsx), erreur (ErrorState), le jeu.
 // La page prend le thème du jeu (colonne games.theme, « bleu » aujourd'hui pour tous) :
 // fond teinté, bandeau, boutons. L'en-tête garde le bleu de l'appli (data-theme bleu).
-// Mobile : pas d'en-tête de page (le retour est sur le bandeau) ; barre d'action fixe en bas.
-// Desktop : « Mon avancement » à gauche, carte « Supprimer ce jeu » à droite.
-// Pas de « Mes plateformes » (T6) ni de « Couleur de la fiche » (Should).
+// Mobile : pas d'en-tête de page (le retour est sur le bandeau) ; barre d'action fixe en bas ;
+// « Mes plateformes » sous « Mon avancement ».
+// Desktop : « Mon avancement » à gauche ; à droite, « Mes plateformes » (T6) puis « Supprimer ce jeu ».
+// Pas de « Couleur de la fiche » (Should).
 export default async function GamePage({ params }: PageProps<"/library/[id]">) {
   // Réservé aux membres : sinon, renvoi vers /login
   const { supabase, user } = await requireUser();
@@ -91,19 +93,28 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
             />
           </div>
 
-          {/* Desktop : carte « Supprimer ce jeu » (sur mobile, la poubelle est dans la barre d'action) */}
-          <section
-            aria-labelledby="delete-game-title"
-            className="hidden gap-4 rounded-lg border border-danger-text/30 bg-surface p-5 shadow-card lg:flex lg:flex-col lg:items-start xl:flex-row xl:items-center xl:justify-between"
-          >
-            <div>
-              <h2 id="delete-game-title" className="text-base font-semibold text-foreground">
-                Supprimer ce jeu
-              </h2>
-              <p className="mt-1 text-xs text-muted-foreground">Une confirmation est demandée.</p>
-            </div>
-            <DeleteGameButton {...deleteProps} variant="button" />
-          </section>
+          <div className="flex flex-col gap-4">
+            <GamePlatforms
+              currentEntryId={entry.id}
+              gameName={entry.name}
+              genre={entry.genre}
+              platforms={entry.platforms}
+            />
+
+            {/* Desktop : carte « Supprimer ce jeu » (sur mobile, la poubelle est dans la barre d'action) */}
+            <section
+              aria-labelledby="delete-game-title"
+              className="hidden gap-4 rounded-lg border border-danger-text/30 bg-surface p-5 shadow-card lg:flex lg:flex-col lg:items-start xl:flex-row xl:items-center xl:justify-between"
+            >
+              <div>
+                <h2 id="delete-game-title" className="text-base font-semibold text-foreground">
+                  Supprimer ce jeu
+                </h2>
+                <p className="mt-1 text-xs text-muted-foreground">Une confirmation est demandée.</p>
+              </div>
+              <DeleteGameButton {...deleteProps} variant="button" />
+            </section>
+          </div>
         </div>
       </div>
     </main>

@@ -18,7 +18,7 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import { addGame } from "@/lib/actions/library";
 import { GAME_NAME_MAX_LENGTH, GENRE_LABELS } from "@/lib/constants";
-import type { AddGameField, FieldErrors, FormState, Status } from "@/lib/types";
+import type { AddGameField, FieldErrors, FormState, Genre, Status } from "@/lib/types";
 import {
   ADD_GAME_FIELDS,
   firstInvalidField,
@@ -31,6 +31,9 @@ import {
 // ton avancement (pastilles de statut). Mêmes champs, mêmes règles et mêmes messages qu'avant.
 // Pas d'étape « Apparence » ni d'aperçu de la carte (Should) ; pas d'heures ni de note à l'ajout.
 // Mobile : le bouton reste fixé en bas de l'écran (la barre du bas est masquée sur l'ajout).
+// T6 : si le jeu est déjà dans ma bibliothèque, seule la plateforme est ajoutée (aide sous le nom).
+// defaultName et defaultGenre préremplissent le nom et le genre, par exemple depuis
+// « Ajouter une plateforme » sur la fiche d'un jeu (/library/new?name=…&genre=…).
 
 const initialState: FormState<AddGameField> = { fieldErrors: {} };
 
@@ -86,7 +89,12 @@ function Step({
   );
 }
 
-export default function AddGameForm() {
+type AddGameFormProps = {
+  defaultName?: string;
+  defaultGenre?: Genre;
+};
+
+export default function AddGameForm({ defaultName = "", defaultGenre }: AddGameFormProps) {
   const [state, formAction, pending] = useActionState(addGame, initialState);
   // Erreurs trouvées dans le navigateur, avant l'envoi au serveur
   const [clientErrors, setClientErrors] =
@@ -139,7 +147,9 @@ export default function AddGameForm() {
                 placeholder="Ex. Hollow Knight"
                 autoComplete="off"
                 maxLength={GAME_NAME_MAX_LENGTH}
+                defaultValue={defaultName}
                 required
+                hint="Si ce jeu est déjà dans ta bibliothèque, seule la plateforme est ajoutée."
                 error={errors.name}
               />
             </div>
@@ -148,7 +158,7 @@ export default function AddGameForm() {
               label="Genre"
               options={GENRE_OPTIONS}
               placeholder={CHOOSE}
-              defaultValue=""
+              defaultValue={defaultGenre ?? ""}
               required
               error={errors.genre}
             />

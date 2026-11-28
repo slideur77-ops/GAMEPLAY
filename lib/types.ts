@@ -28,12 +28,24 @@ export type LibraryEntry = {
   isFavorite: boolean;
 };
 
-// La même ligne vue sur sa fiche (/library/[id]) : en plus, le genre du jeu, mon avis
-// et la date d'ajout de la ligne dans Ma bibliothèque (library_entries.created_at, texte ISO)
+// Une plateforme du même jeu, pour la carte « Mes plateformes » de la fiche (T6) :
+// une ligne de Ma bibliothèque (id = sa fiche) avec son avancement sur cette plateforme
+export type GamePlatformEntry = {
+  id: string;
+  platform: Platform;
+  status: Status;
+  hoursPlayed: number;
+  rating: Rating | null;
+};
+
+// La même ligne vue sur sa fiche (/library/[id]) : en plus, le genre du jeu, mon avis,
+// la date d'ajout de la ligne dans Ma bibliothèque (library_entries.created_at, texte ISO)
+// et toutes mes plateformes de ce jeu (celle de la fiche comprise), dans l'ordre de PLATFORM_LABELS
 export type LibraryEntryDetail = LibraryEntry & {
   genre: Genre;
   review: string | null;
   addedAt: string;
+  platforms: GamePlatformEntry[];
 };
 
 // Champs du formulaire d'ajout d'un jeu

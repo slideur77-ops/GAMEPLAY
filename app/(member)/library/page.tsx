@@ -25,8 +25,8 @@ function formatHours(hours: number) {
 // Petit titre de l'en-tête (maquettes desktop-02, etat-02 et etat-05) :
 // « 6 jeux · 1 405 h de jeu », « 0 jeu » si la bibliothèque est vide,
 // « Bibliothèque indisponible » si la lecture a échoué.
-// Calculé à partir de la liste déjà chargée : une carte = un jeu sur une plateforme
-// (avant T6, c'est aussi le nombre de jeux).
+// Calculé à partir de la liste déjà chargée. Un « jeu » = une carte = un jeu sur une plateforme
+// (décision de T6) : Minecraft sur PC et sur Switch compte pour 2, partout dans l'appli.
 function getEyebrow(entries: LibraryEntry[] | null) {
   if (entries === null) return "Bibliothèque indisponible";
 

@@ -22,7 +22,8 @@ const GAME_NOT_FOUND = "Ce jeu n'est plus dans ta bibliothèque.";
 const DELETE_ERROR = "Impossible de supprimer ce jeu. Réessaie dans un instant.";
 
 // Code d'erreur de Postgres quand une règle d'unicité refuse l'ajout.
-// En T4, c'est l'index games_user_name_unique : j'ai déjà un jeu de ce nom (majuscules ignorées).
+// Depuis T6, c'est la règle library_entries_game_platform_unique : ce jeu est déjà sur cette plateforme.
+// (Un jeu du même nom n'est plus refusé : la base le réutilise pour l'ajouter sur une autre plateforme.)
 const UNIQUE_VIOLATION = "23505";
 
 export async function addGame(
@@ -46,8 +47,10 @@ export async function addGame(
     redirect("/login");
   }
 
-  // Le jeu et sa ligne dans Ma bibliothèque, enregistrés ensemble
-  // (supabase/migrations/20261126230816_add_game_to_library.sql).
+  // Le jeu et sa ligne dans Ma bibliothèque, enregistrés ensemble, tout ou rien
+  // (supabase/migrations/20261128233000_add_game_reuses_existing.sql).
+  // Si j'ai déjà un jeu de ce nom (majuscules ignorées), la base le réutilise :
+  // il garde son nom et son genre, seule la plateforme est ajoutée.
   // Le propriétaire n'est pas envoyé : la base prend le compte connecté.
   const { error } = await supabase.rpc("add_game_to_library", {
     game_name: values.name,
@@ -57,8 +60,10 @@ export async function addGame(
   });
 
   if (error) {
+    // Ce jeu est déjà sur cette plateforme : le message va sous les tuiles de plateforme,
+    // puisque c'est la plateforme qui est en double
     if (error.code === UNIQUE_VIOLATION) {
-      return { fieldErrors: { name: ALREADY_IN_LIBRARY } };
+      return { fieldErrors: { platform: ALREADY_IN_LIBRARY } };
     }
     console.error("Ajout du jeu impossible :", error.message);
     return { fieldErrors: {}, formError: GENERIC_ERROR };

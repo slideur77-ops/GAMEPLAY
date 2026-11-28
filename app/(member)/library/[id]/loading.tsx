@@ -1,7 +1,8 @@
 // Affiché pendant que le serveur vérifie qui est connecté et lit le jeu.
 // Sans ce fichier, Next prendrait l'écran de chargement de la bibliothèque (une grille de jaquettes).
 // Même forme et mêmes places que la fiche (Skeleton, avec le reflet qui passe) :
-// en-tête (desktop), bandeau, bloc de chiffres (mobile), « Mon avancement », « Supprimer ce jeu ».
+// en-tête (desktop), bandeau, bloc de chiffres (mobile), « Mon avancement », « Mes plateformes »
+// (une plateforme et le bouton d'ajout) et « Supprimer ce jeu ».
 // Le thème du jeu n'est pas encore connu : le fond reste bleu.
 
 import PageHeader from "@/components/PageHeader";
@@ -72,8 +73,20 @@ export default function GameLoading() {
               </div>
             </div>
 
-            {/* Supprimer ce jeu (desktop) */}
-            <div className="hidden h-24 rounded-lg border border-border bg-surface lg:block" />
+            <div className="flex flex-col gap-4">
+              {/* Mes plateformes : titre et nombre, une plateforme, « Ajouter une plateforme » */}
+              <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5">
+                <div className="flex h-6 items-center justify-between">
+                  <span className={`h-4 w-32 ${BAR}`} />
+                  <span className={`h-3 w-3 ${BAR}`} />
+                </div>
+                <div className="skeleton h-14 w-full rounded-md" />
+                <div className="skeleton h-11 w-full rounded-md" />
+              </div>
+
+              {/* Supprimer ce jeu (desktop) */}
+              <div className="hidden h-24 rounded-lg border border-border bg-surface lg:block" />
+            </div>
           </div>
         </div>
       </div>

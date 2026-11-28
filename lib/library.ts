@@ -1,5 +1,6 @@
+import { PLATFORM_LABELS } from "@/lib/constants";
 import type { createClient } from "@/lib/supabase/server";
-import type { LibraryEntry, LibraryEntryDetail } from "@/lib/types";
+import type { GamePlatformEntry, LibraryEntry, LibraryEntryDetail } from "@/lib/types";
 import { isGenre, isPlatform, isRating, isStatus, isTheme } from "@/lib/validation";
 
 // Lecture de Ma bibliothèque pour la page /library et pour la fiche /library/[id].
@@ -48,19 +49,54 @@ function toLibraryEntry(row: unknown): LibraryEntry | null {
   return { id, name, theme, platform, status, hoursPlayed, rating, isFavorite };
 }
 
-// Même vérification pour la fiche, avec en plus le genre du jeu, mon avis (facultatif)
-// et la date d'ajout de la ligne (library_entries.created_at, pas celle du jeu)
+// Une plateforme du même jeu (carte « Mes plateformes », T6), vérifiée comme les autres lignes
+function toGamePlatformEntry(row: unknown): GamePlatformEntry | null {
+  if (!isRecord(row)) return null;
+
+  const { id, platform, status, hours_played: hoursPlayed, rating } = row;
+  if (
+    typeof id !== "string" ||
+    !isPlatform(platform) ||
+    !isStatus(status) ||
+    typeof hoursPlayed !== "number" ||
+    !Number.isInteger(hoursPlayed) ||
+    hoursPlayed < 0
+  ) {
+    return null;
+  }
+  if (rating !== null && !isRating(rating)) return null;
+
+  return { id, platform, status, hoursPlayed, rating };
+}
+
+// Ordre des plateformes de PROJECT.md (PC Steam, PC Epic, PC (autre), PS5, Xbox, Switch, Mobile)
+const PLATFORM_ORDER = Object.keys(PLATFORM_LABELS);
+
+// Même vérification pour la fiche, avec en plus le genre du jeu, mon avis (facultatif),
+// la date d'ajout de la ligne (library_entries.created_at, pas celle du jeu)
+// et toutes mes plateformes de ce jeu (games.library_entries), triées dans l'ordre de PROJECT.md
 function toLibraryEntryDetail(row: unknown): LibraryEntryDetail | null {
   const entry = toLibraryEntry(row);
   if (!entry || !isRecord(row) || !isRecord(row.games)) return null;
 
   const { review, created_at: addedAt } = row;
-  const { genre } = row.games;
+  const { genre, library_entries: platformRows } = row.games;
   if (!isGenre(genre)) return null;
   if (review !== null && typeof review !== "string") return null;
   if (typeof addedAt !== "string" || Number.isNaN(Date.parse(addedAt))) return null;
+  if (!Array.isArray(platformRows)) return null;
 
-  return { ...entry, genre, review, addedAt };
+  const platforms: GamePlatformEntry[] = [];
+  for (const platformRow of platformRows) {
+    const platformEntry = toGamePlatformEntry(platformRow);
+    if (!platformEntry) return null;
+    platforms.push(platformEntry);
+  }
+  platforms.sort(
+    (a, b) => PLATFORM_ORDER.indexOf(a.platform) - PLATFORM_ORDER.indexOf(b.platform),
+  );
+
+  return { ...entry, genre, review, addedAt, platforms };
 }
 
 // Mes lignes de Ma bibliothèque avec le nom et le thème du jeu, la plus récente en premier :
@@ -96,7 +132,9 @@ export async function getLibraryEntries(
   return entries;
 }
 
-// Une ligne de Ma bibliothèque pour sa fiche (/library/[id]), avec le nom, le genre et le thème du jeu.
+// Une ligne de Ma bibliothèque pour sa fiche (/library/[id]), avec le nom, le genre et le thème du jeu,
+// et toutes mes lignes du même jeu (une par plateforme), lues dans la même requête.
+// La RLS ne renvoie que mes lignes, y compris dans games.library_entries.
 // Trois réponses possibles :
 // - la ligne, si elle existe ET qu'elle est à moi ;
 // - "not_found" si elle n'existe pas OU qu'elle est à quelqu'un d'autre : la RLS ne la renvoie pas,
@@ -111,7 +149,7 @@ export async function getLibraryEntry(
   const { data, error } = await supabase
     .from("library_entries")
     .select(
-      "id, platform, status, hours_played, rating, review, is_favorite, created_at, games(name, genre, theme)",
+      "id, platform, status, hours_played, rating, review, is_favorite, created_at, games(name, genre, theme, library_entries(id, platform, status, hours_played, rating))",
     )
     .eq("id", entryId)
     // Deuxième verrou en plus de la RLS : seulement une ligne de mon compte
