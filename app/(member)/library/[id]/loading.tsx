@@ -1,12 +1,13 @@
 // Affiché pendant que le serveur vérifie qui est connecté et lit le jeu.
-// Sans ce fichier, Next prendrait l'écran de chargement de la bibliothèque (une liste de cartes).
-// Même forme et mêmes hauteurs que la fiche, pour que rien ne saute quand le jeu arrive.
+// Sans ce fichier, Next prendrait l'écran de chargement de la bibliothèque (une grille de jaquettes).
+// Même forme et mêmes places que la fiche (Skeleton, avec le reflet qui passe) :
+// en-tête (desktop), bandeau, bloc de chiffres (mobile), « Mon avancement », « Supprimer ce jeu ».
+// Le thème du jeu n'est pas encore connu : le fond reste bleu.
 
 import PageHeader from "@/components/PageHeader";
 
-const BAR = "animate-pulse rounded-sm bg-surface";
-const FIELD = "h-12 w-full animate-pulse rounded-md bg-surface";
-const LABEL = `h-3 ${BAR}`;
+const BAR = "skeleton rounded-sm";
+const FIELD = "skeleton h-14 w-full rounded-md";
 
 export default function GameLoading() {
   return (
@@ -14,10 +15,10 @@ export default function GameLoading() {
       className="relative flex w-full flex-1 flex-col px-4 py-6 md:px-8 md:py-8"
       aria-busy="true"
     >
-      {/* Même bandeau en dégradé que la fiche */}
+      {/* Même fond teinté que la fiche */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-linear-to-b from-accent-tint to-background"
+        className="pointer-events-none absolute inset-x-0 top-0 h-96 bg-linear-to-b from-accent-tint to-background"
       />
 
       <div className="relative mx-auto flex w-full max-w-page flex-1 flex-col">
@@ -25,61 +26,54 @@ export default function GameLoading() {
           Chargement du jeu…
         </p>
 
-        {/* Même en-tête que la fiche */}
-        <PageHeader backLink={{ href: "/library", label: "Revenir à la bibliothèque" }} loading />
+        <div className="hidden lg:block">
+          <PageHeader
+            backLink={{ href: "/library", label: "Revenir à la bibliothèque" }}
+            eyebrow="Bibliothèque"
+            title="Fiche du jeu"
+            titleAs="p"
+            loading
+          />
+        </div>
 
-        <div aria-hidden="true" className="flex w-full max-w-form flex-1 flex-col">
-          {/* Nom du jeu (32 px), puis plateforme · genre */}
-          <div className="mb-8">
-            <div className="flex h-10 items-center">
-              <span className={`h-7 w-40 ${BAR}`} />
-            </div>
-            <div className="mt-1 flex h-6 items-center">
-              <span className={`h-4 w-32 ${BAR}`} />
-            </div>
-          </div>
+        <div aria-hidden="true">
+          {/* Bandeau : touche les bords de l'écran sur mobile, comme la fiche */}
+          <div className="skeleton -mx-4 -mt-6 min-h-80 md:-mx-8 md:-mt-8 lg:mx-0 lg:mt-0 lg:min-h-72 lg:rounded-lg" />
+          {/* Bloc de chiffres sous le bandeau (mobile) */}
+          <div className="skeleton mt-4 h-18 rounded-lg lg:hidden" />
 
-          <div className="flex flex-col gap-6">
-            {/* Statut et heures */}
-            <div className="grid grid-cols-5 gap-3">
-              <div className="col-span-3 flex flex-col gap-2">
-                <div className="flex h-5 items-center">
-                  <span className={`w-12 ${LABEL}`} />
+          <div className="mt-4 grid items-start gap-4 lg:grid-cols-3">
+            {/* Mon avancement : titre, pastilles de statut, heures et note, avis */}
+            <div className="flex flex-col gap-6 rounded-lg border border-border bg-surface p-4 lg:col-span-2 lg:p-6">
+              <div className="flex h-7 items-center">
+                <span className={`h-5 w-40 ${BAR}`} />
+              </div>
+              <div className="flex flex-col gap-2">
+                <span className={`h-3 w-12 ${BAR}`} />
+                <div className="flex flex-wrap gap-2">
+                  {["w-20", "w-22", "w-26", "w-22", "w-20", "w-24"].map((width, index) => (
+                    <span key={index} className={`skeleton h-11 rounded-md ${width}`} />
+                  ))}
                 </div>
-                <div className={FIELD} />
               </div>
-              <div className="col-span-2 flex flex-col gap-2">
-                <div className="flex h-5 items-center">
-                  <span className={`w-12 ${LABEL}`} />
+              <div className="grid gap-6 md:grid-cols-5 md:gap-4">
+                <div className="flex flex-col gap-2 md:col-span-2">
+                  <span className={`h-3 w-24 ${BAR}`} />
+                  <div className={FIELD} />
                 </div>
-                <div className={FIELD} />
+                <div className="flex flex-col gap-2 md:col-span-3">
+                  <span className={`h-3 w-16 ${BAR}`} />
+                  <div className={FIELD} />
+                </div>
+              </div>
+              <div className="flex flex-col gap-2">
+                <span className={`h-3 w-16 ${BAR}`} />
+                <div className="skeleton h-28 w-full rounded-md" />
               </div>
             </div>
-            {/* Ma note : cinq étoiles de 48 px */}
-            <div className="flex flex-col gap-2">
-              <div className="flex h-5 items-center">
-                <span className={`w-16 ${LABEL}`} />
-              </div>
-              <div className="h-12 w-60 animate-pulse rounded-md bg-surface" />
-            </div>
-            {/* Mon avis et son compteur */}
-            <div className="flex flex-col gap-2">
-              <div className="flex h-5 items-center">
-                <span className={`w-16 ${LABEL}`} />
-              </div>
-              <div className="h-30 w-full animate-pulse rounded-md bg-surface" />
-              <div className="flex h-4 items-center">
-                <span className={`w-24 ${LABEL}`} />
-              </div>
-            </div>
-          </div>
 
-          {/* Enregistrer, puis Supprimer ce jeu */}
-          <div className="mt-auto pt-8 md:mt-8">
-            <div className={FIELD} />
-          </div>
-          <div className="mt-4 flex justify-center">
-            <div className="h-11 w-36 animate-pulse rounded-md bg-surface" />
+            {/* Supprimer ce jeu (desktop) */}
+            <div className="hidden h-24 rounded-lg border border-border bg-surface lg:block" />
           </div>
         </div>
       </div>

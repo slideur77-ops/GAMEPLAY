@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   startTransition,
   useActionState,
@@ -7,17 +8,16 @@ import {
   useRef,
   useState,
   type FormEvent,
+  type ReactNode,
 } from "react";
+import { PlusIcon } from "@/components/icons";
+import PlatformPicker from "@/components/PlatformPicker";
+import StatusPicker from "@/components/StatusPicker";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import { addGame } from "@/lib/actions/library";
-import {
-  GAME_NAME_MAX_LENGTH,
-  GENRE_LABELS,
-  PLATFORM_LABELS,
-  STATUS_LABELS,
-} from "@/lib/constants";
+import { GAME_NAME_MAX_LENGTH, GENRE_LABELS } from "@/lib/constants";
 import type { AddGameField, FieldErrors, FormState, Status } from "@/lib/types";
 import {
   ADD_GAME_FIELDS,
@@ -26,30 +26,64 @@ import {
   validateAddGame,
 } from "@/lib/validation";
 
-// Formulaire d'ajout d'un jeu (maquette 05) : nom, plateforme, statut, genre.
-// Pas de couleur de thème : c'est un Should de PROJECT.md, pour plus tard.
+// Formulaire d'ajout d'un jeu (DESIGN.md, Ajouter un jeu ; maquettes desktop-04 et mobile-04) :
+// 3 étapes numérotées dans une carte : le jeu (nom, genre), où tu y joues (tuiles des plateformes),
+// ton avancement (pastilles de statut). Mêmes champs, mêmes règles et mêmes messages qu'avant.
+// Pas d'étape « Apparence » ni d'aperçu de la carte (Should) ; pas d'heures ni de note à l'ajout.
+// Mobile : le bouton reste fixé en bas de l'écran (la barre du bas est masquée sur l'ajout).
 
 const initialState: FormState<AddGameField> = { fieldErrors: {} };
 
 // Statut déjà choisi au départ : « À jouer », comme la valeur par défaut de la base.
-// Plateforme et genre commencent sur « Choisir… » : on les choisit soi-même.
+// Plateforme et genre ne sont pas choisis au départ : on les choisit soi-même.
 const DEFAULT_STATUS: Status = "to_play";
 const CHOOSE = "Choisir…";
 
-// Les listes fixes de lib/constants.ts, dans l'ordre de PROJECT.md, en choix de menu
-function toOptions(labels: Record<string, string>) {
-  return Object.entries(labels).map(([value, label]) => ({ value, label }));
-}
+// Les genres de lib/constants.ts, dans l'ordre de PROJECT.md, en choix de menu
+const GENRE_OPTIONS = Object.entries(GENRE_LABELS).map(([value, label]) => ({ value, label }));
 
-const PLATFORM_OPTIONS = toOptions(PLATFORM_LABELS);
-const STATUS_OPTIONS = toOptions(STATUS_LABELS);
-const GENRE_OPTIONS = toOptions(GENRE_LABELS);
-
+// Place le curseur sur un champ en erreur
 function focusField(form: HTMLFormElement | null, name: string) {
   const field = form?.elements.namedItem(name);
-  if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) {
+  // Plateforme et statut : un groupe de boutons radio. Le curseur va sur le choix coché, sinon le premier.
+  if (field instanceof RadioNodeList) {
+    const radios = Array.from(field).filter(
+      (node): node is HTMLInputElement => node instanceof HTMLInputElement,
+    );
+    (radios.find((radio) => radio.checked) ?? radios[0])?.focus();
+  } else if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) {
     field.focus();
   }
+}
+
+// Une étape numérotée : son titre (h2, lu « Étape 1 : Le jeu ») et ses champs.
+// Sur desktop, les champs sont alignés sur le titre, à droite du numéro.
+function Step({
+  number,
+  title,
+  children,
+}: {
+  number: number;
+  title: string;
+  children: ReactNode;
+}) {
+  const titleId = `add-game-step-${number}`;
+
+  return (
+    <section aria-labelledby={titleId} className="flex flex-col gap-4">
+      <h2 id={titleId} className="flex items-center gap-3 text-base font-semibold text-foreground">
+        <span
+          aria-hidden="true"
+          className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border-input font-mono text-label text-muted-foreground"
+        >
+          {number}
+        </span>
+        <span className="sr-only">Étape {number}&nbsp;: </span>
+        {title}
+      </h2>
+      <div className="lg:pl-10">{children}</div>
+    </section>
+  );
 }
 
 export default function AddGameForm() {
@@ -92,59 +126,69 @@ export default function AddGameForm() {
       ref={formRef}
       noValidate
       onSubmit={handleSubmit}
-      className="flex w-full max-w-form flex-1 flex-col"
+      className="flex w-full max-w-4xl flex-col"
     >
-      <div className="flex flex-col gap-6">
-        <Input
-          name="name"
-          label="Nom du jeu"
-          placeholder="Ex. Hollow Knight"
-          autoComplete="off"
-          maxLength={GAME_NAME_MAX_LENGTH}
-          required
-          error={errors.name}
-        />
-        {/* Plateforme et statut sur la même ligne, comme sur la maquette */}
-        <div className="grid grid-cols-2 gap-3">
-          <Select
-            name="platform"
-            label="Plateforme"
-            options={PLATFORM_OPTIONS}
-            placeholder={CHOOSE}
-            defaultValue=""
-            required
-            error={errors.platform}
-          />
-          <Select
+      <div className="flex flex-col gap-8 rounded-lg border border-border bg-surface p-4 shadow-card lg:p-7">
+        <Step number={1} title="Le jeu">
+          {/* Nom et genre côte à côte sur desktop, comme sur la maquette */}
+          <div className="grid gap-5 lg:grid-cols-3">
+            <div className="lg:col-span-2">
+              <Input
+                name="name"
+                label="Nom du jeu"
+                placeholder="Ex. Hollow Knight"
+                autoComplete="off"
+                maxLength={GAME_NAME_MAX_LENGTH}
+                required
+                error={errors.name}
+              />
+            </div>
+            <Select
+              name="genre"
+              label="Genre"
+              options={GENRE_OPTIONS}
+              placeholder={CHOOSE}
+              defaultValue=""
+              required
+              error={errors.genre}
+            />
+          </div>
+        </Step>
+
+        <Step number={2} title="Où tu y joues">
+          <PlatformPicker name="platform" legend="Plateforme" legendHidden error={errors.platform} />
+        </Step>
+
+        <Step number={3} title="Ton avancement">
+          <StatusPicker
             name="status"
-            label="Statut"
-            options={STATUS_OPTIONS}
+            legend="Statut"
+            legendHidden
             defaultValue={DEFAULT_STATUS}
-            required
             error={errors.status}
           />
-        </div>
-        <Select
-          name="genre"
-          label="Genre"
-          options={GENRE_OPTIONS}
-          placeholder={CHOOSE}
-          defaultValue=""
-          required
-          error={errors.genre}
-        />
-      </div>
+        </Step>
 
-      {/* Mobile : le bouton reste en bas de l'écran, à portée de pouce (maquette 05) */}
-      <div className="mt-auto flex flex-col gap-4 pt-8 md:mt-8">
-        {formError && (
-          <p role="alert" className="text-center text-sm text-danger-text">
-            {formError}
-          </p>
-        )}
-        <Button type="submit" disabled={pending} className="w-full">
-          {pending ? "Enregistrement…" : "Ajouter"}
-        </Button>
+        {/* Mobile : barre fixée en bas de l'écran. Desktop : en bas de la carte, avec « Annuler ». */}
+        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface/90 px-4 pt-3 pb-4 backdrop-blur-md lg:static lg:z-auto lg:bg-transparent lg:px-0 lg:pt-6 lg:pb-0 lg:backdrop-blur-none">
+          <div className="mx-auto flex max-w-form flex-col gap-3 lg:mx-0 lg:max-w-none lg:flex-row lg:items-center lg:gap-4">
+            {formError && (
+              <p role="alert" className="text-center text-sm text-danger-text lg:order-last lg:text-left">
+                {formError}
+              </p>
+            )}
+            <Button type="submit" disabled={pending} className="min-h-12 w-full lg:w-auto lg:px-6">
+              <PlusIcon className="size-4" />
+              {pending ? "Enregistrement…" : "Ajouter à ma bibliothèque"}
+            </Button>
+            <Link
+              href="/library"
+              className="hidden min-h-11 items-center rounded-md px-4 text-sm font-semibold text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent-text lg:inline-flex"
+            >
+              Annuler
+            </Link>
+          </div>
+        </div>
       </div>
     </form>
   );

@@ -1,6 +1,6 @@
 import type { createClient } from "@/lib/supabase/server";
 import type { LibraryEntry, LibraryEntryDetail } from "@/lib/types";
-import { isGenre, isPlatform, isRating, isStatus } from "@/lib/validation";
+import { isGenre, isPlatform, isRating, isStatus, isTheme } from "@/lib/validation";
 
 // Lecture de Ma bibliothèque pour la page /library et pour la fiche /library/[id].
 
@@ -27,11 +27,12 @@ function toLibraryEntry(row: unknown): LibraryEntry | null {
   // Le jeu relié à la ligne (games), lu en même temps
   const game = row.games;
   if (!isRecord(game)) return null;
-  const { name } = game;
+  const { name, theme } = game;
 
   if (
     typeof id !== "string" ||
     typeof name !== "string" ||
+    !isTheme(theme) ||
     !isPlatform(platform) ||
     !isStatus(status) ||
     typeof hoursPlayed !== "number" ||
@@ -44,23 +45,25 @@ function toLibraryEntry(row: unknown): LibraryEntry | null {
   // Note facultative : vide (null) ou un entier de 1 à 10
   if (rating !== null && !isRating(rating)) return null;
 
-  return { id, name, platform, status, hoursPlayed, rating, isFavorite };
+  return { id, name, theme, platform, status, hoursPlayed, rating, isFavorite };
 }
 
-// Même vérification pour la fiche, avec en plus le genre du jeu et mon avis (facultatif)
+// Même vérification pour la fiche, avec en plus le genre du jeu, mon avis (facultatif)
+// et la date d'ajout de la ligne (library_entries.created_at, pas celle du jeu)
 function toLibraryEntryDetail(row: unknown): LibraryEntryDetail | null {
   const entry = toLibraryEntry(row);
   if (!entry || !isRecord(row) || !isRecord(row.games)) return null;
 
-  const { review } = row;
+  const { review, created_at: addedAt } = row;
   const { genre } = row.games;
   if (!isGenre(genre)) return null;
   if (review !== null && typeof review !== "string") return null;
+  if (typeof addedAt !== "string" || Number.isNaN(Date.parse(addedAt))) return null;
 
-  return { ...entry, genre, review };
+  return { ...entry, genre, review, addedAt };
 }
 
-// Mes lignes de Ma bibliothèque avec le nom du jeu, la plus récente en premier :
+// Mes lignes de Ma bibliothèque avec le nom et le thème du jeu, la plus récente en premier :
 // un jeu qui vient d'être ajouté apparaît en haut de la liste.
 // Renvoie null si la lecture a échoué : la page affiche alors l'état d'erreur.
 export async function getLibraryEntries(
@@ -69,7 +72,7 @@ export async function getLibraryEntries(
 ): Promise<LibraryEntry[] | null> {
   const { data, error } = await supabase
     .from("library_entries")
-    .select("id, platform, status, hours_played, rating, is_favorite, games(name)")
+    .select("id, platform, status, hours_played, rating, is_favorite, games(name, theme)")
     // La RLS ne renvoie déjà que mes lignes ; ce filtre est un deuxième verrou
     // et rend la lecture plus rapide (index library_entries_user_id_idx de T1).
     .eq("user_id", userId)
@@ -93,7 +96,7 @@ export async function getLibraryEntries(
   return entries;
 }
 
-// Une ligne de Ma bibliothèque pour sa fiche (/library/[id]), avec le nom et le genre du jeu.
+// Une ligne de Ma bibliothèque pour sa fiche (/library/[id]), avec le nom, le genre et le thème du jeu.
 // Trois réponses possibles :
 // - la ligne, si elle existe ET qu'elle est à moi ;
 // - "not_found" si elle n'existe pas OU qu'elle est à quelqu'un d'autre : la RLS ne la renvoie pas,
@@ -107,7 +110,9 @@ export async function getLibraryEntry(
 ): Promise<LibraryEntryDetail | "not_found" | "error"> {
   const { data, error } = await supabase
     .from("library_entries")
-    .select("id, platform, status, hours_played, rating, review, is_favorite, games(name, genre)")
+    .select(
+      "id, platform, status, hours_played, rating, review, is_favorite, created_at, games(name, genre, theme)",
+    )
     .eq("id", entryId)
     // Deuxième verrou en plus de la RLS : seulement une ligne de mon compte
     .eq("user_id", userId)

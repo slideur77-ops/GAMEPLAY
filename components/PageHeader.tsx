@@ -16,10 +16,13 @@ import { buttonClassName } from "@/components/ui/Button";
 // l'avatar est un rond gris, et titlePlaceholder remplace un titre pas encore connu.
 // Hauteur minimale de 52 px : petit titre et grand titre tiennent dedans, et le contenu
 // de la page ne bouge pas quand le petit titre apparaît.
+// titleAs="p" : le grand titre n'est pas le titre principal de la page (h1). Sur la fiche,
+// « Fiche du jeu » est un simple texte : le h1 est le nom du jeu, dans le bandeau.
 
 type PageHeaderProps = {
   eyebrow?: ReactNode;
   title?: ReactNode;
+  titleAs?: "h1" | "p";
   backLink?: { href: string; label: string };
   showAddGame?: boolean;
   loading?: boolean;
@@ -29,6 +32,7 @@ type PageHeaderProps = {
 export default function PageHeader({
   eyebrow,
   title,
+  titleAs: TitleTag = "h1",
   backLink,
   showAddGame = true,
   loading = false,
@@ -54,7 +58,7 @@ export default function PageHeader({
               <span className="skeleton h-6 w-56 max-w-full rounded-sm" />
             </div>
           ) : (
-            title && <h1 className="truncate text-3xl font-bold text-foreground">{title}</h1>
+            title && <TitleTag className="truncate text-3xl font-bold text-foreground">{title}</TitleTag>
           )}
         </div>
       </div>

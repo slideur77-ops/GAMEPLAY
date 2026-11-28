@@ -9,7 +9,7 @@ export default function GameNotFound() {
     <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-8 md:py-8">
       <div className="mx-auto flex w-full max-w-page flex-1 flex-col">
         <EmptyState
-          icon={<LibraryIcon className="size-12" />}
+          icon={<LibraryIcon className="size-7" />}
           title="Jeu introuvable"
           description="Ce jeu n'existe pas ou n'est pas dans ta bibliothèque."
           action={{ href: "/library", label: "Retour à la bibliothèque" }}

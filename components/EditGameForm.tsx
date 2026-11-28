@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   startTransition,
   useActionState,
@@ -7,20 +8,16 @@ import {
   useRef,
   useState,
   type FormEvent,
+  type ReactNode,
 } from "react";
-import { HeartIcon, PlatformIcon } from "@/components/icons";
+import HoursInput from "@/components/HoursInput";
+import { CheckIcon } from "@/components/icons";
 import StarRatingInput from "@/components/StarRatingInput";
+import StatusPicker from "@/components/StatusPicker";
 import Button from "@/components/ui/Button";
-import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 import { updateGame } from "@/lib/actions/library";
-import {
-  GENRE_LABELS,
-  PLATFORM_LABELS,
-  REVIEW_MAX_LENGTH,
-  STATUS_LABELS,
-} from "@/lib/constants";
+import { REVIEW_MAX_LENGTH } from "@/lib/constants";
 import type {
   EditGameField,
   FieldErrors,
@@ -35,31 +32,51 @@ import {
   validateEditGame,
 } from "@/lib/validation";
 
-// Formulaire de la fiche d'un jeu (maquette 06) : favori, statut, heures, note et avis.
-// Le nom, la plateforme et le genre sont affichés, mais ne se modifient pas.
-// Un seul bouton « Enregistrer » garde tout, y compris le cœur. Ensuite, retour à /library.
+// Carte « Mon avancement » de la fiche d'un jeu (DESIGN.md, Fiche ; maquettes desktop-03 et mobile-03) :
+// statut en pastilles, compteur d'heures, note en étoiles et avis.
+// Le cœur Favori est dans le bandeau (GameBanner) : il est relié à ce formulaire par l'attribut
+// form (formId), donc « Enregistrer » le garde toujours, avec le reste.
+// Un seul bouton « Enregistrer » garde tout ; ensuite, retour à /library avec le message
+// « Modifications enregistrées ». « Annuler » revient à la bibliothèque sans rien enregistrer.
+// Mobile : barre d'action fixée en bas de l'écran (la barre du bas est masquée sur la fiche),
+// avec « Enregistrer » et la poubelle (deleteButton). Elle est en dehors du <form> :
+// la fenêtre de suppression contient son propre formulaire, et deux formulaires ne s'emboîtent pas.
+// Son bouton « Enregistrer » est relié au formulaire par l'attribut form.
 
 const initialState: FormState<EditGameField> = { fieldErrors: {} };
 
-const STATUS_OPTIONS = Object.entries(STATUS_LABELS).map(([value, label]) => ({
-  value,
-  label,
-}));
-
+// Place le curseur sur un champ en erreur
 function focusField(form: HTMLFormElement | null, field: EditGameField) {
   // La note n'est pas un champ classique : le curseur va sur les étoiles (id « rating »)
-  const element =
-    field === "rating" ? document.getElementById("rating") : form?.elements.namedItem(field);
-  if (element instanceof HTMLElement) element.focus();
+  if (field === "rating") {
+    document.getElementById("rating")?.focus();
+    return;
+  }
+  const element = form?.elements.namedItem(field);
+  // Statut : un groupe de boutons radio. Le curseur va sur le statut coché, sinon sur le premier.
+  if (element instanceof RadioNodeList) {
+    const radios = Array.from(element).filter(
+      (node): node is HTMLInputElement => node instanceof HTMLInputElement,
+    );
+    (radios.find((radio) => radio.checked) ?? radios[0])?.focus();
+  } else if (element instanceof HTMLElement) {
+    element.focus();
+  }
 }
 
-export default function EditGameForm({ entry }: { entry: LibraryEntryDetail }) {
+type EditGameFormProps = {
+  entry: LibraryEntryDetail;
+  // Identifiant du formulaire : le cœur du bandeau et le bouton de la barre mobile s'y relient
+  formId: string;
+  // Bouton poubelle de la barre d'action mobile (DeleteGameButton)
+  deleteButton: ReactNode;
+};
+
+export default function EditGameForm({ entry, formId, deleteButton }: EditGameFormProps) {
   const [state, formAction, pending] = useActionState(updateGame, initialState);
   // Erreurs trouvées dans le navigateur, avant l'envoi au serveur
   const [clientErrors, setClientErrors] =
     useState<FieldErrors<EditGameField> | null>(null);
-  // Le cœur change tout de suite à l'écran ; il n'est gardé qu'avec « Enregistrer »
-  const [isFavorite, setIsFavorite] = useState(entry.isFavorite);
   const [reviewLength, setReviewLength] = useState(countCharacters(entry.review ?? ""));
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -91,78 +108,51 @@ export default function EditGameForm({ entry }: { entry: LibraryEntryDetail }) {
   const errors = clientErrors ?? (pending ? {} : state.fieldErrors);
   const formError = clientErrors || pending ? undefined : state.formError;
 
+  const submitLabel = pending ? "Enregistrement…" : "Enregistrer";
+
   return (
-    <form
-      ref={formRef}
-      noValidate
-      onSubmit={handleSubmit}
-      className="flex w-full flex-1 flex-col"
-    >
-      {/* La ligne de Ma bibliothèque à modifier ; le serveur vérifie qu'elle est bien à moi */}
-      <input type="hidden" name="id" value={entry.id} />
-      <input type="hidden" name="favorite" value={isFavorite ? "true" : "false"} />
+    <>
+      <form
+        id={formId}
+        ref={formRef}
+        noValidate
+        onSubmit={handleSubmit}
+        aria-labelledby={`${formId}-title`}
+        className="flex flex-col gap-6 rounded-lg border border-border bg-surface p-4 shadow-card lg:p-6"
+      >
+        {/* La ligne de Ma bibliothèque à modifier ; le serveur vérifie qu'elle est bien à moi */}
+        <input type="hidden" name="id" value={entry.id} />
 
-      {/* Bandeau : nom du jeu, plateforme et genre, favori */}
-      <div className="mb-8 flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-3xl font-semibold wrap-break-word text-foreground">{entry.name}</h1>
-          <p className="mt-1 text-base text-muted-foreground">
-            {/* Logo décoratif : le nom de la plateforme est écrit à côté */}
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <PlatformIcon platform={entry.platform} className="size-4 shrink-0" />
-              {PLATFORM_LABELS[entry.platform]}
-            </span>{" "}
-            · {GENRE_LABELS[entry.genre]}
-          </p>
-        </div>
-        {/* Bouton bascule : les lecteurs d'écran annoncent « activé » ou « désactivé » */}
-        <button
-          type="button"
-          aria-label="Mettre en favori"
-          aria-pressed={isFavorite}
-          onClick={() => setIsFavorite((favorite) => !favorite)}
-          className={`-mr-2.5 flex size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text ${
-            isFavorite ? "text-accent-text" : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <HeartIcon filled={isFavorite} className="size-7" />
-        </button>
-      </div>
+        <h2 id={`${formId}-title`} className="text-lg font-semibold text-foreground">
+          Mon avancement
+        </h2>
 
-      <div className="flex flex-col gap-6">
-        {/* Statut et heures sur la même ligne, comme sur la maquette */}
-        <div className="grid grid-cols-5 items-start gap-3">
-          <div className="col-span-3">
-            <Select
-              name="status"
-              label="Statut"
-              options={STATUS_OPTIONS}
-              defaultValue={entry.status}
-              required
-              error={errors.status}
-            />
-          </div>
-          <div className="col-span-2">
-            <Input
+        <StatusPicker
+          name="status"
+          legend="Statut"
+          defaultValue={entry.status}
+          error={errors.status}
+        />
+
+        {/* Heures et note côte à côte à partir de 768 px, comme sur la maquette */}
+        <div className="grid gap-6 md:grid-cols-5 md:gap-4">
+          <div className="md:col-span-2">
+            <HoursInput
               name="hours"
-              label="Heures"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              step={1}
+              label="Heures jouées"
               defaultValue={entry.hoursPlayed}
-              required
               error={errors.hours}
             />
           </div>
+          <div className="md:col-span-3">
+            <StarRatingInput
+              name="rating"
+              label="Ma note"
+              defaultValue={entry.rating}
+              error={errors.rating}
+            />
+          </div>
         </div>
-
-        <StarRatingInput
-          name="rating"
-          label="Ma note"
-          defaultValue={entry.rating}
-          error={errors.rating}
-        />
 
         <Textarea
           name="review"
@@ -175,19 +165,38 @@ export default function EditGameForm({ entry }: { entry: LibraryEntryDetail }) {
           hint={`${reviewLength} / ${REVIEW_MAX_LENGTH} caractères`}
           error={errors.review}
         />
-      </div>
 
-      {/* Mobile : le bouton reste en bas de l'écran, à portée de pouce (maquette 06) */}
-      <div className="mt-auto flex flex-col gap-4 pt-8 md:mt-8">
         {formError && (
-          <p role="alert" className="text-center text-sm text-danger-text">
+          <p role="alert" className="text-sm text-danger-text">
             {formError}
           </p>
         )}
-        <Button type="submit" disabled={pending} className="w-full">
-          {pending ? "Enregistrement…" : "Enregistrer"}
-        </Button>
+
+        {/* Desktop : « Enregistrer » et « Annuler » en bas de la carte */}
+        <div className="hidden items-center gap-3 lg:flex">
+          <Button type="submit" disabled={pending} className="min-h-12 px-6">
+            <CheckIcon className="size-4" />
+            {submitLabel}
+          </Button>
+          <Link
+            href="/library"
+            className="inline-flex min-h-11 items-center rounded-md px-4 text-sm font-semibold text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent-text"
+          >
+            Annuler
+          </Link>
+        </div>
+      </form>
+
+      {/* Mobile : barre d'action fixée en bas de l'écran, hors du formulaire (voir plus haut) */}
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface/90 px-4 pt-3 pb-4 backdrop-blur-md lg:hidden">
+        <div className="mx-auto flex max-w-form items-center gap-3">
+          <Button type="submit" form={formId} disabled={pending} className="min-h-12 flex-1">
+            <CheckIcon className="size-4" />
+            {submitLabel}
+          </Button>
+          {deleteButton}
+        </div>
       </div>
-    </form>
+    </>
   );
 }

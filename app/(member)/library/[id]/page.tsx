@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import DeleteGameButton from "@/components/DeleteGameButton";
 import EditGameForm from "@/components/EditGameForm";
 import ErrorState from "@/components/ErrorState";
+import GameBanner from "@/components/GameBanner";
 import PageHeader from "@/components/PageHeader";
 import { requireUser } from "@/lib/auth";
-import { PLATFORM_LABELS } from "@/lib/constants";
+import { DEFAULT_THEME, PLATFORM_LABELS } from "@/lib/constants";
 import { getLibraryEntry } from "@/lib/library";
 import { isUuid } from "@/lib/validation";
 
@@ -13,10 +14,20 @@ export const metadata: Metadata = {
   title: "Fiche du jeu",
 };
 
-// Fiche d'un jeu (maquettes 06 et 12) : voir, modifier ou supprimer une ligne de Ma bibliothèque.
+// Formulaire « Mon avancement » : le cœur du bandeau et le bouton de la barre mobile s'y relient
+const EDIT_FORM_ID = "edit-game-form";
+
+const BACK_LINK = { href: "/library", label: "Revenir à la bibliothèque" };
+
+// Fiche d'un jeu (DESIGN.md, Fiche ; maquettes desktop-03, mobile-03, sans-image-03 et etat-07) :
+// voir, modifier ou supprimer une ligne de Ma bibliothèque.
 // [id] est l'identifiant de la ligne (un jeu sur une plateforme), pas celui du jeu.
 // États : chargement (loading.tsx), introuvable (not-found.tsx), erreur (ErrorState), le jeu.
-// La fiche reste dans le thème bleu : la couleur par jeu est un Should de PROJECT.md.
+// La page prend le thème du jeu (colonne games.theme, « bleu » aujourd'hui pour tous) :
+// fond teinté, bandeau, boutons. L'en-tête garde le bleu de l'appli (data-theme bleu).
+// Mobile : pas d'en-tête de page (le retour est sur le bandeau) ; barre d'action fixe en bas.
+// Desktop : « Mon avancement » à gauche, carte « Supprimer ce jeu » à droite.
+// Pas de « Mes plateformes » (T6) ni de « Couleur de la fiche » (Should).
 export default async function GamePage({ params }: PageProps<"/library/[id]">) {
   // Réservé aux membres : sinon, renvoi vers /login
   const { supabase, user } = await requireUser();
@@ -30,36 +41,70 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
   const entry = await getLibraryEntry(supabase, user.id, id);
   if (entry === "not_found") notFound();
 
+  // Erreur de lecture : l'en-tête reste visible partout (retour à la bibliothèque), dans le thème bleu
+  if (entry === "error") {
+    return (
+      <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-8 md:py-8">
+        <div className="mx-auto flex w-full max-w-page flex-1 flex-col">
+          <PageHeader backLink={BACK_LINK} eyebrow="Bibliothèque" title="Fiche du jeu" />
+          <ErrorState
+            title="Impossible de charger ce jeu"
+            description="La connexion au serveur a échoué. Ton jeu n'est pas perdu : vérifie ta connexion puis réessaie."
+          />
+        </div>
+      </main>
+    );
+  }
+
+  const deleteProps = {
+    entryId: entry.id,
+    gameName: entry.name,
+    platformLabel: PLATFORM_LABELS[entry.platform],
+    theme: entry.theme,
+  };
+
   return (
-    <main className="relative flex w-full flex-1 flex-col px-4 py-6 md:px-8 md:py-8">
-      {/* Bandeau en dégradé accent-tint, en haut de la fiche (DESIGN.md) ; décoratif */}
+    <main
+      data-theme={entry.theme}
+      className="relative flex w-full flex-1 flex-col px-4 py-6 md:px-8 md:py-8"
+    >
+      {/* Fond teinté de la couleur du jeu, en haut de la fiche (DESIGN.md) ; décoratif */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-linear-to-b from-accent-tint to-background"
+        className="pointer-events-none absolute inset-x-0 top-0 h-96 bg-linear-to-b from-accent-tint to-background"
       />
 
       <div className="relative mx-auto flex w-full max-w-page flex-1 flex-col">
-        {/* Retour rond seulement : le titre de la page (h1) reste le nom du jeu, dans le formulaire */}
-        <PageHeader backLink={{ href: "/library", label: "Revenir à la bibliothèque" }} />
+        {/* Desktop seulement. « Fiche du jeu » n'est pas le h1 : c'est le nom du jeu, dans le bandeau. */}
+        <div data-theme={DEFAULT_THEME} className="hidden lg:block">
+          <PageHeader backLink={BACK_LINK} eyebrow="Bibliothèque" title="Fiche du jeu" titleAs="p" />
+        </div>
 
-        {entry === "error" ? (
-          <ErrorState
-            title="Impossible de charger ce jeu"
-            description="Vérifie ta connexion, puis réessaie."
-          />
-        ) : (
-          // Une colonne de 480 px maximum, comme tous les formulaires (DESIGN.md)
-          <div className="flex w-full max-w-form flex-1 flex-col">
-            <EditGameForm entry={entry} />
-            <div className="mt-4 flex justify-center">
-              <DeleteGameButton
-                entryId={entry.id}
-                gameName={entry.name}
-                platformLabel={PLATFORM_LABELS[entry.platform]}
-              />
-            </div>
+        <GameBanner entry={entry} formId={EDIT_FORM_ID} />
+
+        <div className="mt-4 grid items-start gap-4 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <EditGameForm
+              entry={entry}
+              formId={EDIT_FORM_ID}
+              deleteButton={<DeleteGameButton {...deleteProps} variant="icon" />}
+            />
           </div>
-        )}
+
+          {/* Desktop : carte « Supprimer ce jeu » (sur mobile, la poubelle est dans la barre d'action) */}
+          <section
+            aria-labelledby="delete-game-title"
+            className="hidden gap-4 rounded-lg border border-danger-text/30 bg-surface p-5 shadow-card lg:flex lg:flex-col lg:items-start xl:flex-row xl:items-center xl:justify-between"
+          >
+            <div>
+              <h2 id="delete-game-title" className="text-base font-semibold text-foreground">
+                Supprimer ce jeu
+              </h2>
+              <p className="mt-1 text-xs text-muted-foreground">Une confirmation est demandée.</p>
+            </div>
+            <DeleteGameButton {...deleteProps} variant="button" />
+          </section>
+        </div>
       </div>
     </main>
   );

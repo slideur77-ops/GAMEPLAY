@@ -7,7 +7,8 @@ export const metadata: Metadata = {
   title: "Ajouter un jeu",
 };
 
-// Formulaire d'ajout d'un jeu (maquette 05) : une colonne, 480 px maximum (DESIGN.md).
+// Formulaire d'ajout d'un jeu (DESIGN.md, Ajouter un jeu ; maquettes desktop-04 et mobile-04) :
+// 3 étapes numérotées dans une carte (AddGameForm), bouton fixé en bas de l'écran sur mobile.
 // Une fois le jeu enregistré, l'action renvoie vers /library.
 export default async function NewGamePage() {
   // Réservé aux membres : sinon, renvoi vers /login

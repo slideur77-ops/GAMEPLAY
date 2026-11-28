@@ -129,7 +129,10 @@ export async function updateGame(
   revalidatePath(`/library/${entryId}`);
   // Retour à la liste, comme après un ajout ; « replace » : le bouton retour
   // ne ramène pas sur le formulaire déjà envoyé.
-  redirect("/library", RedirectType.replace);
+  // ?saved= : la liste affiche le message « Modifications enregistrées » pour cette ligne.
+  // Seul l'identifiant (déjà vérifié) passe dans l'adresse : le nom du jeu affiché
+  // est toujours pris dans la liste chargée par /library, jamais dans l'adresse.
+  redirect(`/library?saved=${entryId}`, RedirectType.replace);
 }
 
 // Supprimer un jeu depuis sa fiche, après la fenêtre de confirmation (US-04).

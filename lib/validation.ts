@@ -6,6 +6,7 @@ import {
   PLATFORM_LABELS,
   REVIEW_MAX_LENGTH,
   STATUS_LABELS,
+  THEMES,
   USERNAME_MAX_LENGTH,
   USERNAME_MIN_LENGTH,
 } from "@/lib/constants";
@@ -24,6 +25,7 @@ import type {
   SignUpField,
   SignUpValues,
   Status,
+  Theme,
 } from "@/lib/types";
 
 // Règles des formulaires, écrites une seule fois et utilisées deux fois :
@@ -34,7 +36,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Ordre des champs à l'écran : sert à placer le curseur sur la première erreur
 export const SIGN_UP_FIELDS: SignUpField[] = ["username", "email", "password"];
 export const SIGN_IN_FIELDS: SignInField[] = ["email", "password"];
-export const ADD_GAME_FIELDS: AddGameField[] = ["name", "platform", "status", "genre"];
+export const ADD_GAME_FIELDS: AddGameField[] = ["name", "genre", "platform", "status"];
 export const EDIT_GAME_FIELDS: EditGameField[] = ["favorite", "status", "hours", "rating", "review"];
 
 // Une valeur fait-elle partie d'une liste fixe de lib/constants.ts ?
@@ -50,6 +52,11 @@ export function isGenre(value: unknown): value is Genre {
 
 export function isStatus(value: unknown): value is Status {
   return typeof value === "string" && Object.hasOwn(STATUS_LABELS, value);
+}
+
+// Thème de couleur d'un jeu (colonne games.theme) : une des 8 valeurs de THEMES
+export function isTheme(value: unknown): value is Theme {
+  return typeof value === "string" && (THEMES as readonly string[]).includes(value);
 }
 
 // Note stockée en entier de 1 à 10

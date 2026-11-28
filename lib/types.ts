@@ -14,11 +14,13 @@ export type Theme = (typeof THEMES)[number];
 // Note stockée en entier de 1 à 10 (1 = une demi-étoile), affichée de 0,5 à 5 étoiles.
 export type Rating = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
-// Une ligne de Ma bibliothèque (library_entries) : un jeu sur une plateforme, avec le nom du jeu.
+// Une ligne de Ma bibliothèque (library_entries) : un jeu sur une plateforme, avec le nom du jeu
+// et son thème de couleur (games.theme, « bleu » par défaut).
 // C'est ce qu'affiche une carte de /library ; id est celui de la ligne (sa fiche : /library/[id]).
 export type LibraryEntry = {
   id: string;
   name: string;
+  theme: Theme;
   platform: Platform;
   status: Status;
   hoursPlayed: number;
@@ -26,10 +28,12 @@ export type LibraryEntry = {
   isFavorite: boolean;
 };
 
-// La même ligne vue sur sa fiche (/library/[id]) : en plus, le genre du jeu et mon avis
+// La même ligne vue sur sa fiche (/library/[id]) : en plus, le genre du jeu, mon avis
+// et la date d'ajout de la ligne dans Ma bibliothèque (library_entries.created_at, texte ISO)
 export type LibraryEntryDetail = LibraryEntry & {
   genre: Genre;
   review: string | null;
+  addedAt: string;
 };
 
 // Champs du formulaire d'ajout d'un jeu

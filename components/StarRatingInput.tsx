@@ -21,6 +21,8 @@ import type { Rating } from "@/lib/types";
 // - La note est facultative : « Effacer » la retire.
 // La valeur part avec le formulaire dans un champ caché : de 1 à 10, vide s'il n'y a pas de note.
 // Chaque moitié d'étoile fait 24 × 48 px : la taille minimale à toucher (WCAG).
+// Style (R3) : les étoiles sont dans un cadre de champ (fond surface-2, contour border-input,
+// rouge en cas d'erreur), la note « 4,5 / 5 » et « Effacer » sont à droite du libellé.
 
 // Valeurs internes : 0 = pas de note, 1 à 10 = la note stockée (1 = une demi-étoile)
 const NO_RATING = 0;
@@ -105,15 +107,27 @@ export default function StarRatingInput({
         <span id={labelId} className={LABEL_CLASSES}>
           {label}
         </span>
-        {value !== NO_RATING && (
-          // -my-3 : le bouton garde ses 44 px de haut sans pousser le reste du formulaire
-          <Button variant="ghost" onClick={clearRating} className="-my-3 px-3 text-sm">
-            Effacer<span className="sr-only"> la note</span>
-          </Button>
-        )}
+        <div className="flex items-center gap-1">
+          {/* Déjà annoncée par le curseur : cachée aux lecteurs d'écran */}
+          {shownValue !== NO_RATING && (
+            <span aria-hidden="true" className="font-mono text-label text-star">
+              {formatStars(shownStars)} / 5
+            </span>
+          )}
+          {value !== NO_RATING && (
+            // -my-3 : le bouton garde ses 44 px de haut sans pousser le reste du formulaire
+            <Button variant="ghost" onClick={clearRating} className="-my-3 px-3 text-sm">
+              Effacer<span className="sr-only"> la note</span>
+            </Button>
+          )}
+        </div>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div
+        className={`flex h-14 items-center justify-between gap-2 rounded-md border bg-surface-2 pr-3 pl-1 ${
+          error ? "border-danger-text" : "border-border-input"
+        }`}
+      >
         <div
           ref={sliderRef}
           id={name}
@@ -134,18 +148,16 @@ export default function StarRatingInput({
         >
           {STAR_POSITIONS.map((position) => (
             <span key={position} className="flex size-12 items-center justify-center">
-              <StarIcon fill={getStarFill(shownStars, position)} sizeClassName="size-8" />
+              <StarIcon fill={getStarFill(shownStars, position)} sizeClassName="size-6" />
             </span>
           ))}
         </div>
-        {/* Déjà annoncé par le curseur : caché aux lecteurs d'écran */}
-        <span aria-hidden="true" className="text-base font-semibold text-foreground">
-          {shownValue === NO_RATING ? (
-            <span className="font-normal text-muted-foreground">Pas de note</span>
-          ) : (
-            formatStars(shownStars)
-          )}
-        </span>
+        {/* Déjà annoncé par le curseur : caché aux lecteurs d'écran. Masqué sur petit écran, faute de place. */}
+        {shownValue === NO_RATING && (
+          <span aria-hidden="true" className="hidden text-xs text-subtle-foreground sm:inline">
+            Pas de note
+          </span>
+        )}
       </div>
 
       <input type="hidden" name={name} value={value === NO_RATING ? "" : String(value)} />

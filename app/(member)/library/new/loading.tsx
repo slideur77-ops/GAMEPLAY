@@ -1,11 +1,22 @@
 // Affiché pendant que le serveur vérifie qui est connecté, avant le formulaire d'ajout.
 // Sans ce fichier, Next prendrait l'écran de chargement le plus proche, celui de la bibliothèque.
-// Le titre ne change jamais : il est déjà écrit. Les champs ont la forme et la hauteur des vrais.
+// Même en-tête que la page, puis la carte des 3 étapes en gris (Skeleton, avec le reflet qui passe),
+// aux mêmes places que les vrais champs : rien ne saute à l'arrivée du formulaire.
 
 import PageHeader from "@/components/PageHeader";
 
-const FIELD = "h-12 w-full animate-pulse rounded-md bg-surface";
-const LABEL = "h-3 animate-pulse rounded-sm bg-surface";
+const BAR = "skeleton rounded-sm";
+const FIELD = "skeleton h-12 w-full rounded-md";
+
+// Titre d'une étape : le numéro rond, puis le titre
+function StepTitle({ width }: { width: string }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="skeleton size-7 shrink-0 rounded-full" />
+      <span className={`h-4 ${width} ${BAR}`} />
+    </div>
+  );
+}
 
 export default function NewGameLoading() {
   return (
@@ -15,7 +26,6 @@ export default function NewGameLoading() {
           Chargement…
         </p>
 
-        {/* Même en-tête que la page */}
         <PageHeader
           backLink={{ href: "/library", label: "Revenir à la bibliothèque" }}
           eyebrow="Bibliothèque"
@@ -24,38 +34,48 @@ export default function NewGameLoading() {
           loading
         />
 
-        <div aria-hidden="true" className="flex w-full max-w-form flex-1 flex-col">
-          <div className="flex flex-col gap-6">
-            {/* Nom du jeu */}
-            <div className="flex flex-col gap-2">
-              <div className="flex h-5 items-center">
-                <span className={`w-24 ${LABEL}`} />
+        <div
+          aria-hidden="true"
+          className="flex w-full max-w-4xl flex-col gap-8 rounded-lg border border-border bg-surface p-4 lg:p-7"
+        >
+          {/* 1. Le jeu : nom et genre */}
+          <div className="flex flex-col gap-4">
+            <StepTitle width="w-16" />
+            <div className="grid gap-5 lg:grid-cols-3 lg:pl-10">
+              <div className="flex flex-col gap-2 lg:col-span-2">
+                <span className={`h-3 w-24 ${BAR}`} />
+                <div className={FIELD} />
               </div>
-              <div className={FIELD} />
-            </div>
-            {/* Plateforme et statut */}
-            <div className="grid grid-cols-2 gap-3">
-              {["w-20", "w-14"].map((width) => (
-                <div key={width} className="flex flex-col gap-2">
-                  <div className="flex h-5 items-center">
-                    <span className={`${width} ${LABEL}`} />
-                  </div>
-                  <div className={FIELD} />
-                </div>
-              ))}
-            </div>
-            {/* Genre */}
-            <div className="flex flex-col gap-2">
-              <div className="flex h-5 items-center">
-                <span className={`w-14 ${LABEL}`} />
+              <div className="flex flex-col gap-2">
+                <span className={`h-3 w-12 ${BAR}`} />
+                <div className={FIELD} />
               </div>
-              <div className={FIELD} />
             </div>
           </div>
 
-          {/* Bouton « Ajouter » */}
-          <div className="mt-auto pt-8 md:mt-8">
-            <div className={FIELD} />
+          {/* 2. Où tu y joues : les 7 tuiles (4 par ligne sur mobile) */}
+          <div className="flex flex-col gap-4">
+            <StepTitle width="w-28" />
+            <div className="grid grid-cols-4 gap-2 lg:grid-cols-7 lg:pl-10">
+              {Array.from({ length: 7 }, (_, index) => (
+                <span key={index} className="skeleton h-16 rounded-md" />
+              ))}
+            </div>
+          </div>
+
+          {/* 3. Ton avancement : les pastilles de statut */}
+          <div className="flex flex-col gap-4">
+            <StepTitle width="w-32" />
+            <div className="flex flex-wrap gap-2 lg:pl-10">
+              {["w-24", "w-22", "w-26", "w-22", "w-20", "w-24"].map((width, index) => (
+                <span key={index} className={`skeleton h-11 rounded-md ${width}`} />
+              ))}
+            </div>
+          </div>
+
+          {/* Bouton « Ajouter à ma bibliothèque » (desktop : en bas de la carte) */}
+          <div className="hidden border-t border-border pt-6 lg:block">
+            <div className="skeleton h-12 w-64 rounded-md" />
           </div>
         </div>
       </div>

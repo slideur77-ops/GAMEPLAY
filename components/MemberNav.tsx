@@ -172,25 +172,34 @@ export function MemberNavBars({ currentPath, account }: MemberNavBarsProps) {
   const isHomeActive = isOnPage(currentPath, HOME.href);
   // La bibliothèque et les fiches de jeu, mais pas le formulaire d'ajout
   const isLibraryActive = isOnPage(currentPath, LIBRARY.href) && !isAddGameActive;
+  // Fiche d'un jeu (/library/[id]) : toute adresse sous /library/, sauf l'ajout
+  const isGameDetail =
+    currentPath !== null && currentPath.startsWith(`${LIBRARY.href}/`) && !isAddGameActive;
+  // Barre du bas masquée sur l'ajout et sur la fiche : une barre d'action fixe la remplace (DESIGN.md).
+  // currentPath vaut null seulement pendant que la page d'une fiche (adresse variable) se prépare :
+  // la barre reste alors masquée, pour ne pas apparaître puis disparaître.
+  const showBottomBar = currentPath !== null && !isAddGameActive && !isGameDetail;
 
   return (
     <>
-      <nav
-        aria-label="Navigation principale"
-        className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface/90 backdrop-blur-md lg:hidden"
-      >
-        <ul className="mx-auto grid h-20 max-w-form grid-cols-3 items-center px-4">
-          <li>
-            <BottomBarLink link={HOME} isActive={isHomeActive} />
-          </li>
-          <li className="flex justify-center">
-            <BottomBarAddLink isActive={isAddGameActive} />
-          </li>
-          <li>
-            <BottomBarLink link={LIBRARY} isActive={isLibraryActive} />
-          </li>
-        </ul>
-      </nav>
+      {showBottomBar && (
+        <nav
+          aria-label="Navigation principale"
+          className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface/90 backdrop-blur-md lg:hidden"
+        >
+          <ul className="mx-auto grid h-20 max-w-form grid-cols-3 items-center px-4">
+            <li>
+              <BottomBarLink link={HOME} isActive={isHomeActive} />
+            </li>
+            <li className="flex justify-center">
+              <BottomBarAddLink isActive={isAddGameActive} />
+            </li>
+            <li>
+              <BottomBarLink link={LIBRARY} isActive={isLibraryActive} />
+            </li>
+          </ul>
+        </nav>
+      )}
 
       <nav
         aria-label="Navigation principale"

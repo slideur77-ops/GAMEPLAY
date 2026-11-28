@@ -144,6 +144,33 @@ export function ClockIcon({ className }: IconProps) {
   );
 }
 
+// Moins : retirer une heure (compteur d'heures)
+export function MinusIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <path d="M5 12h14" />
+    </IconBase>
+  );
+}
+
+// Poubelle : supprimer un jeu (carte « Supprimer ce jeu », barre d'action, fenêtre de confirmation)
+export function TrashIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 12.5a1 1 0 0 0 1 .9h8a1 1 0 0 0 1-.9L18 7M10 11v5.5M14 11v5.5" />
+    </IconBase>
+  );
+}
+
+// Flèche en cercle : « Réessayer » (état d'erreur)
+export function RefreshIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4" />
+    </IconBase>
+  );
+}
+
 // Coche : aide de champ validée (« Pseudo disponible »)
 export function CheckIcon({ className }: IconProps) {
   return (

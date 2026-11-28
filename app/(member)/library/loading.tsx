@@ -1,20 +1,13 @@
-// Affiché pendant que le serveur vérifie qui est connecté et lit mes jeux (maquette 08).
+// Affiché pendant que le serveur vérifie qui est connecté et lit mes jeux (maquette etat-04).
 // Obligatoire : avec cacheComponents, une page qui lit les cookies doit avoir un état de chargement.
-// Le titre ne change jamais : il est déjà écrit. Le reste a la forme des cartes (GameCard),
-// à la même hauteur, pour que rien ne saute quand les jeux arrivent.
-// Pas de barre de recherche : elle arrive avec T7.
+// Même en-tête que la page (« Chargement de tes jeux… » en petit titre), puis des jaquettes en gris
+// (Skeleton, avec le reflet qui passe), à la même taille que les vraies : rien ne saute à l'arrivée.
+// Même grille que la page : 2, 3, 4 puis 6 colonnes. Pas de tuiles de statut ni de filtres : T7.
 
 import PageHeader from "@/components/PageHeader";
 
-// Longueurs différentes, comme de vrais noms de jeux
-const PLACEHOLDERS = [
-  { name: "w-32", details: "w-48" },
-  { name: "w-24", details: "w-56" },
-  { name: "w-40", details: "w-44" },
-  { name: "w-28", details: "w-52" },
-];
-
-const BAR = "animate-pulse rounded-sm bg-surface-2";
+// Longueurs différentes, comme de vrais noms de jeux ; 12 jaquettes = 2 rangées de 6 sur grand écran
+const NAME_WIDTHS = ["w-20", "w-28", "w-16", "w-24", "w-20", "w-14", "w-24", "w-16", "w-28", "w-20", "w-14", "w-24"];
 
 export default function LibraryLoading() {
   return (
@@ -24,54 +17,33 @@ export default function LibraryLoading() {
           Chargement de tes jeux…
         </p>
 
-        {/* Même en-tête que la page ; le nombre de jeux n'est pas encore connu */}
+        {/* Déjà annoncé par la zone role="status" : caché aux lecteurs d'écran */}
         <PageHeader
-          eyebrow={<span aria-hidden="true" className="skeleton inline-block h-3 w-14 rounded-sm align-middle" />}
+          eyebrow={<span aria-hidden="true">Chargement de tes jeux…</span>}
           title="Bibliothèque"
           loading
         />
 
-        <div aria-hidden="true">
-          {/* Mobile : des lignes dans un seul bloc */}
-          <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface md:hidden">
-            {PLACEHOLDERS.map((placeholder) => (
-              <li key={placeholder.name} className="flex items-center gap-3 p-4">
-                <span className="size-3 shrink-0 rounded-full bg-surface-2" />
-                <div className="flex-1">
-                  {/* Hauteur d'une ligne de nom, puis d'une ligne de détails */}
-                  <div className="flex h-6 items-center">
-                    <span className={`h-4 ${placeholder.name} ${BAR}`} />
-                  </div>
-                  <div className="flex h-5 items-center">
-                    <span className={`h-3 ${placeholder.details} ${BAR}`} />
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          {/* Tablette et desktop : une grille de cartes */}
-          <ul className="hidden gap-4 md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {PLACEHOLDERS.map((placeholder) => (
-              <li
-                key={placeholder.name}
-                className="overflow-hidden rounded-lg border border-border bg-surface"
-              >
-                <div className="flex h-24 items-end p-4 pb-3">
-                  <span className={`h-5 ${placeholder.name} ${BAR}`} />
-                </div>
-                <div className="flex flex-col gap-2 px-4 pt-3 pb-4">
-                  <div className="flex h-5 items-center">
-                    <span className={`h-3 ${placeholder.details} ${BAR}`} />
-                  </div>
-                  <div className="flex h-5 items-center">
-                    <span className={`h-3 w-20 ${BAR}`} />
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul
+          aria-hidden="true"
+          className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6"
+        >
+          {NAME_WIDTHS.map((nameWidth, index) => (
+            // Les 6 dernières seulement sur grand écran (2 rangées de 6)
+            <li key={index} className={index >= 6 ? "hidden xl:block" : undefined}>
+              <div className="skeleton aspect-3/4 w-full rounded-lg" />
+              {/* Hauteurs des lignes de la jaquette : nom et heures, puis plateforme et étoiles */}
+              <div className="mt-3 flex h-6 items-center justify-between gap-2">
+                <span className={`skeleton h-4 rounded-sm ${nameWidth}`} />
+                <span className="skeleton h-3.5 w-10 rounded-sm" />
+              </div>
+              <div className="mt-1 flex h-4 items-center justify-between gap-2">
+                <span className="skeleton h-3 w-16 rounded-sm" />
+                <span className="skeleton h-3 w-14 rounded-sm" />
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </main>
   );

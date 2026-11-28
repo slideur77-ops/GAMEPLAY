@@ -69,10 +69,21 @@ export function StarIcon({
   );
 }
 
-// Les cinq étoiles d'une note, ou « Pas noté » s'il n'y a pas de note
-export default function StarRating({ rating }: { rating: Rating | null }) {
+// Les cinq étoiles d'une note, ou « Pas noté » s'il n'y a pas de note.
+// size "sm" : étoiles de 12 px, pour la jaquette de la bibliothèque (place étroite sur 2 colonnes).
+export default function StarRating({
+  rating,
+  size = "md",
+}: {
+  rating: Rating | null;
+  size?: "sm" | "md";
+}) {
   if (rating === null) {
-    return <span className="text-sm text-muted-foreground">Pas noté</span>;
+    return (
+      <span className={`whitespace-nowrap text-muted-foreground ${size === "sm" ? "text-xs" : "text-sm"}`}>
+        Pas noté
+      </span>
+    );
   }
 
   const stars = rating / 2;
@@ -84,7 +95,11 @@ export default function StarRating({ rating }: { rating: Rating | null }) {
       className="flex shrink-0 items-center gap-0.5 text-star"
     >
       {STAR_POSITIONS.map((position) => (
-        <StarIcon key={position} fill={getStarFill(stars, position)} sizeClassName="size-4" />
+        <StarIcon
+          key={position}
+          fill={getStarFill(stars, position)}
+          sizeClassName={size === "sm" ? "size-3" : "size-4"}
+        />
       ))}
     </span>
   );
