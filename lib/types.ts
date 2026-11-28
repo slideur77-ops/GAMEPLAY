@@ -48,6 +48,14 @@ export type LibraryEntryDetail = LibraryEntry & {
   platforms: GamePlatformEntry[];
 };
 
+// Recherche et filtres de la bibliothèque (T7), lus dans l'adresse de /library.
+// query : le texte tapé ("" = pas de recherche) ; status et platform : null = tous.
+export type LibraryFilters = {
+  query: string;
+  status: Status | null;
+  platform: Platform | null;
+};
+
 // Champs du formulaire d'ajout d'un jeu
 export type AddGameField = "name" | "platform" | "status" | "genre";
 export type AddGameValues = Record<AddGameField, string>;

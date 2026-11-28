@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import EmptyState from "@/components/EmptyState";
 import ErrorState from "@/components/ErrorState";
-import GameCard from "@/components/GameCard";
 import { LibraryIcon } from "@/components/icons";
+import LibraryBrowser from "@/components/LibraryBrowser";
 import PageHeader from "@/components/PageHeader";
 import Toast from "@/components/Toast";
 import { requireUser } from "@/lib/auth";
@@ -63,17 +63,9 @@ function LibraryContent({ entries }: { entries: LibraryEntry[] | null }) {
     );
   }
 
-  // Succès : mes jeux en jaquettes, le plus récent en premier.
-  // 2 colonnes, 3 à partir de 768 px, 4 à partir de 1024 px, 6 à partir de 1280 px (DESIGN.md).
-  return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-      {entries.map((entry) => (
-        <li key={entry.id}>
-          <GameCard game={entry} />
-        </li>
-      ))}
-    </ul>
-  );
+  // Succès : tuiles de statut, recherche, filtre plateforme et jaquettes (T7).
+  // Les critères sont lus dans l'adresse (/library?q=…&status=…&platform=…) par LibraryBrowser.
+  return <LibraryBrowser entries={entries} />;
 }
 
 export default async function LibraryPage({ searchParams }: PageProps<"/library">) {
@@ -93,7 +85,8 @@ export default async function LibraryPage({ searchParams }: PageProps<"/library"
   return (
     <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-8 md:py-8">
       <div className="mx-auto flex w-full max-w-page flex-1 flex-col">
-        <PageHeader eyebrow={getEyebrow(entries)} title="Bibliothèque" />
+        {/* Pas de barre de recherche dans l'en-tête : « Filtrer par nom… » fait déjà ce travail */}
+        <PageHeader eyebrow={getEyebrow(entries)} title="Bibliothèque" showSearch={false} />
 
         <LibraryContent entries={entries} />
       </div>

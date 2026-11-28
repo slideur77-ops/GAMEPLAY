@@ -1,4 +1,4 @@
-import type { SelectHTMLAttributes } from "react";
+import type { ReactNode, SelectHTMLAttributes } from "react";
 import { ChevronDownIcon } from "@/components/icons";
 import { FIELD_CLASSES, FieldMessage, LABEL_CLASSES } from "@/components/ui/Field";
 
@@ -8,6 +8,10 @@ import { FIELD_CLASSES, FieldMessage, LABEL_CLASSES } from "@/components/ui/Fiel
 // avec required, il s'affiche en gris tant que rien n'est choisi (invalid:).
 // scheme-dark : la liste déroulante du navigateur s'affiche aussi en sombre.
 // hintValid : l'aide passe en vert avec une coche.
+// Pour les filtres de la bibliothèque (T7) :
+// - labelHidden : libellé lu par les lecteurs d'écran, caché à l'écran ;
+// - icon : petite icône décorative à gauche du choix (ex. le logo de la plateforme choisie) ;
+// - active : contour accent-text quand un filtre est appliqué (maquette etat-03).
 
 type SelectOption = {
   value: string;
@@ -22,6 +26,9 @@ type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & {
   hint?: string;
   hintValid?: boolean;
   error?: string;
+  labelHidden?: boolean;
+  icon?: ReactNode;
+  active?: boolean;
 };
 
 export default function Select({
@@ -33,6 +40,9 @@ export default function Select({
   hint,
   hintValid,
   error,
+  labelHidden = false,
+  icon,
+  active = false,
   className = "",
   ...props
 }: SelectProps) {
@@ -41,16 +51,22 @@ export default function Select({
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className={LABEL_CLASSES}>
+      <label htmlFor={id} className={labelHidden ? "sr-only" : LABEL_CLASSES}>
         {label}
       </label>
       <div className="relative">
+        {icon && (
+          <span className="pointer-events-none absolute top-1/2 left-3.5 flex -translate-y-1/2 text-muted-foreground">
+            {icon}
+          </span>
+        )}
         <select
           id={id}
           name={name}
           aria-invalid={error ? true : undefined}
           aria-describedby={message ? messageId : undefined}
-          className={`h-12 appearance-none pr-10 pl-4 scheme-dark invalid:text-subtle-foreground ${FIELD_CLASSES} ${className}`}
+          data-active={active ? "" : undefined}
+          className={`h-12 appearance-none pr-10 scheme-dark invalid:text-subtle-foreground data-active:border-accent-text ${icon ? "pl-10" : "pl-4"} ${FIELD_CLASSES} ${className}`}
           {...props}
         >
           {placeholder !== undefined && (

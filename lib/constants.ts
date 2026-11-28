@@ -59,6 +59,26 @@ export const STATUS_COLOR_CLASSES = {
   dropped: { dot: "bg-status-dropped", text: "text-muted-foreground" },
 } as const satisfies Record<keyof typeof STATUS_LABELS, { dot: string; text: string }>;
 
+// Ordre d'affichage des statuts dans les vues d'ensemble (DESIGN.md, Couleurs des statuts) :
+// tuiles de la bibliothèque et carte « Statuts » du tableau de bord. Les formulaires gardent
+// l'ordre de PROJECT.md (STATUS_LABELS, « À jouer » en premier).
+export const STATUS_DISPLAY_ORDER = [
+  "rotation",
+  "playing",
+  "paused",
+  "to_play",
+  "completed",
+  "dropped",
+] as const satisfies readonly (keyof typeof STATUS_LABELS)[];
+
+// Paramètres de l'adresse de /library (T7) : /library?q=geo&status=to_play&platform=pc_steam.
+// Les valeurs de statut et de plateforme sont les clés de STATUS_LABELS et PLATFORM_LABELS.
+export const LIBRARY_SEARCH_PARAMS = {
+  query: "q",
+  status: "status",
+  platform: "platform",
+} as const;
+
 // Thèmes de jeu (DESIGN.md) : les mêmes valeurs que la colonne games.theme et que les
 // data-theme de app/globals.css. « bleu » est le thème par défaut.
 export const THEMES = ["bleu", "rouge", "rose", "orange", "jaune", "vert", "cyan", "violet"] as const;

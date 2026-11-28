@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AccountAvatarPlaceholder } from "@/components/AccountMenu";
+import HeaderSearch from "@/components/HeaderSearch";
 import { ArrowLeftIcon, PlusIcon } from "@/components/icons";
 import MemberAccountMenu from "@/components/MemberAccountMenu";
 import { buttonClassName } from "@/components/ui/Button";
@@ -8,10 +9,11 @@ import { buttonClassName } from "@/components/ui/Button";
 // En-tête commun des pages réservées (DESIGN.md, En-tête de page ; maquettes desktop-01 et mobile-01).
 // - À gauche : retour rond (backLink, sur la fiche et l'ajout), petit titre (eyebrow, 13 px)
 //   et grand titre de la page (title, 26 px, h1). Le titre trop long est coupé avec « … ».
-// - À droite : « Ajouter un jeu » à partir de 1024 px (en dessous, c'est le + de la barre du bas),
+// - À droite : la recherche (T7, HeaderSearch : barre sur desktop, bouton loupe sur mobile),
+//   masquée avec showSearch={false} (sur /library, « Filtrer par nom… » la remplace) ;
+//   « Ajouter un jeu » à partir de 1024 px (en dessous, c'est le + de la barre du bas),
 //   masqué avec showAddGame={false} ; l'avatar et le menu du compte sous 1024 px seulement
 //   (sur desktop, ils sont en bas de la barre d'icônes).
-// Pas de barre de recherche : elle arrive avec T7.
 // loading : version des écrans de chargement (loading.tsx). Rien n'est lu dans Supabase :
 // l'avatar est un rond gris, et titlePlaceholder remplace un titre pas encore connu.
 // Hauteur minimale de 52 px : petit titre et grand titre tiennent dedans, et le contenu
@@ -25,6 +27,7 @@ type PageHeaderProps = {
   titleAs?: "h1" | "p";
   backLink?: { href: string; label: string };
   showAddGame?: boolean;
+  showSearch?: boolean;
   loading?: boolean;
   titlePlaceholder?: boolean;
 };
@@ -35,11 +38,13 @@ export default function PageHeader({
   titleAs: TitleTag = "h1",
   backLink,
   showAddGame = true,
+  showSearch = true,
   loading = false,
   titlePlaceholder = false,
 }: PageHeaderProps) {
   return (
-    <header className="mb-6 flex min-h-13 items-center justify-between gap-4">
+    // relative : le panneau de recherche mobile s'ouvre juste sous l'en-tête
+    <header className="relative mb-6 flex min-h-13 items-center justify-between gap-4">
       <div className="flex min-w-0 items-center gap-3">
         {backLink && (
           <Link
@@ -63,7 +68,8 @@ export default function PageHeader({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center">
+      <div className="flex shrink-0 items-center gap-2 lg:gap-3">
+        {showSearch && <HeaderSearch />}
         {showAddGame && (
           <div className="hidden lg:block">
             <Link href="/library/new" className={buttonClassName("primary")}>

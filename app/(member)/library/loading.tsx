@@ -2,12 +2,17 @@
 // Obligatoire : avec cacheComponents, une page qui lit les cookies doit avoir un état de chargement.
 // Même en-tête que la page (« Chargement de tes jeux… » en petit titre), puis des jaquettes en gris
 // (Skeleton, avec le reflet qui passe), à la même taille que les vraies : rien ne saute à l'arrivée.
-// Même grille que la page : 2, 3, 4 puis 6 colonnes. Pas de tuiles de statut ni de filtres : T7.
+// Même grille que la page : 2, 3, 4 puis 6 colonnes.
+// T7 : au-dessus, les 7 tuiles de statut (pastilles sur mobile, tuiles sur desktop), la recherche
+// et le menu « Plateforme », aux mêmes tailles que les vrais.
 
 import PageHeader from "@/components/PageHeader";
 
 // Longueurs différentes, comme de vrais noms de jeux ; 12 jaquettes = 2 rangées de 6 sur grand écran
 const NAME_WIDTHS = ["w-20", "w-28", "w-16", "w-24", "w-20", "w-14", "w-24", "w-16", "w-28", "w-20", "w-14", "w-24"];
+
+// Largeur des pastilles de statut sur mobile (« Tous », « En rotation »…)
+const TILE_WIDTHS = ["w-18", "w-32", "w-28", "w-28", "w-24", "w-24", "w-30"];
 
 export default function LibraryLoading() {
   return (
@@ -21,8 +26,26 @@ export default function LibraryLoading() {
         <PageHeader
           eyebrow={<span aria-hidden="true">Chargement de tes jeux…</span>}
           title="Bibliothèque"
+          showSearch={false}
           loading
         />
+
+        <div aria-hidden="true">
+          {/* Tuiles de statut : mêmes marges et mêmes hauteurs que LibraryBrowser */}
+          <div className="-mx-4 flex gap-2 overflow-hidden px-4 py-1.5 md:-mx-8 md:px-8 lg:mx-0 lg:grid lg:grid-cols-7 lg:gap-3 lg:px-0">
+            {TILE_WIDTHS.map((width, index) => (
+              <span
+                key={index}
+                className={`skeleton h-11 shrink-0 rounded-md ${width} lg:h-20 lg:w-auto lg:rounded-lg`}
+              />
+            ))}
+          </div>
+          {/* Recherche et plateforme */}
+          <div className="mt-3 mb-6 flex flex-col gap-3 md:flex-row">
+            <span className="skeleton h-12 rounded-md md:flex-1" />
+            <span className="skeleton h-12 rounded-md md:w-64" />
+          </div>
+        </div>
 
         <ul
           aria-hidden="true"

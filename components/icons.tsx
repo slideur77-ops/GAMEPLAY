@@ -144,6 +144,16 @@ export function ClockIcon({ className }: IconProps) {
   );
 }
 
+// Loupe : recherche (en-tête, « Filtrer par nom… », « Aucun jeu pour ce filtre »)
+export function SearchIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4 4" />
+    </IconBase>
+  );
+}
+
 // Moins : retirer une heure (compteur d'heures)
 export function MinusIcon({ className }: IconProps) {
   return (
