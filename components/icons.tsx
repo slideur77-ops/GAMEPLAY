@@ -190,6 +190,33 @@ export function CheckIcon({ className }: IconProps) {
   );
 }
 
+// Triangle de lecture : statut « En cours » (carte « Statuts » du tableau de bord)
+export function PlayIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <path d="M8 5.5v13a.8.8 0 0 0 1.2.7l10.2-6.5a.8.8 0 0 0 0-1.4L9.2 4.8A.8.8 0 0 0 8 5.5z" />
+    </IconBase>
+  );
+}
+
+// Deux barres : statut « En pause » (carte « Statuts » du tableau de bord)
+export function PauseIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <path d="M9 5v14M15 5v14" />
+    </IconBase>
+  );
+}
+
+// Signet : statut « À jouer » (carte « Statuts » du tableau de bord)
+export function BookmarkIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z" />
+    </IconBase>
+  );
+}
+
 // ---------------------------------------------------------------------------------------------
 // Plateformes (DESIGN.md, Icônes) : un logo pour chacune des 7 plateformes.
 // - PC Steam, PC Epic, PS5 et Switch : logos officiels en une couleur. Les tracés sont recopiés

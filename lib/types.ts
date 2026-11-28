@@ -48,6 +48,44 @@ export type LibraryEntryDetail = LibraryEntry & {
   platforms: GamePlatformEntry[];
 };
 
+// Une ligne de Ma bibliothèque vue par le tableau de bord (T8) : la carte, avec en plus le genre du jeu
+// et la date de modification de la ligne (library_entries.updated_at, texte ISO ; elle vaut la date
+// d'ajout tant que la ligne n'a pas été modifiée)
+export type DashboardEntry = LibraryEntry & {
+  genre: Genre;
+  updatedAt: string;
+};
+
+// Une ligne de la carte « Statuts » : nombre de cartes, pourcentage et jusqu'à 3 miniatures
+export type DashboardStatusRow = {
+  status: Status;
+  count: number;
+  percent: number;
+  thumbnails: DashboardEntry[];
+};
+
+// Tous les chiffres du tableau de bord, calculés une seule fois (lib/dashboard.ts)
+export type DashboardData = {
+  // Nombre de cartes (un jeu sur une plateforme), comme les tuiles de la bibliothèque
+  gameCount: number;
+  totalHours: number;
+  // Le jeu le plus joué (plus d'heures ; à égalité, le plus récemment modifié) et sa part de mon temps.
+  // null si aucun jeu n'a d'heures.
+  mostPlayed: { entry: DashboardEntry; percent: number } | null;
+  // Heures des 6 jeux les plus joués, de la plus petite à la plus grande (mini-graphique)
+  topHours: number[];
+  // Nombre de cartes par plateforme, la plus fréquente en premier
+  platformCounts: { platform: Platform; count: number }[];
+  // Note moyenne en étoiles (0,5 à 5), null si aucun jeu n'est noté
+  averageStars: number | null;
+  ratedCount: number;
+  // En rotation ou en cours, sans le jeu du bandeau, les plus récemment modifiés (3 au plus)
+  toResume: DashboardEntry[];
+  // Les 5 derniers jeux ajoutés ou modifiés
+  recent: DashboardEntry[];
+  statuses: DashboardStatusRow[];
+};
+
 // Recherche et filtres de la bibliothèque (T7), lus dans l'adresse de /library.
 // query : le texte tapé ("" = pas de recherche) ; status et platform : null = tous.
 export type LibraryFilters = {

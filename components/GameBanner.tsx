@@ -1,8 +1,8 @@
 import Link from "next/link";
+import FigureBlock, { hoursFigure, ratingFigure, statusFigure } from "@/components/FigureBlock";
 import GameCover from "@/components/GameCover";
 import { ArrowLeftIcon, HeartIcon, PlatformIcon } from "@/components/icons";
-import { formatStars, StarIcon } from "@/components/StarRating";
-import { GENRE_LABELS, PLATFORM_LABELS, STATUS_COLOR_CLASSES, STATUS_LABELS } from "@/lib/constants";
+import { GENRE_LABELS, PLATFORM_LABELS } from "@/lib/constants";
 import type { LibraryEntryDetail } from "@/lib/types";
 
 // Bandeau de la fiche d'un jeu (DESIGN.md, Fiche ; maquettes desktop-03, mobile-03 et sans-image-03).
@@ -10,7 +10,7 @@ import type { LibraryEntryDetail } from "@/lib/types";
 // - Puces genre et plateforme ; cœur Favori en haut à droite.
 // - Nom du jeu en grand (80 px sur desktop, 44 px sur mobile), sur 2 lignes au maximum puis « … ».
 // - Date d'ajout de la ligne dans Ma bibliothèque (library_entries.created_at), à l'heure de Paris.
-// - Bloc de chiffres : temps de jeu, note, statut. En verre sur le bandeau (desktop),
+// - Bloc de chiffres (FigureBlock) : temps de jeu, note, statut. En verre sur le bandeau (desktop),
 //   dans une carte sous le bandeau (mobile). Il montre les valeurs enregistrées.
 // Mobile : le bandeau touche les bords de l'écran et porte le bouton retour (pas d'en-tête de page).
 // Pas de « part de ton temps » (T8) ni de puce de couleur (Should).
@@ -18,8 +18,6 @@ import type { LibraryEntryDetail } from "@/lib/types";
 // Cœur Favori : une case à cocher reliée au formulaire de la fiche par l'attribut form.
 // Même nom et même valeur qu'avant (« favorite » = « true ») : « Enregistrer » le garde toujours,
 // comme le reste du formulaire. Décochée, la case n'est pas envoyée : le jeu n'est plus en favori.
-
-const hoursFormatter = new Intl.NumberFormat("fr-FR");
 
 const dateFormatter = new Intl.DateTimeFormat("fr-FR", {
   day: "numeric",
@@ -40,59 +38,13 @@ type GameBannerProps = {
   formId: string;
 };
 
-// Bloc de chiffres. Chaque chiffre a son libellé (dt), lu avant la valeur par les lecteurs d'écran.
-function GameStats({ entry, variant }: { entry: LibraryEntryDetail; variant: "glass" | "card" }) {
-  const isGlass = variant === "glass";
-  // Sur le verre, les libellés restent en blanc atténué : le fond change d'un jeu à l'autre
-  const labelColor = isGlass ? "text-foreground/75" : "text-muted-foreground";
-  const itemClasses = "flex min-w-0 flex-1 flex-col-reverse px-4 py-3 lg:flex-none lg:px-5";
-
-  return (
-    <dl
-      className={`flex divide-x rounded-lg ${
-        isGlass
-          ? `divide-glass-border ${GLASS_CLASSES}`
-          : "divide-border border border-border bg-surface shadow-card"
-      }`}
-    >
-      <div className={itemClasses}>
-        <dt className={`mt-1 text-xs ${labelColor}`}>temps de jeu</dt>
-        <dd className="font-mono text-figure font-semibold whitespace-nowrap text-foreground">
-          {hoursFormatter.format(entry.hoursPlayed)}
-          <span className="ml-1 text-label font-normal text-muted-foreground">h</span>
-        </dd>
-      </div>
-      <div className={itemClasses}>
-        <dt className={`mt-1 text-xs ${labelColor}`}>ma note</dt>
-        <dd className="flex items-center gap-1.5 font-mono text-figure font-semibold text-foreground">
-          {entry.rating === null ? (
-            <span className="font-sans text-sm font-normal text-muted-foreground">Pas noté</span>
-          ) : (
-            <>
-              <span className="text-star">
-                <StarIcon fill="full" sizeClassName="size-4" />
-              </span>
-              {formatStars(entry.rating / 2)}
-            </>
-          )}
-        </dd>
-      </div>
-      <div className={itemClasses}>
-        <dt className={`mt-1 text-xs ${labelColor}`}>statut</dt>
-        <dd className="flex items-center gap-2 text-base font-semibold whitespace-nowrap text-foreground lg:text-figure">
-          <span
-            aria-hidden="true"
-            className={`size-2 shrink-0 rounded-full ${STATUS_COLOR_CLASSES[entry.status].dot}`}
-          />
-          {STATUS_LABELS[entry.status]}
-        </dd>
-      </div>
-    </dl>
-  );
-}
-
 export default function GameBanner({ entry, formId }: GameBannerProps) {
   const addedOn = dateFormatter.format(new Date(entry.addedAt));
+  const figures = [
+    hoursFigure(entry.hoursPlayed),
+    ratingFigure(entry.rating),
+    statusFigure(entry.status),
+  ];
 
   return (
     <>
@@ -159,14 +111,14 @@ export default function GameBanner({ entry, formId }: GameBannerProps) {
             </div>
 
             <div className="hidden shrink-0 lg:block">
-              <GameStats entry={entry} variant="glass" />
+              <FigureBlock figures={figures} variant="glass" />
             </div>
           </div>
         </div>
       </section>
 
       <div className="mt-4 lg:hidden">
-        <GameStats entry={entry} variant="card" />
+        <FigureBlock figures={figures} variant="card" />
       </div>
     </>
   );

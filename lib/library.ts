@@ -1,9 +1,14 @@
 import { PLATFORM_LABELS } from "@/lib/constants";
 import type { createClient } from "@/lib/supabase/server";
-import type { GamePlatformEntry, LibraryEntry, LibraryEntryDetail } from "@/lib/types";
+import type {
+  DashboardEntry,
+  GamePlatformEntry,
+  LibraryEntry,
+  LibraryEntryDetail,
+} from "@/lib/types";
 import { isGenre, isPlatform, isRating, isStatus, isTheme } from "@/lib/validation";
 
-// Lecture de Ma bibliothèque pour la page /library et pour la fiche /library/[id].
+// Lecture de Ma bibliothèque pour la page /library, la fiche /library/[id] et le tableau de bord.
 
 type ServerClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -97,6 +102,51 @@ function toLibraryEntryDetail(row: unknown): LibraryEntryDetail | null {
   );
 
   return { ...entry, genre, review, addedAt, platforms };
+}
+
+// Même vérification pour le tableau de bord (T8), avec en plus le genre du jeu
+// et la date de modification de la ligne (library_entries.updated_at)
+function toDashboardEntry(row: unknown): DashboardEntry | null {
+  const entry = toLibraryEntry(row);
+  if (!entry || !isRecord(row) || !isRecord(row.games)) return null;
+
+  const { updated_at: updatedAt } = row;
+  const { genre } = row.games;
+  if (!isGenre(genre)) return null;
+  if (typeof updatedAt !== "string" || Number.isNaN(Date.parse(updatedAt))) return null;
+
+  return { ...entry, genre, updatedAt };
+}
+
+// Toutes mes lignes pour le tableau de bord, lues en une seule fois, la plus récemment modifiée en premier.
+// Les chiffres (total d'heures, statuts, jeu le plus joué…) sont calculés ensuite par lib/dashboard.ts.
+// Renvoie null si la lecture a échoué : la page affiche alors l'état d'erreur.
+export async function getDashboardEntries(
+  supabase: ServerClient,
+  userId: string,
+): Promise<DashboardEntry[] | null> {
+  const { data, error } = await supabase
+    .from("library_entries")
+    .select("id, platform, status, hours_played, rating, is_favorite, updated_at, games(name, genre, theme)")
+    // Deuxième verrou en plus de la RLS : seulement les lignes de mon compte
+    .eq("user_id", userId)
+    .order("updated_at", { ascending: false });
+
+  if (error) {
+    console.error("Lecture du tableau de bord impossible :", error.message);
+    return null;
+  }
+
+  const entries: DashboardEntry[] = [];
+  for (const row of data) {
+    const entry = toDashboardEntry(row);
+    if (!entry) {
+      console.error("Lecture du tableau de bord impossible : une ligne a une forme inattendue");
+      return null;
+    }
+    entries.push(entry);
+  }
+  return entries;
 }
 
 // Mes lignes de Ma bibliothèque avec le nom et le thème du jeu, la plus récente en premier :

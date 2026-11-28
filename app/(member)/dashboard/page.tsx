@@ -1,6 +1,15 @@
 import type { Metadata } from "next";
+import DashboardHero from "@/components/DashboardHero";
+import DashboardRecent from "@/components/DashboardRecent";
+import DashboardResume from "@/components/DashboardResume";
+import DashboardStatCards from "@/components/DashboardStatCards";
+import DashboardStatuses from "@/components/DashboardStatuses";
+import ErrorState from "@/components/ErrorState";
 import PageHeader from "@/components/PageHeader";
-import { requireProfile } from "@/lib/auth";
+import { requireProfile, requireUser } from "@/lib/auth";
+import { buildDashboard } from "@/lib/dashboard";
+import { getDashboardEntries } from "@/lib/library";
+import type { DashboardEntry } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Tableau de bord",
@@ -22,15 +31,55 @@ function getGreeting(now: Date) {
   return hour >= 5 && hour < 18 ? "Bonjour" : "Bonsoir";
 }
 
-// Page simple : elle prouve que le profil existe (pseudo). Le vrai tableau de bord arrive avec T8.
-export default async function DashboardPage() {
-  // Vérifie qui est connecté (sinon /login) et lit son pseudo
-  const { username, profileError } = await requireProfile();
-  const greeting = getGreeting(new Date());
+// Le tableau de bord rempli (ou à zéro si la bibliothèque est vide : etat-01).
+// Tous les chiffres sont calculés une seule fois par buildDashboard, à partir de mes lignes.
+// - Mobile et jusqu'à 1279 px : une colonne, dans cet ordre : bandeau, cartes de statistiques,
+//   À reprendre, Statuts, Récemment modifiés (l'ordre de lecture, au clavier comme à l'écran).
+// - À partir de 1280 px : 2 colonnes (maquette desktop-01). À gauche : bandeau, cartes, Récemment
+//   modifiés ; à droite (360 px) : À reprendre, puis Statuts sur la hauteur des deux dernières rangées.
+function DashboardContent({ entries, now }: { entries: DashboardEntry[]; now: Date }) {
+  const data = buildDashboard(entries);
 
   return (
-    <main className="w-full px-4 py-6 md:px-8 md:py-8">
-      <div className="mx-auto w-full max-w-page">
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_--spacing(90)] xl:grid-rows-[auto_auto_1fr]">
+      <DashboardHero
+        gameCount={data.gameCount}
+        mostPlayed={data.mostPlayed}
+        className="xl:col-start-1 xl:row-start-1"
+      />
+      <DashboardStatCards data={data} className="xl:col-start-1 xl:row-start-2" />
+      <DashboardResume entries={data.toResume} className="xl:col-start-2 xl:row-start-1" />
+      <DashboardStatuses
+        statuses={data.statuses}
+        gameCount={data.gameCount}
+        className="xl:col-start-2 xl:row-span-2 xl:row-start-2"
+      />
+      <DashboardRecent
+        entries={data.recent}
+        totalHours={data.totalHours}
+        now={now}
+        className="xl:col-start-1 xl:row-start-3"
+      />
+    </div>
+  );
+}
+
+// Tableau de bord (T8, US-07 ; DESIGN.md, Tableau de bord ; maquettes desktop-01, mobile-01,
+// sans-image-01 et etat-01). États : chargement (loading.tsx), erreur (ErrorState), vide (tout à 0), rempli.
+export default async function DashboardPage() {
+  // Vérifie qui est connecté (sinon /login), puis lit en même temps mon pseudo et mes jeux
+  const { supabase, user } = await requireUser();
+  const [{ username, profileError }, entries] = await Promise.all([
+    requireProfile(),
+    getDashboardEntries(supabase, user.id),
+  ]);
+  // L'heure de la visite (après requireUser, qui attend une vraie visite) : salutation et « il y a 2 h »
+  const now = new Date();
+  const greeting = getGreeting(now);
+
+  return (
+    <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-8 md:py-8">
+      <div className="mx-auto flex w-full max-w-page flex-1 flex-col">
         {/* « Bonsoir, Matteo » : le pseudo en accent-text (DESIGN.md, En-tête de page) */}
         <PageHeader
           eyebrow="Tableau de bord"
@@ -45,14 +94,21 @@ export default async function DashboardPage() {
           }
         />
 
-        {profileError ? (
-          <p role="alert" className="text-base text-danger-text">
+        {/* Pseudo illisible : le tableau de bord s'affiche quand même, avec ce message au-dessus */}
+        {profileError && (
+          <p role="alert" className="mb-4 text-sm text-danger-text">
             Impossible de charger ton profil. Recharge la page pour réessayer.
           </p>
+        )}
+
+        {entries === null ? (
+          // Erreur : message rassurant et « Réessayer » (maquette etat-05)
+          <ErrorState
+            title="Impossible de charger tes jeux"
+            description="La connexion au serveur a échoué. Tes jeux ne sont pas perdus : vérifie ta connexion puis réessaie."
+          />
         ) : (
-          <p className="text-base text-muted-foreground">
-            Ton tableau de bord arrive bientôt.
-          </p>
+          <DashboardContent entries={entries} now={now} />
         )}
       </div>
     </main>

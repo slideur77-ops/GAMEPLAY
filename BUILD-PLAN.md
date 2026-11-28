@@ -11,7 +11,7 @@
 - [x] R3 — Refonte : bibliothèque, fiche, ajout et états (taches/04-refonte-r3-pages.md) — terminé quand la bibliothèque est en jaquettes, que la fiche, l'ajout, la suppression et les états vide, chargement et erreur ressemblent aux maquettes, sans bloc d'un autre ticket
 - [x] T6 — Un jeu sur plusieurs plateformes (lien entre les jeux et ma bibliothèque) — terminé quand ajouter Minecraft sur Switch réutilise mon Minecraft existant et que la même plateforme en double est refusée
 - [x] T7 — Recherche par nom et filtres par statut et plateforme (US-05, US-06) — terminé quand les critères sont dans l'adresse de la page, restent après rechargement, et que « Aucun jeu pour ce filtre » s'affiche si rien ne correspond
-- [ ] T8 — Tableau de bord (US-07) — terminé quand les compteurs par statut, le total d'heures, le jeu le plus joué et les derniers jeux correspondent aux données de Supabase, et sont à zéro pour un second compte
+- [x] T8 — Tableau de bord (US-07) — terminé quand les compteurs par statut, le total d'heures, le jeu le plus joué et les derniers jeux correspondent aux données de Supabase, et sont à zéro pour un second compte
 
 Ensuite (Should, une fois le MVP fini) : couleur de thème par jeu, image du jeu par lien, favoris et répartition par plateforme sur le tableau de bord.
 
