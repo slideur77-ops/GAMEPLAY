@@ -8,8 +8,8 @@ import ErrorState from "@/components/ErrorState";
 import PageHeader from "@/components/PageHeader";
 import { requireProfile, requireUser } from "@/lib/auth";
 import { buildDashboard } from "@/lib/dashboard";
-import { getDashboardEntries } from "@/lib/library";
-import type { DashboardEntry } from "@/lib/types";
+import { getLibraryGames } from "@/lib/library";
+import type { LibraryGame } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Tableau de bord",
@@ -32,13 +32,14 @@ function getGreeting(now: Date) {
 }
 
 // Le tableau de bord rempli (ou à zéro si la bibliothèque est vide : etat-01).
-// Tous les chiffres sont calculés une seule fois par buildDashboard, à partir de mes lignes.
+// Tous les chiffres sont calculés une seule fois par buildDashboard, à partir des mêmes jeux que la
+// bibliothèque (getLibraryGames : une carte par jeu, même sur plusieurs plateformes).
 // - Mobile et jusqu'à 1279 px : une colonne, dans cet ordre : bandeau, cartes de statistiques,
 //   À reprendre, Statuts, Récemment modifiés (l'ordre de lecture, au clavier comme à l'écran).
 // - À partir de 1280 px : 2 colonnes (maquette desktop-01). À gauche : bandeau, cartes, Récemment
 //   modifiés ; à droite (360 px) : À reprendre, puis Statuts sur la hauteur des deux dernières rangées.
-function DashboardContent({ entries, now }: { entries: DashboardEntry[]; now: Date }) {
-  const data = buildDashboard(entries);
+function DashboardContent({ games, now }: { games: LibraryGame[]; now: Date }) {
+  const data = buildDashboard(games);
 
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_--spacing(90)] xl:grid-rows-[auto_auto_1fr]">
@@ -48,14 +49,14 @@ function DashboardContent({ entries, now }: { entries: DashboardEntry[]; now: Da
         className="xl:col-start-1 xl:row-start-1"
       />
       <DashboardStatCards data={data} className="xl:col-start-1 xl:row-start-2" />
-      <DashboardResume entries={data.toResume} className="xl:col-start-2 xl:row-start-1" />
+      <DashboardResume games={data.toResume} className="xl:col-start-2 xl:row-start-1" />
       <DashboardStatuses
         statuses={data.statuses}
         gameCount={data.gameCount}
         className="xl:col-start-2 xl:row-span-2 xl:row-start-2"
       />
       <DashboardRecent
-        entries={data.recent}
+        games={data.recent}
         totalHours={data.totalHours}
         now={now}
         className="xl:col-start-1 xl:row-start-3"
@@ -69,9 +70,9 @@ function DashboardContent({ entries, now }: { entries: DashboardEntry[]; now: Da
 export default async function DashboardPage() {
   // Vérifie qui est connecté (sinon /login), puis lit en même temps mon pseudo et mes jeux
   const { supabase, user } = await requireUser();
-  const [{ username, profileError }, entries] = await Promise.all([
+  const [{ username, profileError }, games] = await Promise.all([
     requireProfile(),
-    getDashboardEntries(supabase, user.id),
+    getLibraryGames(supabase, user.id),
   ]);
   // L'heure de la visite (après requireUser, qui attend une vraie visite) : salutation et « il y a 2 h »
   const now = new Date();
@@ -101,14 +102,16 @@ export default async function DashboardPage() {
           </p>
         )}
 
-        {entries === null ? (
-          // Erreur : message rassurant et « Réessayer » (maquette etat-05)
+        {games === null ? (
+          // Erreur : message rassurant et « Réessayer » (maquette etat-05).
+          // Pas de « Retour au tableau de bord » : on y est déjà.
           <ErrorState
             title="Impossible de charger tes jeux"
             description="La connexion au serveur a échoué. Tes jeux ne sont pas perdus : vérifie ta connexion puis réessaie."
+            showDashboardLink={false}
           />
         ) : (
-          <DashboardContent entries={entries} now={now} />
+          <DashboardContent games={games} now={now} />
         )}
       </div>
     </main>

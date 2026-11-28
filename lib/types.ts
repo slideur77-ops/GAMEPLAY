@@ -16,7 +16,7 @@ export type Rating = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
 // Une ligne de Ma bibliothèque (library_entries) : un jeu sur une plateforme, avec le nom du jeu
 // et son thème de couleur (games.theme, « bleu » par défaut).
-// C'est ce qu'affiche une carte de /library ; id est celui de la ligne (sa fiche : /library/[id]).
+// id est celui de la ligne (sa fiche : /library/[id]). Les cartes, elles, affichent des LibraryGame.
 export type LibraryEntry = {
   id: string;
   name: string;
@@ -48,41 +48,72 @@ export type LibraryEntryDetail = LibraryEntry & {
   platforms: GamePlatformEntry[];
 };
 
-// Une ligne de Ma bibliothèque vue par le tableau de bord (T8) : la carte, avec en plus le genre du jeu
-// et la date de modification de la ligne (library_entries.updated_at, texte ISO ; elle vaut la date
-// d'ajout tant que la ligne n'a pas été modifiée)
-export type DashboardEntry = LibraryEntry & {
+// Une ligne de Ma bibliothèque lue pour la bibliothèque et le tableau de bord : la ligne (un jeu sur
+// une plateforme) avec, en plus, l'identifiant et le genre du jeu, la date d'ajout de la ligne
+// (library_entries.created_at) et sa date de modification (library_entries.updated_at ; elle vaut
+// la date d'ajout tant que la ligne n'a pas été modifiée), en texte ISO.
+// Ces lignes ne sont jamais affichées telles quelles : groupEntriesByGame (lib/games.ts) en fait des jeux.
+export type LibraryRow = LibraryEntry & {
+  gameId: string;
   genre: Genre;
+  addedAt: string;
   updatedAt: string;
 };
 
-// Une ligne de la carte « Statuts » : nombre de cartes, pourcentage et jusqu'à 3 miniatures
+// Un jeu tel qu'il est affiché : UNE carte, même s'il est sur plusieurs plateformes.
+// Construit une seule fois par groupEntriesByGame (lib/games.ts), pour la bibliothèque et le tableau de bord.
+export type LibraryGame = {
+  // Identifiant du jeu (games.id)
+  id: string;
+  name: string;
+  genre: Genre;
+  theme: Theme;
+  // La ligne de la plateforme principale (le plus d'heures) : la carte mène à sa fiche
+  // (/library/[mainEntryId]) et affiche son statut et sa note
+  mainEntryId: string;
+  status: Status;
+  rating: Rating | null;
+  // Toutes mes plateformes de ce jeu, dans l'ordre de PROJECT.md
+  platforms: Platform[];
+  // Heures de toutes ses plateformes additionnées
+  totalHours: number;
+  // En favori sur au moins une de ses plateformes
+  isFavorite: boolean;
+  // Date d'ajout de sa plateforme la plus récente, et date de sa ligne modifiée le plus récemment
+  addedAt: string;
+  updatedAt: string;
+  // Ses lignes de Ma bibliothèque (une par plateforme)
+  entries: LibraryRow[];
+};
+
+// Une ligne de la carte « Statuts » : nombre de jeux, pourcentage et jusqu'à 3 miniatures
 export type DashboardStatusRow = {
   status: Status;
   count: number;
   percent: number;
-  thumbnails: DashboardEntry[];
+  thumbnails: LibraryGame[];
 };
 
-// Tous les chiffres du tableau de bord, calculés une seule fois (lib/dashboard.ts)
+// Tous les chiffres du tableau de bord, calculés une seule fois (lib/dashboard.ts), en jeux
 export type DashboardData = {
-  // Nombre de cartes (un jeu sur une plateforme), comme les tuiles de la bibliothèque
+  // Nombre de jeux, comme l'en-tête et la tuile « Tous » de la bibliothèque
   gameCount: number;
   totalHours: number;
-  // Le jeu le plus joué (plus d'heures ; à égalité, le plus récemment modifié) et sa part de mon temps.
-  // null si aucun jeu n'a d'heures.
-  mostPlayed: { entry: DashboardEntry; percent: number } | null;
+  // Le jeu le plus joué (plus d'heures, toutes plateformes additionnées ; à égalité, le plus récemment
+  // modifié) et sa part de mon temps. null si aucun jeu n'a d'heures.
+  mostPlayed: { game: LibraryGame; percent: number } | null;
   // Heures des 6 jeux les plus joués, de la plus petite à la plus grande (mini-graphique)
   topHours: number[];
-  // Nombre de cartes par plateforme, la plus fréquente en premier
+  // Nombre de jeux par plateforme, la plus fréquente en premier.
+  // Un jeu sur 2 plateformes compte dans les 2 : le total peut dépasser gameCount.
   platformCounts: { platform: Platform; count: number }[];
   // Note moyenne en étoiles (0,5 à 5), null si aucun jeu n'est noté
   averageStars: number | null;
   ratedCount: number;
   // En rotation ou en cours, sans le jeu du bandeau, les plus récemment modifiés (3 au plus)
-  toResume: DashboardEntry[];
+  toResume: LibraryGame[];
   // Les 5 derniers jeux ajoutés ou modifiés
-  recent: DashboardEntry[];
+  recent: LibraryGame[];
   statuses: DashboardStatusRow[];
 };
 

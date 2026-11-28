@@ -15,9 +15,11 @@ import Button, { buttonClassName } from "@/components/ui/Button";
 type ErrorStateProps = {
   title: string;
   description: string;
+  // false sur le tableau de bord : « Retour au tableau de bord » n'y servirait à rien
+  showDashboardLink?: boolean;
 };
 
-export default function ErrorState({ title, description }: ErrorStateProps) {
+export default function ErrorState({ title, description, showDashboardLink = true }: ErrorStateProps) {
   const router = useRouter();
   const [isRetrying, startTransition] = useTransition();
 
@@ -43,10 +45,12 @@ export default function ErrorState({ title, description }: ErrorStateProps) {
           <RefreshIcon className="size-4" />
           {isRetrying ? "Chargement…" : "Réessayer"}
         </Button>
-        <Link href="/dashboard" className={buttonClassName("secondary")}>
-          <HomeIcon className="size-4" />
-          Retour au tableau de bord
-        </Link>
+        {showDashboardLink && (
+          <Link href="/dashboard" className={buttonClassName("secondary")}>
+            <HomeIcon className="size-4" />
+            Retour au tableau de bord
+          </Link>
+        )}
       </div>
     </section>
   );

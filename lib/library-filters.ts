@@ -1,5 +1,5 @@
 import { GAME_NAME_MAX_LENGTH, LIBRARY_SEARCH_PARAMS, STATUS_LABELS } from "@/lib/constants";
-import type { LibraryEntry, LibraryFilters, Status } from "@/lib/types";
+import type { LibraryFilters, LibraryGame, Status } from "@/lib/types";
 import { isPlatform, isStatus } from "@/lib/validation";
 
 // Recherche et filtres de la bibliothèque (T7, US-05 et US-06).
@@ -57,22 +57,22 @@ function normalizeForSearch(text: string): string {
   return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("fr").trim();
 }
 
-// Les cartes qui correspondent à tous les critères : statut ET plateforme ET nom qui contient la recherche
-export function filterLibraryEntries(
-  entries: LibraryEntry[],
-  filters: LibraryFilters,
-): LibraryEntry[] {
+// Les jeux (une carte par jeu) qui correspondent à tous les critères :
+// statut du jeu (celui de sa plateforme principale) ET une de ses plateformes ET nom qui contient la recherche.
+// Minecraft sur PC (autre) et Switch s'affiche avec le filtre « Switch » comme avec « PC (autre) ».
+export function filterLibraryGames(games: LibraryGame[], filters: LibraryFilters): LibraryGame[] {
   const query = normalizeForSearch(filters.query);
 
-  return entries.filter(
-    (entry) =>
-      (filters.status === null || entry.status === filters.status) &&
-      (filters.platform === null || entry.platform === filters.platform) &&
-      (query === "" || normalizeForSearch(entry.name).includes(query)),
+  return games.filter(
+    (game) =>
+      (filters.status === null || game.status === filters.status) &&
+      (filters.platform === null || game.platforms.includes(filters.platform)) &&
+      (query === "" || normalizeForSearch(game.name).includes(query)),
   );
 }
 
-// Nombre de cartes par statut (tuiles de la bibliothèque et carte « Statuts » du tableau de bord).
+// Nombre de jeux par statut (tuiles de la bibliothèque et carte « Statuts » du tableau de bord) :
+// chaque jeu compte une fois, avec le statut de sa plateforme principale.
 // Calculé une seule fois ici, pour que les chiffres concordent partout (DESIGN.md).
 export function countByStatus(entries: { status: Status }[]): Record<Status, number> {
   const counts = Object.fromEntries(

@@ -7,20 +7,22 @@ import FigureBlock, {
   statusFigure,
 } from "@/components/FigureBlock";
 import GameCover from "@/components/GameCover";
-import { ArrowRightIcon, ClockIcon, HeartIcon, LibraryIcon, PlatformIcon, PlusIcon } from "@/components/icons";
+import { ArrowRightIcon, ClockIcon, HeartIcon, LibraryIcon, PlusIcon } from "@/components/icons";
 import { LogoSymbol } from "@/components/Logo";
+import PlatformLogos from "@/components/PlatformLogos";
 import { StarIcon } from "@/components/StarRating";
 import { buttonClassName } from "@/components/ui/Button";
-import { GENRE_LABELS, PLATFORM_LABELS } from "@/lib/constants";
-import type { DashboardData, DashboardEntry } from "@/lib/types";
+import { GENRE_LABELS } from "@/lib/constants";
+import type { DashboardData, LibraryGame } from "@/lib/types";
 
 // Grand bandeau du tableau de bord (T8 ; DESIGN.md, Tableau de bord ; maquettes desktop-01, mobile-01,
 // sans-image-01 et etat-01). Trois versions :
 // - bibliothèque vide : « Ta bibliothèque est vide. » et « Ajouter mon premier jeu » (US-07) ;
 // - des jeux, mais aucune heure : pas de faux « jeu le plus joué » à 0 h, un message à la place ;
-// - le jeu le plus joué (une ligne de Ma bibliothèque, donc un jeu sur une plateforme) : visuel du jeu,
-//   puces, nom en grand (2 lignes au maximum puis « … »), « Ouvrir la fiche » et bloc de chiffres
-//   (temps de jeu, part de ton temps, note, statut ; le statut seulement à partir de 1024 px).
+// - le jeu le plus joué (un jeu, toutes ses plateformes additionnées) : visuel du jeu, puces (genre et
+//   logos de ses plateformes), nom en grand (2 lignes au maximum puis « … »), « Ouvrir la fiche »
+//   (celle de la plateforme principale) et bloc de chiffres (heures de toutes ses plateformes, part de
+//   ton temps, note et statut de la plateforme principale ; le statut seulement à partir de 1024 px).
 // La part de ton temps vient de buildDashboard (lib/dashboard.ts) : la même que dans la carte
 // « Temps de jeu » et dans « Récemment modifiés ».
 
@@ -40,7 +42,7 @@ type DashboardHeroProps = {
 
 export default function DashboardHero({ gameCount, mostPlayed, className = "" }: DashboardHeroProps) {
   if (mostPlayed) {
-    return <MostPlayedHero entry={mostPlayed.entry} percent={mostPlayed.percent} className={className} />;
+    return <MostPlayedHero game={mostPlayed.game} percent={mostPlayed.percent} className={className} />;
   }
 
   if (gameCount === 0) {
@@ -136,29 +138,29 @@ function HeroMessage({
 
 // Bandeau du jeu le plus joué. Il prend le thème du jeu (data-theme) : visuel et halo sous le bandeau.
 function MostPlayedHero({
-  entry,
+  game,
   percent,
   className,
 }: {
-  entry: DashboardEntry;
+  game: LibraryGame;
   percent: number;
   className: string;
 }) {
-  const href = `/library/${entry.id}`;
+  const href = `/library/${game.mainEntryId}`;
   const figures = [
-    hoursFigure(entry.hoursPlayed),
+    hoursFigure(game.totalHours),
     percentFigure(percent, "de ton temps"),
-    ratingFigure(entry.rating),
-    statusFigure(entry.status, { desktopOnly: true }),
+    ratingFigure(game.rating),
+    statusFigure(game.status, { desktopOnly: true }),
   ];
 
   return (
     <section
-      data-theme={entry.theme}
+      data-theme={game.theme}
       aria-labelledby={TITLE_ID}
       className={`relative flex min-h-72 flex-col overflow-hidden rounded-lg border border-border shadow-cover ${className}`}
     >
-      <GameCover theme={entry.theme} className="absolute inset-0" />
+      <GameCover theme={game.theme} className="absolute inset-0" />
       <div
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-background/85 to-transparent"
@@ -176,18 +178,16 @@ function MostPlayedHero({
               <span className="hidden lg:inline">Ton jeu le plus joué</span>
             </li>
             <li className={`rounded-sm px-2.5 py-1 text-label font-medium text-foreground ${GLASS_CLASSES}`}>
-              {GENRE_LABELS[entry.genre]}
+              {GENRE_LABELS[game.genre]}
             </li>
             <li
-              className={`flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-label font-medium text-foreground ${GLASS_CLASSES}`}
+              className={`flex min-w-0 items-center rounded-sm px-2.5 py-1 text-label font-medium text-foreground ${GLASS_CLASSES}`}
             >
-              {/* Logo décoratif : le nom de la plateforme est écrit à côté */}
-              <PlatformIcon platform={entry.platform} className="size-3.5 shrink-0" />
-              {PLATFORM_LABELS[entry.platform]}
+              <PlatformLogos platforms={game.platforms} />
             </li>
           </ul>
 
-          {entry.isFavorite && (
+          {game.isFavorite && (
             // Simple marque, comme sur la jaquette : le mot « Favori » est lu par les lecteurs d'écran
             <span
               className={`flex size-10 shrink-0 items-center justify-center rounded-full text-foreground ${GLASS_CLASSES}`}
@@ -202,15 +202,15 @@ function MostPlayedHero({
           <div className="flex items-end justify-between gap-3">
             <h2
               id={TITLE_ID}
-              title={entry.name}
+              title={game.name}
               className="line-clamp-2 min-w-0 text-hero-sm leading-12 font-extrabold wrap-break-word text-foreground lg:text-hero lg:leading-22"
             >
-              {entry.name}
+              {game.name}
             </h2>
             {/* Mobile : bouton rond blanc avec la flèche */}
             <Link
               href={href}
-              aria-label={`Ouvrir la fiche de ${entry.name}`}
+              aria-label={`Ouvrir la fiche de ${game.name}`}
               className={`flex size-11 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-transform motion-safe:active:scale-97 lg:hidden ${FOCUS_RING}`}
             >
               <ArrowRightIcon className="size-5" />
@@ -224,7 +224,7 @@ function MostPlayedHero({
               className={`hidden shrink-0 items-center gap-4 rounded-md bg-foreground py-2 pr-2 pl-5 text-base font-semibold text-background transition-[background-color,transform] hover:bg-foreground/90 motion-safe:active:scale-97 lg:inline-flex ${FOCUS_RING}`}
             >
               Ouvrir la fiche
-              <span className="sr-only"> de {entry.name}</span>
+              <span className="sr-only"> de {game.name}</span>
               <span className="flex size-9 items-center justify-center rounded-full bg-background text-foreground">
                 <ArrowRightIcon className="size-4" />
               </span>

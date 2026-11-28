@@ -11,6 +11,8 @@ import type { DashboardData } from "@/lib/types";
 //   mini-graphique à droite, phrase d'explication en bas.
 // - Mobile : trois petites cartes côte à côte, libellé et chiffre seulement (22 px).
 // Bibliothèque vide : tout à 0, « — / 5 » et « Aucun jeu noté ».
+// Comptés en jeux (une carte par jeu) : la note moyenne prend la note de chaque jeu (celle de sa
+// plateforme principale), le mini-graphique des heures additionne les plateformes d'un jeu.
 // Tous les chiffres viennent de buildDashboard (lib/dashboard.ts). Barres et étoiles sont décoratives
 // (cachées aux lecteurs d'écran) : les nombres sont écrits à côté. La liste des plateformes reste lue.
 
@@ -51,7 +53,7 @@ export default function DashboardStatCards({ data, className = "" }: DashboardSt
         chart={<HoursChart topHours={data.topHours} />}
         sentence={
           mostPlayed
-            ? `${mostPlayed.entry.name} représente ${formatPercent(mostPlayed.percent)} de ton temps`
+            ? `${mostPlayed.game.name} représente ${formatPercent(mostPlayed.percent)} de ton temps`
             : "Ajoute des heures sur la fiche d'un jeu"
         }
       />
@@ -210,8 +212,9 @@ function HoursChart({ topHours }: { topHours: number[] }) {
   );
 }
 
-// Répartition des cartes par plateforme : une barre en plusieurs parts, puis le logo et le nombre de
-// chaque plateforme (le nom est lu par les lecteurs d'écran). « Aucune plateforme » si la bibliothèque est vide.
+// Répartition des jeux par plateforme : une barre en plusieurs parts, puis le logo et le nombre de
+// chaque plateforme (le nom est lu par les lecteurs d'écran). Un jeu sur 2 plateformes compte dans les 2,
+// donc la somme peut dépasser le nombre de jeux. « Aucune plateforme » si la bibliothèque est vide.
 function PlatformChart({ platformCounts }: { platformCounts: DashboardData["platformCounts"] }) {
   if (platformCounts.length === 0) {
     return (

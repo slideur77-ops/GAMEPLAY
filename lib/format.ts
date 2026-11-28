@@ -31,7 +31,7 @@ export function formatPercent(percent: number): string {
   return `${formatNumber(percent)}${NARROW_NO_BREAK_SPACE}%`;
 }
 
-// Nombre de jeux (une carte = un jeu sur une plateforme) : « 0 jeu », « 1 jeu », « 6 jeux »
+// Nombre de jeux (une carte par jeu, même sur plusieurs plateformes) : « 0 jeu », « 1 jeu », « 6 jeux »
 export function formatGameCount(count: number): string {
   return `${formatNumber(count)}${NO_BREAK_SPACE}${count > 1 ? "jeux" : "jeu"}`;
 }

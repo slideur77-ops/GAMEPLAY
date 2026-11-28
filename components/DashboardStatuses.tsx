@@ -13,7 +13,8 @@ import { formatGameCount, formatPercent } from "@/lib/format";
 import type { DashboardStatusRow, Status } from "@/lib/types";
 
 // Carte « Statuts » du tableau de bord (T8, US-07 ; maquettes desktop-01, mobile-01 et etat-01) :
-// nombre de jeux par statut. En haut, une barre de répartition (une part par statut, de sa couleur) ;
+// nombre de jeux par statut. Un jeu compte une fois, avec le statut de sa plateforme principale.
+// En haut, une barre de répartition (une part par statut, de sa couleur) ;
 // puis une ligne par statut, dans l'ordre de STATUS_DISPLAY_ORDER : icône, libellé, « 3 jeux · 50 % »
 // et jusqu'à 3 miniatures (les plus récemment modifiées), ou « Aucun jeu ».
 // Compteurs et pourcentages calculés par buildDashboard (countByStatus, comme les tuiles de la bibliothèque).
@@ -114,10 +115,10 @@ function StatusRow({ row }: { row: DashboardStatusRow }) {
 
       {hasGames ? (
         <div aria-hidden="true" className="flex shrink-0 -space-x-3">
-          {row.thumbnails.map((entry) => (
+          {row.thumbnails.map((game) => (
             <GameCover
-              key={entry.id}
-              theme={entry.theme}
+              key={game.id}
+              theme={game.theme}
               className="h-8 w-10 rounded-sm border-2 border-surface"
             />
           ))}

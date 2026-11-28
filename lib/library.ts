@@ -1,10 +1,11 @@
-import { PLATFORM_LABELS } from "@/lib/constants";
+import { comparePlatforms, groupEntriesByGame } from "@/lib/games";
 import type { createClient } from "@/lib/supabase/server";
 import type {
-  DashboardEntry,
   GamePlatformEntry,
   LibraryEntry,
   LibraryEntryDetail,
+  LibraryGame,
+  LibraryRow,
 } from "@/lib/types";
 import { isGenre, isPlatform, isRating, isStatus, isTheme } from "@/lib/validation";
 
@@ -74,9 +75,6 @@ function toGamePlatformEntry(row: unknown): GamePlatformEntry | null {
   return { id, platform, status, hoursPlayed, rating };
 }
 
-// Ordre des plateformes de PROJECT.md (PC Steam, PC Epic, PC (autre), PS5, Xbox, Switch, Mobile)
-const PLATFORM_ORDER = Object.keys(PLATFORM_LABELS);
-
 // Même vérification pour la fiche, avec en plus le genre du jeu, mon avis (facultatif),
 // la date d'ajout de la ligne (library_entries.created_at, pas celle du jeu)
 // et toutes mes plateformes de ce jeu (games.library_entries), triées dans l'ordre de PROJECT.md
@@ -97,68 +95,39 @@ function toLibraryEntryDetail(row: unknown): LibraryEntryDetail | null {
     if (!platformEntry) return null;
     platforms.push(platformEntry);
   }
-  platforms.sort(
-    (a, b) => PLATFORM_ORDER.indexOf(a.platform) - PLATFORM_ORDER.indexOf(b.platform),
-  );
+  platforms.sort((a, b) => comparePlatforms(a.platform, b.platform));
 
   return { ...entry, genre, review, addedAt, platforms };
 }
 
-// Même vérification pour le tableau de bord (T8), avec en plus le genre du jeu
-// et la date de modification de la ligne (library_entries.updated_at)
-function toDashboardEntry(row: unknown): DashboardEntry | null {
+// Même vérification pour la bibliothèque et le tableau de bord, avec en plus l'identifiant et le genre
+// du jeu, la date d'ajout (created_at) et la date de modification (updated_at) de la ligne
+function toLibraryRow(row: unknown): LibraryRow | null {
   const entry = toLibraryEntry(row);
   if (!entry || !isRecord(row) || !isRecord(row.games)) return null;
 
-  const { updated_at: updatedAt } = row;
+  const { game_id: gameId, created_at: addedAt, updated_at: updatedAt } = row;
   const { genre } = row.games;
-  if (!isGenre(genre)) return null;
+  if (typeof gameId !== "string" || !isGenre(genre)) return null;
+  if (typeof addedAt !== "string" || Number.isNaN(Date.parse(addedAt))) return null;
   if (typeof updatedAt !== "string" || Number.isNaN(Date.parse(updatedAt))) return null;
 
-  return { ...entry, genre, updatedAt };
+  return { ...entry, gameId, genre, addedAt, updatedAt };
 }
 
-// Toutes mes lignes pour le tableau de bord, lues en une seule fois, la plus récemment modifiée en premier.
-// Les chiffres (total d'heures, statuts, jeu le plus joué…) sont calculés ensuite par lib/dashboard.ts.
+// Mes jeux pour la bibliothèque ET le tableau de bord : une seule lecture, la même pour les deux pages,
+// puis une carte par jeu (groupEntriesByGame, lib/games.ts). Les deux pages comptent donc les mêmes jeux.
+// Le jeu qui a reçu une plateforme le plus récemment est en premier.
 // Renvoie null si la lecture a échoué : la page affiche alors l'état d'erreur.
-export async function getDashboardEntries(
+export async function getLibraryGames(
   supabase: ServerClient,
   userId: string,
-): Promise<DashboardEntry[] | null> {
+): Promise<LibraryGame[] | null> {
   const { data, error } = await supabase
     .from("library_entries")
-    .select("id, platform, status, hours_played, rating, is_favorite, updated_at, games(name, genre, theme)")
-    // Deuxième verrou en plus de la RLS : seulement les lignes de mon compte
-    .eq("user_id", userId)
-    .order("updated_at", { ascending: false });
-
-  if (error) {
-    console.error("Lecture du tableau de bord impossible :", error.message);
-    return null;
-  }
-
-  const entries: DashboardEntry[] = [];
-  for (const row of data) {
-    const entry = toDashboardEntry(row);
-    if (!entry) {
-      console.error("Lecture du tableau de bord impossible : une ligne a une forme inattendue");
-      return null;
-    }
-    entries.push(entry);
-  }
-  return entries;
-}
-
-// Mes lignes de Ma bibliothèque avec le nom et le thème du jeu, la plus récente en premier :
-// un jeu qui vient d'être ajouté apparaît en haut de la liste.
-// Renvoie null si la lecture a échoué : la page affiche alors l'état d'erreur.
-export async function getLibraryEntries(
-  supabase: ServerClient,
-  userId: string,
-): Promise<LibraryEntry[] | null> {
-  const { data, error } = await supabase
-    .from("library_entries")
-    .select("id, platform, status, hours_played, rating, is_favorite, games(name, theme)")
+    .select(
+      "id, game_id, platform, status, hours_played, rating, is_favorite, created_at, updated_at, games(name, genre, theme)",
+    )
     // La RLS ne renvoie déjà que mes lignes ; ce filtre est un deuxième verrou
     // et rend la lecture plus rapide (index library_entries_user_id_idx de T1).
     .eq("user_id", userId)
@@ -170,16 +139,16 @@ export async function getLibraryEntries(
     return null;
   }
 
-  const entries: LibraryEntry[] = [];
+  const rows: LibraryRow[] = [];
   for (const row of data) {
-    const entry = toLibraryEntry(row);
-    if (!entry) {
+    const libraryRow = toLibraryRow(row);
+    if (!libraryRow) {
       console.error("Lecture de la bibliothèque impossible : une ligne a une forme inattendue");
       return null;
     }
-    entries.push(entry);
+    rows.push(libraryRow);
   }
-  return entries;
+  return groupEntriesByGame(rows);
 }
 
 // Une ligne de Ma bibliothèque pour sa fiche (/library/[id]), avec le nom, le genre et le thème du jeu,

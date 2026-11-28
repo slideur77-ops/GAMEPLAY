@@ -16,20 +16,22 @@ import {
 } from "@/lib/constants";
 import {
   countByStatus,
-  filterLibraryEntries,
+  filterLibraryGames,
   NO_FILTERS,
   readLibraryFilters,
   serializeLibraryFilters,
   writeLibraryFilters,
 } from "@/lib/library-filters";
-import type { LibraryEntry, LibraryFilters, Status } from "@/lib/types";
+import type { LibraryFilters, LibraryGame, Status } from "@/lib/types";
 import { isPlatform } from "@/lib/validation";
 
 // Recherche et filtres de la bibliothèque (T7, US-05 et US-06 ; DESIGN.md, Bibliothèque ;
-// maquettes desktop-02, mobile-02 et etat-03).
-// - Tuiles de statut : « Tous » et les 6 statuts, avec le nombre de cartes de toute la bibliothèque
+// maquettes desktop-02, mobile-02 et etat-03). Une jaquette par jeu, même sur plusieurs plateformes.
+// - Tuiles de statut : « Tous » et les 6 statuts, avec le nombre de jeux de toute la bibliothèque
 //   (ces nombres ne changent pas avec la recherche ni la plateforme). Ce sont aussi des filtres.
-// - « Filtrer par nom… » (sans majuscules ni accents) et menu « Plateforme ».
+//   Le statut d'un jeu est celui de sa plateforme principale.
+// - « Filtrer par nom… » (sans majuscules ni accents) et menu « Plateforme » : un jeu s'affiche
+//   si une de ses plateformes est celle choisie.
 // - Grille de jaquettes filtrée, ou « Aucun jeu trouvé » / « Aucun jeu pour ce filtre ».
 //
 // Le filtrage se fait dans le navigateur : la page a déjà chargé toute la liste, donc le résultat
@@ -105,7 +107,7 @@ function describeNoResults(filters: LibraryFilters, query: string): string {
   return `Aucun résultat ${parts.join(" ")}. Les filtres sont gardés dans l'adresse de la page.`;
 }
 
-export default function LibraryBrowser({ entries }: { entries: LibraryEntry[] }) {
+export default function LibraryBrowser({ games }: { games: LibraryGame[] }) {
   const searchParams = useSearchParams();
   const urlFilters = readLibraryFilters(searchParams);
   const urlKey = serializeLibraryFilters(urlFilters);
@@ -174,8 +176,8 @@ export default function LibraryBrowser({ entries }: { entries: LibraryEntry[] })
     changeFilters({ status: status === filters.status ? null : status });
   }
 
-  const counts = countByStatus(entries);
-  const visibleEntries = filterLibraryEntries(entries, filters);
+  const counts = countByStatus(games);
+  const visibleGames = filterLibraryGames(games, filters);
   const query = filters.query.trim();
   const isFiltered = query !== "" || filters.status !== null || filters.platform !== null;
   const isSearchOnly = query !== "" && filters.status === null && filters.platform === null;
@@ -194,7 +196,7 @@ export default function LibraryBrowser({ entries }: { entries: LibraryEntry[] })
       >
         <StatusTile
           label="Tous"
-          count={entries.length}
+          count={games.length}
           status={null}
           isActive={filters.status === null}
           onSelect={() => selectStatus(null)}
@@ -249,12 +251,12 @@ export default function LibraryBrowser({ entries }: { entries: LibraryEntry[] })
 
       {/* Nombre de jeux affichés, annoncé aux lecteurs d'écran quand un filtre change */}
       <p role="status" className="sr-only">
-        {isFiltered && visibleEntries.length > 0
-          ? `${visibleEntries.length} ${visibleEntries.length > 1 ? "jeux affichés" : "jeu affiché"}`
+        {isFiltered && visibleGames.length > 0
+          ? `${visibleGames.length} ${visibleGames.length > 1 ? "jeux affichés" : "jeu affiché"}`
           : ""}
       </p>
 
-      {visibleEntries.length === 0 ? (
+      {visibleGames.length === 0 ? (
         // US-06 : recherche seule sans résultat → « Aucun jeu trouvé » et « Ajouter ce jeu » (nom prérempli).
         // US-05 : avec un statut ou une plateforme → « Aucun jeu pour ce filtre ».
         <EmptyState
@@ -278,12 +280,12 @@ export default function LibraryBrowser({ entries }: { entries: LibraryEntry[] })
           }
         />
       ) : (
-        // Mes jeux en jaquettes, le plus récent en premier.
+        // Mes jeux en jaquettes, celui qui a reçu une plateforme le plus récemment en premier.
         // 2 colonnes, 3 à partir de 768 px, 4 à partir de 1024 px, 6 à partir de 1280 px (DESIGN.md).
         <ul className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-          {visibleEntries.map((entry) => (
-            <li key={entry.id}>
-              <GameCard game={entry} />
+          {visibleGames.map((game) => (
+            <li key={game.id}>
+              <GameCard game={game} />
             </li>
           ))}
         </ul>
