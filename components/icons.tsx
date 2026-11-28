@@ -116,6 +116,34 @@ export function UserIcon({ className }: IconProps) {
   );
 }
 
+// Flèche vers la gauche : bouton retour rond (en-tête de page, connexion et inscription sur mobile)
+export function ArrowLeftIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <path d="M19 12H5M11 6l-6 6 6 6" />
+    </IconBase>
+  );
+}
+
+// Flèche vers la droite : bouton « Créer un compte » de l'accueil
+export function ArrowRightIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </IconBase>
+  );
+}
+
+// Horloge : carte « Où tu en es » de l'accueil
+export function ClockIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </IconBase>
+  );
+}
+
 // Coche : aide de champ validée (« Pseudo disponible »)
 export function CheckIcon({ className }: IconProps) {
   return (
@@ -159,8 +187,8 @@ function BrandIcon({ d, className }: IconProps & { d: string }) {
   );
 }
 
-// Écran : PC (autre)
-function MonitorIcon({ className }: IconProps) {
+// Écran : PC (autre). Exportée : elle illustre aussi la carte « Toutes tes plateformes » de l'accueil.
+export function MonitorIcon({ className }: IconProps) {
   return (
     <IconBase className={className}>
       <rect x="3" y="4" width="18" height="12" rx="2" />

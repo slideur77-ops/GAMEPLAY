@@ -31,20 +31,19 @@ export default async function DashboardPage() {
   return (
     <main className="w-full px-4 py-6 md:px-8 md:py-8">
       <div className="mx-auto w-full max-w-page">
-        <PageHeader>
-          <h1 className="text-3xl font-semibold text-foreground">
-            {username ? (
+        {/* « Bonsoir, Matteo » : le pseudo en accent-text (DESIGN.md, En-tête de page) */}
+        <PageHeader
+          eyebrow="Tableau de bord"
+          title={
+            username ? (
               <>
-                <span className="block text-base font-normal text-muted-foreground">
-                  {greeting},
-                </span>
-                <span className="block truncate">{username}</span>
+                {greeting}, <span className="text-accent-text">{username}</span>
               </>
             ) : (
               greeting
-            )}
-          </h1>
-        </PageHeader>
+            )
+          }
+        />
 
         {profileError ? (
           <p role="alert" className="text-base text-danger-text">

@@ -4,6 +4,8 @@
 // à la même hauteur, pour que rien ne saute quand les jeux arrivent.
 // Pas de barre de recherche : elle arrive avec T7.
 
+import PageHeader from "@/components/PageHeader";
+
 // Longueurs différentes, comme de vrais noms de jeux
 const PLACEHOLDERS = [
   { name: "w-32", details: "w-48" },
@@ -22,11 +24,12 @@ export default function LibraryLoading() {
           Chargement de tes jeux…
         </p>
 
-        {/* Même forme que l'en-tête : le titre à gauche, l'avatar à droite */}
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <h1 className="text-3xl font-semibold text-foreground">Bibliothèque</h1>
-          <div aria-hidden="true" className="size-11 shrink-0 animate-pulse rounded-full bg-surface" />
-        </div>
+        {/* Même en-tête que la page ; le nombre de jeux n'est pas encore connu */}
+        <PageHeader
+          eyebrow={<span aria-hidden="true" className="skeleton inline-block h-3 w-14 rounded-sm align-middle" />}
+          title="Bibliothèque"
+          loading
+        />
 
         <div aria-hidden="true">
           {/* Mobile : des lignes dans un seul bloc */}

@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import DeleteGameButton from "@/components/DeleteGameButton";
 import EditGameForm from "@/components/EditGameForm";
 import ErrorState from "@/components/ErrorState";
-import { ChevronLeftIcon } from "@/components/icons";
 import PageHeader from "@/components/PageHeader";
 import { requireUser } from "@/lib/auth";
 import { PLATFORM_LABELS } from "@/lib/constants";
@@ -41,16 +39,8 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
       />
 
       <div className="relative mx-auto flex w-full max-w-page flex-1 flex-col">
-        <PageHeader>
-          {/* -ml aligne l'icône sur la marge de la page */}
-          <Link
-            href="/library"
-            aria-label="Revenir à la bibliothèque"
-            className="-ml-2.5 flex size-11 shrink-0 items-center justify-center rounded-md text-foreground transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
-          >
-            <ChevronLeftIcon className="size-6" />
-          </Link>
-        </PageHeader>
+        {/* Retour rond seulement : le titre de la page (h1) reste le nom du jeu, dans le formulaire */}
+        <PageHeader backLink={{ href: "/library", label: "Revenir à la bibliothèque" }} />
 
         {entry === "error" ? (
           <ErrorState

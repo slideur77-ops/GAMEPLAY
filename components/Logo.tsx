@@ -24,11 +24,14 @@ export function LogoSymbol({ className }: LogoProps) {
   );
 }
 
-// Logo horizontal : 96 px de large au minimum (CHARTE.md)
-export function LogoHorizontal({ className }: LogoProps) {
+// Logo horizontal : 96 px de large au minimum (CHARTE.md).
+// symbolClassName donne au symbole sa propre couleur, par exemple sur les pages publiques :
+// symbole en Bleu clair (text-accent-text, « symbole sur fond nuit » dans CHARTE.md), nom en blanc.
+// Sans symbolClassName, le symbole et le nom ont la même couleur (version blanche).
+export function LogoHorizontal({ className, symbolClassName }: LogoProps & { symbolClassName?: string }) {
   return (
     <svg viewBox="0 0 989 216" role="img" aria-label="GAMEPLAY" className={className}>
-      <path fill="currentColor" d={HORIZONTAL_SYMBOL_PATH} />
+      <path fill="currentColor" className={symbolClassName} d={HORIZONTAL_SYMBOL_PATH} />
       <path
         fill="currentColor"
         transform="translate(187.20 62.64)"

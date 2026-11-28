@@ -72,9 +72,9 @@ export default function SignUpForm() {
       ref={formRef}
       noValidate
       onSubmit={handleSubmit}
-      className="mt-8 flex flex-1 flex-col"
+      className="mt-6 flex flex-1 flex-col lg:flex-none"
     >
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-5">
         <Input
           name="username"
           label="Pseudo"
@@ -100,21 +100,22 @@ export default function SignUpForm() {
           label="Mot de passe"
           autoComplete="new-password"
           required
-          hint={`${PASSWORD_MIN_LENGTH} caractères minimum`}
+          hint={`Au moins ${PASSWORD_MIN_LENGTH} caractères`}
           error={errors.password}
         />
       </div>
 
-      <div className="mt-auto flex flex-col gap-4 pt-8 md:mt-8">
+      {/* Mobile : le bouton reste en bas de l'écran. Desktop : juste sous les champs. */}
+      <div className="mt-auto flex flex-col gap-4 pt-8 lg:mt-6 lg:pt-0">
         {formError && (
           <p role="alert" className="text-center text-sm text-danger-text">
             {formError}
           </p>
         )}
-        <Button type="submit" disabled={pending} className="w-full">
+        <Button type="submit" disabled={pending} className="min-h-12 w-full">
           {pending ? "Création du compte…" : "Créer mon compte"}
         </Button>
-        <p className="text-center text-base text-muted-foreground">
+        <p className="text-center text-sm text-muted-foreground">
           Déjà un compte ?{" "}
           <Link
             href="/login"

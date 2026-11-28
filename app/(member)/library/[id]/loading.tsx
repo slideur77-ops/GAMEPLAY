@@ -2,6 +2,8 @@
 // Sans ce fichier, Next prendrait l'écran de chargement de la bibliothèque (une liste de cartes).
 // Même forme et mêmes hauteurs que la fiche, pour que rien ne saute quand le jeu arrive.
 
+import PageHeader from "@/components/PageHeader";
+
 const BAR = "animate-pulse rounded-sm bg-surface";
 const FIELD = "h-12 w-full animate-pulse rounded-md bg-surface";
 const LABEL = `h-3 ${BAR}`;
@@ -23,11 +25,8 @@ export default function GameLoading() {
           Chargement du jeu…
         </p>
 
-        {/* Même forme que l'en-tête : la flèche retour à gauche, l'avatar à droite */}
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <div aria-hidden="true" className="-ml-2.5 size-11 shrink-0" />
-          <div aria-hidden="true" className="size-11 shrink-0 animate-pulse rounded-full bg-surface" />
-        </div>
+        {/* Même en-tête que la fiche */}
+        <PageHeader backLink={{ href: "/library", label: "Revenir à la bibliothèque" }} loading />
 
         <div aria-hidden="true" className="flex w-full max-w-form flex-1 flex-col">
           {/* Nom du jeu (32 px), puis plateforme · genre */}

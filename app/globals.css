@@ -152,6 +152,23 @@
   --text-label: 0.8125rem;
   --text-label--line-height: 1.125rem;
 
+  /* Chiffres du bloc de chiffres (accueil) : 22 px */
+  --text-figure: 1.375rem;
+  --text-figure--line-height: 1.2;
+
+  /* Titres de la connexion et de l'inscription : 34 px, resserrés */
+  --text-display: 2.125rem;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.04em;
+
+  /* Titre de l'accueil : 44 px sur mobile (maquette mobile-05), 80 px à partir de 1024 px */
+  --text-hero-sm: 2.75rem;
+  --text-hero-sm--line-height: 1.05;
+  --text-hero-sm--letter-spacing: -0.045em;
+  --text-hero: 5rem;
+  --text-hero--line-height: 1;
+  --text-hero--letter-spacing: -0.05em;
+
   /* Largeur maximale du contenu des pages (DESIGN.md) : 1360 px */
   --container-page: 85rem;
 

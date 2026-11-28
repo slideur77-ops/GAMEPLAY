@@ -254,3 +254,24 @@ Chaque entrée est datée du cours Projet NoCode & IA auquel elle se rattache.
   - GameCover vérifié sur une page de test (captures) dans les thèmes bleu, vert, jaune, violet et orange
   - Mes tests dans le navigateur sont tous réussis : connexion, déconnexion et mauvais mot de passe ; les 7 logos s'affichent sur /library (375 px et desktop) et sur la fiche, avec 7 jeux de test supprimés ensuite ; modification gardée après rechargement ; suppression : « Annuler » garde le jeu, « Supprimer » le supprime ; nom vide : contour rouge et message sous le champ ; focus visible au Tab ; animations coupées avec prefers-reduced-motion
 - **Décision** : accepté. La pastille de statut en verre (posée sur un visuel) a un libellé blanc (foreground), et seul le point garde la couleur du statut : sous le verre, le fond change d'un jeu à l'autre, et un libellé en couleur peut passer sous le contraste AA, alors que le blanc reste lisible sur tous les visuels (c'est aussi ce que montrent les maquettes). La version normale, sur une carte pleine, garde le libellé en couleur, comme le tableau des statuts de DESIGN.md. Toutes les cartes sont en bleu (DEFAULT_THEME) tant que la couleur par jeu (Should) n'existe pas ; R3 lira la colonne theme. Le texte tapé dans les champs reste en 16 px, car en dessous l'iPhone zoome sur le champ. Le contour rouge d'erreur reste visible quand le champ a le focus. GameCover et StatusPill sont déjà utilisés dans la carte de la bibliothèque pour pouvoir les tester ; le reste des écrans arrive avec R2 et R3.
+
+## 2026-11-28 — R2 : navigation et pages publiques (séance 4)
+- **Outil** : Claude Code, niveau 2 (plan validé avant le code)
+- **Prompt** : réaliser taches/03-refonte-r2-navigation.md après lecture de PROJECT.md, DESIGN.md (navigation, en-tête, accueil, connexion, points de rupture, accessibilité, logo), docs/brand/CHARTE.md et des maquettes desktop-01, 05, 06, 07 et mobile-01, 05, 06 ; aide fixe « 3 à 20 caractères » sous le pseudo ; titre de l'accueil à 80 px dès 1024 px et 40 à 48 px sur mobile sans débordement ; aria-label sur chaque icône, aria-current="page", menu de l'avatar fermé par Échap
+- **Résultat** :
+  - components/MemberNav.tsx (barre d'icônes et barre du bas), AccountMenu.tsx (avatar bleu, deux placements), PageHeader.tsx (petit titre, grand titre, retour rond, « Ajouter un jeu »), MemberAccountMenu.tsx (nouveau), CoverMosaic.tsx (nouveau)
+  - app/page.tsx (accueil), app/(auth)/ (cadre en deux colonnes, titres), LoginForm.tsx, SignUpForm.tsx (aide « Au moins 8 caractères »)
+  - app/(member)/layout.tsx, en-tête des 4 pages membres et de leurs loading.tsx
+  - components/Logo.tsx (couleur du symbole à part), icons.tsx (flèches, horloge), app/globals.css (tailles 22, 34, 44 et 80 px)
+  - BUILD-PLAN.md (R2 coché)
+- **Vérification** :
+  - npm run lint et npm run build passent
+  - Aucune valeur hexadécimale, aucun rgb() ni classe Tailwind brute hors de app/globals.css
+  - Accueil, connexion et inscription en captures à 375, 1024 et 1440 px : rien de coupé, titre de 80 px sans débordement à 1024 px
+  - Mes tests dans le navigateur sont tous réussis :
+    - à 1440 px : navigation entre tableau de bord, bibliothèque et +, page active en bleu avec le trait à gauche, infobulles ; « Ajouter un jeu » ouvre l'ajout
+    - avatar : le menu s'ouvre à droite, Échap le ferme, la déconnexion ramène à l'accueil
+    - à 375 px : barre du bas, avatar en haut de la page, Échap ferme le menu
+    - clavier : focus visible partout avec Tab
+    - compte de test créé, pseudo déjà pris refusé (« Ce pseudo est déjà pris »), reconnexion
+- **Décision** : accepté. Avatar dans la barre d'icônes sur desktop et dans l'en-tête sur mobile, comme les maquettes 01. Le bouton « Ajouter un jeu » de l'en-tête n'apparaît qu'à partir de 1024 px : en dessous, c'est le + de la barre du bas, pour garder une seule action bleue par écran. Le + de la barre d'icônes a un contour en pointillés. La barre ne lit aucune donnée ; seul l'avatar lit le pseudo, avec un rond gris à sa place en attendant. Symbole de la barre en accent-text dans un carré bleu nuit (DESIGN.md, plus récent que CHARTE.md). Logo des pages publiques : symbole en Bleu clair, nom en blanc. Textes de la maquette ajoutés : les 3 cartes de l'accueil, « Gratuit… », le pied de page « © 2026 », les titres « Bon retour ! » et « Crée ton compte ». Pas de bouton « Afficher » ni de « Pseudo disponible » en direct : ce sont des fonctionnalités nouvelles. Heures écrites « 1 405 h » avec une espace fine (DESIGN.md). Titre de l'accueil à 44 px sur mobile. Fiche : l'en-tête n'a que le retour, le nom du jeu reste le titre principal jusqu'à R3. Hors R2 : recherche (T7), contenu du tableau de bord (T8), reste des pages (R3).

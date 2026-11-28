@@ -58,17 +58,11 @@ export default async function LibraryPage() {
   return (
     <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-8 md:py-8">
       <div className="mx-auto flex w-full max-w-page flex-1 flex-col">
-        <PageHeader>
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h1 className="text-3xl font-semibold text-foreground">Bibliothèque</h1>
-            {/* Le nombre de jeux n'apparaît que s'il y en a (maquettes 07 et 09) */}
-            {count > 0 && (
-              <p className="text-base text-muted-foreground">
-                {count} {count > 1 ? "jeux" : "jeu"}
-              </p>
-            )}
-          </div>
-        </PageHeader>
+        {/* Le nombre de jeux, en petit titre, n'apparaît que s'il y en a */}
+        <PageHeader
+          eyebrow={count > 0 ? `${count} ${count > 1 ? "jeux" : "jeu"}` : undefined}
+          title="Bibliothèque"
+        />
 
         <LibraryContent entries={entries} />
       </div>
