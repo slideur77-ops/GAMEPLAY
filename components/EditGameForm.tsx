@@ -8,7 +8,7 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { HeartIcon } from "@/components/icons";
+import { HeartIcon, PlatformIcon } from "@/components/icons";
 import StarRatingInput from "@/components/StarRatingInput";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -107,7 +107,12 @@ export default function EditGameForm({ entry }: { entry: LibraryEntryDetail }) {
         <div className="min-w-0">
           <h1 className="text-3xl font-semibold wrap-break-word text-foreground">{entry.name}</h1>
           <p className="mt-1 text-base text-muted-foreground">
-            {PLATFORM_LABELS[entry.platform]} · {GENRE_LABELS[entry.genre]}
+            {/* Logo décoratif : le nom de la plateforme est écrit à côté */}
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <PlatformIcon platform={entry.platform} className="size-4 shrink-0" />
+              {PLATFORM_LABELS[entry.platform]}
+            </span>{" "}
+            · {GENRE_LABELS[entry.genre]}
           </p>
         </div>
         {/* Bouton bascule : les lecteurs d'écran annoncent « activé » ou « désactivé » */}

@@ -2,11 +2,14 @@ import type {
   GENRE_LABELS,
   PLATFORM_LABELS,
   STATUS_LABELS,
+  THEMES,
 } from "@/lib/constants";
 
 export type Platform = keyof typeof PLATFORM_LABELS;
 export type Genre = keyof typeof GENRE_LABELS;
 export type Status = keyof typeof STATUS_LABELS;
+// Thème de couleur d'un jeu : "bleu", "rouge"… (data-theme dans app/globals.css)
+export type Theme = (typeof THEMES)[number];
 
 // Note stockée en entier de 1 à 10 (1 = une demi-étoile), affichée de 0,5 à 5 étoiles.
 export type Rating = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;

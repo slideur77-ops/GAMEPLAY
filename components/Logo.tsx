@@ -9,7 +9,8 @@ type LogoProps = {
 };
 
 // logo/gameplay-symbol.svg : le symbole seul, à 32 px et plus
-const SYMBOL_PATH = "M62.49 80.05 L128.00 20.00 L200.00 86.00 L200.00 170.00 L128.00 236.00 L62.49 175.95 L176.66 128.00 Z M56.00 94.68 L135.34 128.00 L56.00 161.32 Z";
+// (exporté : GameCover en dessine le contour en filigrane)
+export const SYMBOL_PATH = "M62.49 80.05 L128.00 20.00 L200.00 86.00 L200.00 170.00 L128.00 236.00 L62.49 175.95 L176.66 128.00 Z M56.00 94.68 L135.34 128.00 L56.00 161.32 Z";
 
 // logo/gameplay-horizontal-white.svg : le symbole, puis le nom GAMEPLAY déjà dessiné
 const HORIZONTAL_SYMBOL_PATH = "M6.49 60.05 L72.00 0.00 L144.00 66.00 L144.00 150.00 L72.00 216.00 L6.49 155.95 L120.66 108.00 Z M0.00 74.68 L79.34 108.00 L0.00 141.32 Z";

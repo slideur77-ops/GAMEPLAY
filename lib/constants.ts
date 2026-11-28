@@ -46,3 +46,20 @@ export const STATUS_LABELS = {
   paused: "En pause",
   dropped: "Abandonné",
 } as const;
+
+// Couleur de chaque statut (DESIGN.md, Couleurs des statuts) : dot pour le point, text pour le libellé.
+// « Abandonné » n'a que le point en couleur : son libellé reste en muted-foreground.
+// Les classes sont écrites en entier : Tailwind ne crée que les classes qu'il trouve telles quelles.
+export const STATUS_COLOR_CLASSES = {
+  to_play: { dot: "bg-status-backlog", text: "text-status-backlog" },
+  playing: { dot: "bg-status-progress", text: "text-status-progress" },
+  completed: { dot: "bg-status-done", text: "text-status-done" },
+  rotation: { dot: "bg-status-rotation", text: "text-status-rotation" },
+  paused: { dot: "bg-status-paused", text: "text-status-paused" },
+  dropped: { dot: "bg-status-dropped", text: "text-muted-foreground" },
+} as const satisfies Record<keyof typeof STATUS_LABELS, { dot: string; text: string }>;
+
+// Thèmes de jeu (DESIGN.md) : les mêmes valeurs que la colonne games.theme et que les
+// data-theme de app/globals.css. « bleu » est le thème par défaut.
+export const THEMES = ["bleu", "rouge", "rose", "orange", "jaune", "vert", "cyan", "violet"] as const;
+export const DEFAULT_THEME = "bleu" satisfies (typeof THEMES)[number];

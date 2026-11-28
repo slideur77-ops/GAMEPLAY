@@ -1,11 +1,13 @@
 import type { SelectHTMLAttributes } from "react";
 import { ChevronDownIcon } from "@/components/icons";
+import { FIELD_CLASSES, FieldMessage, LABEL_CLASSES } from "@/components/ui/Field";
 
 // Select de DESIGN.md : même style que Input (libellé toujours visible au-dessus, aide ou erreur en dessous).
 // L'erreur remplace l'aide ; elle est reliée au champ pour les lecteurs d'écran.
 // placeholder : un premier choix vide (« Choisir… ») qui oblige à choisir soi-même ;
 // avec required, il s'affiche en gris tant que rien n'est choisi (invalid:).
 // scheme-dark : la liste déroulante du navigateur s'affiche aussi en sombre.
+// hintValid : l'aide passe en vert avec une coche.
 
 type SelectOption = {
   value: string;
@@ -18,6 +20,7 @@ type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & {
   options: SelectOption[];
   placeholder?: string;
   hint?: string;
+  hintValid?: boolean;
   error?: string;
 };
 
@@ -28,6 +31,7 @@ export default function Select({
   options,
   placeholder,
   hint,
+  hintValid,
   error,
   className = "",
   ...props
@@ -37,7 +41,7 @@ export default function Select({
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-sm text-muted-foreground">
+      <label htmlFor={id} className={LABEL_CLASSES}>
         {label}
       </label>
       <div className="relative">
@@ -46,7 +50,7 @@ export default function Select({
           name={name}
           aria-invalid={error ? true : undefined}
           aria-describedby={message ? messageId : undefined}
-          className={`h-12 w-full appearance-none rounded-md border border-border-input bg-surface-2 pr-10 pl-4 text-base text-foreground scheme-dark invalid:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text aria-invalid:border-danger-text ${className}`}
+          className={`h-12 appearance-none pr-10 pl-4 scheme-dark invalid:text-subtle-foreground ${FIELD_CLASSES} ${className}`}
           {...props}
         >
           {placeholder !== undefined && (
@@ -62,14 +66,7 @@ export default function Select({
         </select>
         <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-3 size-5 -translate-y-1/2 text-muted-foreground" />
       </div>
-      {message && (
-        <p
-          id={messageId}
-          className={error ? "text-sm text-danger-text" : "text-xs text-muted-foreground"}
-        >
-          {message}
-        </p>
-      )}
+      <FieldMessage id={messageId} error={error} hint={hint} hintValid={hintValid} />
     </div>
   );
 }

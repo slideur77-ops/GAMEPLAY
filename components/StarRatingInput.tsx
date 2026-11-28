@@ -9,6 +9,7 @@ import {
   StarIcon,
 } from "@/components/StarRating";
 import Button from "@/components/ui/Button";
+import { FieldMessage, LABEL_CLASSES } from "@/components/ui/Field";
 import type { Rating } from "@/lib/types";
 
 // StarRating de DESIGN.md, en saisie (fiche d'un jeu).
@@ -101,7 +102,7 @@ export default function StarRatingInput({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-4">
-        <span id={labelId} className="text-sm text-muted-foreground">
+        <span id={labelId} className={LABEL_CLASSES}>
           {label}
         </span>
         {value !== NO_RATING && (
@@ -149,11 +150,8 @@ export default function StarRatingInput({
 
       <input type="hidden" name={name} value={value === NO_RATING ? "" : String(value)} />
 
-      {error && (
-        <p id={messageId} className="text-sm text-danger-text">
-          {error}
-        </p>
-      )}
+      {/* Même message d'erreur que les autres champs (icône et danger-text), seulement s'il y a une erreur */}
+      <FieldMessage id={messageId} error={error} />
     </div>
   );
 }

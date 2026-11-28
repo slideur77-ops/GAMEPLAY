@@ -10,6 +10,8 @@ import Button from "@/components/ui/Button";
 // - à la fermeture, le focus revient sur le bouton qui l'avait ouverte.
 // Le focus arrive d'abord sur « Annuler », l'action sans risque.
 // Mobile : la fenêtre monte du bas de l'écran. À partir de md : elle est centrée.
+// À l'ouverture, le fond apparaît en fondu et la fenêtre grandit légèrement (app/globals.css),
+// sauf si le système demande moins d'animations.
 
 type ConfirmDialogProps = {
   open: boolean;
@@ -80,7 +82,7 @@ export default function ConfirmDialog({
       onClick={(event) => {
         if (event.target === event.currentTarget) cancel();
       }}
-      className="mt-auto w-full max-w-none rounded-t-lg border-t border-border bg-surface text-foreground backdrop:bg-background/80 md:mx-auto md:mb-auto md:max-w-form md:rounded-lg md:border"
+      className="mt-auto w-full max-w-none animate-dialog-in rounded-t-lg border-t border-border bg-surface text-foreground backdrop:animate-fade-in backdrop:bg-background/80 md:mx-auto md:mb-auto md:max-w-form md:rounded-lg md:border"
     >
       {/* Le contenu remplit la fenêtre : un clic dedans ne touche jamais le fond grisé */}
       <div className="px-4 pt-6 pb-8 md:p-6">

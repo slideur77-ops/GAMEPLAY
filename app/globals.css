@@ -2,17 +2,43 @@
 
 /* Couleurs de base (DESIGN.md) : thème sombre uniquement */
 :root {
-  --background: #0B0F17;
-  --surface: #131A26;
-  --surface-2: #1B2433;
-  --border: #2A364C;
-  --border-input: #64748B;
-  --foreground: #F1F5F9;
-  --muted-foreground: #94A3B8;
+  --background: #05060A;
+  --surface: #0E1119;
+  --surface-2: #151924;
+  --border: #1F2430;
+  --border-input: #646D80;
+  --foreground: #F4F6FB;
+  --muted-foreground: #9AA3B5;
+  --subtle-foreground: #808A9D;
   --star: #FBBF24;
   --danger: #DC2626;
   --on-danger: #FFFFFF;
   --danger-text: #F87171;
+  --success-text: #4ADE80;
+
+  /* Verre : seulement sur une image ou un dégradé (avec un flou de 12 px, backdrop-blur-md) */
+  --glass: rgba(8, 10, 16, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.14);
+
+  /* Couleurs des statuts (DESIGN.md) : le point, et le libellé quand il est écrit en couleur */
+  --status-rotation: #60A5FA;
+  --status-progress: #22D3EE;
+  --status-paused: #94A3B8;
+  --status-backlog: #CBD5E1;
+  --status-done: #4ADE80;
+  --status-dropped: #64748B;
+
+  /* Visuel d'un jeu sans image (GameCover) : reflet en haut et contour du cristal (blanc à 16 %) */
+  --cover-sheen: rgba(255, 255, 255, 0.07);
+  --cover-crystal: rgba(255, 255, 255, 0.16);
+  /* Grain : un bruit fin en noir et blanc (filtre SVG), posé en surimpression */
+  --cover-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --cover-grain-opacity: 0.14;
+
+  /* Reflets et ombres (DESIGN.md, Ombres et effets) */
+  --card-sheen: rgba(255, 255, 255, 0.04);
+  --card-lift-shadow: rgba(0, 0, 0, 0.55);
+  --skeleton-sheen: rgba(255, 255, 255, 0.05);
 }
 
 /* Thèmes de jeu (DESIGN.md) : bleu par défaut pour toute l'appli.
@@ -82,10 +108,23 @@
   --color-border-input: var(--border-input);
   --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
   --color-star: var(--star);
   --color-danger: var(--danger);
   --color-on-danger: var(--on-danger);
   --color-danger-text: var(--danger-text);
+  --color-success-text: var(--success-text);
+  --color-glass: var(--glass);
+  --color-glass-border: var(--glass-border);
+
+  --color-status-rotation: var(--status-rotation);
+  --color-status-progress: var(--status-progress);
+  --color-status-paused: var(--status-paused);
+  --color-status-backlog: var(--status-backlog);
+  --color-status-done: var(--status-done);
+  --color-status-dropped: var(--status-dropped);
+
+  --color-cover-crystal: var(--cover-crystal);
 
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
@@ -93,23 +132,159 @@
   --color-accent-tint: var(--accent-tint);
 
   /* Rayons (DESIGN.md) ; « full » est déjà fourni par Tailwind */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
 
-  /* Typographie (DESIGN.md) : 32 px pour les grands titres */
-  --text-3xl: 2rem;
+  /* Ombres (DESIGN.md). Les halos prennent la couleur du thème de l'élément (var(--accent)). */
+  --shadow-card: inset 0 1px 0 0 var(--card-sheen);
+  --shadow-card-hover: inset 0 1px 0 0 var(--card-sheen), 0 12px 28px -12px var(--card-lift-shadow);
+  --shadow-button: 0 8px 24px -10px color-mix(in srgb, var(--accent) 70%, transparent);
+  --shadow-nav-active: 0 0 18px -4px color-mix(in srgb, var(--accent) 60%, transparent);
+  --shadow-cover: 0 28px 64px -24px color-mix(in srgb, var(--accent) 50%, transparent);
 
-  /* Largeur maximale du contenu des pages (DESIGN.md) : 1120 px */
-  --container-page: 70rem;
+  /* Typographie (DESIGN.md) : titre de page de 26 px, resserré */
+  --text-3xl: 1.625rem;
+  --text-3xl--line-height: 1.2;
+  --text-3xl--letter-spacing: -0.03em;
+
+  /* Libellés de champ et petites mentions : 13 px */
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.125rem;
+
+  /* Largeur maximale du contenu des pages (DESIGN.md) : 1360 px */
+  --container-page: 85rem;
 
   /* Largeur maximale des formulaires (DESIGN.md) : 480 px */
   --container-form: 30rem;
 
-  --font-sans: var(--font-inter);
+  /* Geist pour le texte, Geist Mono pour les chiffres (app/layout.tsx) */
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Animations (DESIGN.md) : courtes et utiles. Toutes coupées par prefers-reduced-motion (plus bas).
+   - animate-fade-in : fond de la fenêtre de suppression qui apparaît en fondu (0,22 s)
+   - animate-dialog-in : fenêtre qui grandit légèrement (0,22 s)
+   - animate-toast-in : toast qui glisse depuis le bas (0,35 s) */
+@theme {
+  --animate-fade-in: fade-in 0.22s ease-out both;
+  --animate-dialog-in: dialog-in 0.22s ease-out both;
+  --animate-toast-in: toast-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes skeleton-sheen {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+}
+
+/* Survol d'une carte de jeu : elle monte de 3 px avec une ombre (0,2 s).
+   Seulement avec une souris, et seulement si le système accepte les animations. */
+@utility card-hover {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-card-hover);
+    }
+  }
+}
+
+/* Skeleton : bloc gris à la place d'un élément qui charge, avec un reflet qui passe (1,6 s, en boucle) */
+@utility skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--surface-2);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background-image: linear-gradient(90deg, transparent, var(--skeleton-sheen), transparent);
+    animation: skeleton-sheen 1.6s ease-in-out infinite;
+  }
+}
+
+/* Visuel d'un jeu sans image (DESIGN.md), utilisé par components/GameCover.tsx.
+   Fond surface et trois taches floues aux couleurs du thème de l'élément (data-theme) :
+   accent-tint en bas à gauche, accent en haut à droite, accent-text dans le coin.
+   Les dégradés suivent la taille de l'élément : le rendu est le même en miniature et en bandeau.
+   Le grain est posé par-dessus (::after) ; le cristal en filigrane est dessiné par le composant. */
+@utility game-cover {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(180deg, var(--cover-sheen) 0%, transparent 18%),
+    radial-gradient(55% 45% at 100% 0%, color-mix(in srgb, var(--accent-text) 75%, transparent) 0%, transparent 100%),
+    radial-gradient(95% 85% at 100% 0%, color-mix(in srgb, var(--accent) 85%, transparent) 0%, transparent 70%),
+    radial-gradient(120% 95% at 0% 100%, var(--accent-tint) 0%, transparent 75%);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--cover-grain);
+    opacity: var(--cover-grain-opacity);
+    mix-blend-mode: overlay;
+  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+/* Moins d'animations demandées par le système : tout est coupé (DESIGN.md, Animations).
+   Les éléments s'affichent directement dans leur état final. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  *::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
 }
