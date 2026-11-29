@@ -19,5 +19,40 @@ Projet du module Projet NoCode & IA (Bachelor 2).
 ## Stack
 Next.js (App Router, TypeScript), Tailwind CSS, Supabase, GitHub, Vercel.
 
-## Installer et lancer le projet
-À compléter avant la livraison : prérequis, installation, variables d'environnement et lien de l'appli en ligne.
+## L'appli en ligne
+**https://gameplay-blue.vercel.app**
+
+Crée un compte (pseudo, email, mot de passe d'au moins 8 caractères), confirme ton email avec le lien reçu, puis connecte-toi.
+
+## Installer et lancer le projet sur son ordinateur
+
+### Prérequis
+- Node.js 20.9 ou plus récent, et npm
+- Git
+- Un projet Supabase (gratuit)
+
+### Installation
+1. Récupérer le code et installer les dépendances :
+   ```bash
+   git clone https://github.com/slideur77-ops/GAMEPLAY.git
+   cd GAMEPLAY
+   npm install
+   ```
+2. Créer la base : dans le **SQL Editor** de Supabase, exécuter **une seule fois chacun**, dans l'ordre de leur nom, les fichiers de `supabase/migrations/`. Ils créent les tableaux, les règles de sécurité (RLS) et les fonctions.
+3. Copier `.env.example` en `.env.local` et le remplir avec les valeurs du projet Supabase (Project Settings → Data API et API Keys) :
+   - `NEXT_PUBLIC_SUPABASE_URL` : l'adresse du projet
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` : la clé publishable (jamais la clé secrète)
+
+   `.env.local` n'est jamais envoyé sur GitHub.
+4. Dans Supabase, **Authentication → URL Configuration** : mettre l'adresse du site dans « Site URL » et ajouter `http://localhost:3000/**` dans « Redirect URLs ».
+
+### Lancer
+```bash
+npm run dev
+```
+Puis ouvrir http://localhost:3000.
+
+Autres commandes : `npm run lint` (vérification du code), `npm run build` puis `npm run start` (version de production).
+
+### Mettre en ligne (Vercel)
+Importer le dépôt GitHub dans Vercel, ajouter les deux variables `NEXT_PUBLIC_…` dans Settings → Environment Variables, puis déployer. Chaque push sur `main` met le site à jour.
