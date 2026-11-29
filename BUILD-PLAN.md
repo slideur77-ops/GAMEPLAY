@@ -37,10 +37,10 @@ Ensuite (Should, une fois le MVP fini) : couleur de thème par jeu, image du jeu
 - [ ] Tests dans le navigateur de T6, T7, T8 et "une carte par jeu" (liste dans taches/05-tests-t6-t8.md)
 - [ ] Audit de sécurité complet. Rappel : télécharger et utiliser l'outil d'audit de sécurité de Cloudflare.
 - [ ] Isolation des données testée avec deux comptes sur toutes les pages
-- [ ] Aucune clé secrète dans le code ni dans l'historique Git
+- [x] Aucune clé secrète dans le code ni dans l'historique Git
 - [ ] Variables d'environnement ajoutées dans Vercel, déploiement testé sur l'URL publique
 - [ ] README.md complété : installation, lancement, lien de l'appli en ligne
-- [ ] Réactiver « Confirm email » dans Supabase (Authentication → Sign In / Providers), désactivé pendant le développement en T2
+- [x] Réactiver « Confirm email » dans Supabase (Authentication → Sign In / Providers), désactivé pendant le développement en T2
 - [ ] AI-LOG.md à jour
 
 ## Après le MVP
