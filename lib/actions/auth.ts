@@ -18,6 +18,11 @@ const USERNAME_TAKEN = "Ce pseudo est déjà pris";
 const GENERIC_ERROR = "Une erreur est survenue. Réessaie dans un instant.";
 const RATE_LIMIT_ERROR = "Trop de tentatives. Réessaie dans quelques minutes.";
 
+// Fin d'inscription, la même réponse que l'email soit nouveau ou déjà inscrit (audit de sécurité) :
+// l'écran ne doit jamais révéler si une adresse a un compte.
+const SIGN_UP_DONE =
+  "Presque fini : ouvre l'email de confirmation envoyé à cette adresse, puis connecte-toi. Si tu as déjà un compte, connecte-toi directement.";
+
 // Message renvoyé par Supabase quand le déclencheur refuse de créer le profil
 // (voir supabase/migrations/20261125210555_auth_profiles.sql). Les champs ont déjà été vérifiés
 // et le pseudo était libre juste avant : la seule cause restante est un pseudo pris
@@ -40,8 +45,9 @@ function signUpErrorState(error: AuthError): FormState<SignUpField> {
   if (error.message.includes(PROFILE_TRIGGER_ERROR)) {
     return { fieldErrors: { username: USERNAME_TAKEN } };
   }
+  // Email déjà inscrit : même message qu'une inscription réussie, pour ne pas le révéler
   if (error.code === "user_already_exists" || error.code === "email_exists") {
-    return { fieldErrors: { email: "Un compte existe déjà avec cet email" } };
+    return { fieldErrors: {}, formError: SIGN_UP_DONE };
   }
   if (error.code === "email_address_invalid") {
     return { fieldErrors: { email: "Cet email n'est pas valide" } };
@@ -91,12 +97,10 @@ export async function signUp(
     return signUpErrorState(error);
   }
 
-  // Sans session, la confirmation d'email est réactivée dans Supabase
+  // Sans session : la confirmation d'email est active dans Supabase. Avec la confirmation active,
+  // Supabase répond aussi sans session (et sans erreur) quand l'email est déjà inscrit : même message.
   if (!data.session) {
-    return {
-      fieldErrors: {},
-      formError: "Ton compte est créé. Confirme ton email, puis connecte-toi.",
-    };
+    return { fieldErrors: {}, formError: SIGN_UP_DONE };
   }
 
   // En dehors de tout try/catch : redirect() fonctionne en lançant une erreur spéciale

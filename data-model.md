@@ -28,10 +28,12 @@
 - Les valeurs sont vérifiées deux fois : à l'écran et au serveur
 
 ## Règles d'accès
-La sécurité par ligne (RLS) est activée sur tous les tableaux.
-- Profils : chaque joueur voit et modifie uniquement son propre profil ; la création est automatique à l'inscription ; pas de suppression depuis l'appli
-- Jeux : chaque joueur voit, ajoute, modifie et supprime uniquement ses propres jeux
-- Ma bibliothèque : chaque joueur voit, ajoute, modifie et supprime uniquement ses propres lignes, et seulement pour un jeu qui lui appartient
+La sécurité par ligne (RLS) est activée sur tous les tableaux. En plus, les droits (GRANT) des membres connectés se limitent à ce que l'appli utilise (migration de l'audit de sécurité, 29/11/2026) :
+- Profils : chaque joueur voit uniquement son propre profil, en lecture seule ; la création est automatique à l'inscription ; pas de modification ni de suppression depuis l'appli
+- Jeux : chaque joueur voit uniquement ses propres jeux ; un jeu est ajouté avec son nom et son genre (le reste prend sa valeur par défaut) ; il est supprimé par la base quand sa dernière ligne de Ma bibliothèque disparaît ; seul le thème reste modifiable (droit nécessaire au verrou de l'ajout d'un jeu)
+- Ma bibliothèque : chaque joueur voit, ajoute et supprime uniquement ses propres lignes, et seulement pour un jeu qui lui appartient ; seuls les champs de « Mon avancement » se modifient (favori, statut, heures, note, avis) : le jeu, la plateforme, le propriétaire et les dates ne changent pas
+- Les règles RLS de modification et de suppression restent en place pour les profils et les jeux : c'est un double verrou si un droit revient un jour.
+- Toute nouvelle colonne modifiable (par exemple l'image du jeu, Should) devra aussi être ajoutée aux droits GRANT dans une migration.
 
 ## Points ouverts / décisions à noter dans AI-LOG.md
 - Chacun son catalogue : pas de catalogue partagé. Les règles d'accès sont plus simples, mais le même jeu existe une fois par joueur.
