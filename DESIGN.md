@@ -86,6 +86,15 @@ Mise en œuvre : variables CSS (`--accent`, `--on-accent`, `--accent-text`, `--a
 - `lg` 14 px : cartes, bandeaux, jaquettes, fenêtres
 - `full` : seulement les éléments ronds (points de statut, avatar, boutons ronds Retour et Favori)
 
+### Règle 60-30-10
+Chaque couleur a une fonction. Les proportions sont visuelles et indicatives.
+- **60 % — fond** : `background`. La majorité de l'écran, pour laisser respirer le contenu.
+- **30 % — surfaces** : `surface` (cartes, barre de navigation, panneaux), `surface-2` (champs, puces, éléments au-dessus d'une carte), `border`. Même teinte que le fond, un peu plus claire : en sombre, ce qui est « au-dessus » est plus clair.
+- **10 % — accent bleu** : réservé à **une** chose qui compte par zone : le bouton principal, l'élément actif de la navigation, le filtre sélectionné, le focus clavier, la barre de progression du temps de jeu. Les boutons secondaires sont neutres (contour ou fond `surface-2`). Les icônes sont neutres, sauf si elles sont actives.
+- **Couleurs de statut** : seulement en petit point ou en texte court, jamais en grande surface ni en bordure de carte.
+- **Images des jeux** : elles apportent la couleur. Le reste de l'interface reste neutre autour d'elles.
+- **Test du plissement des yeux** : sur chaque écran, avec un flou de 6 px, un seul élément doit ressortir (le bouton principal ou l'image principale).
+
 ### Ombres et effets
 - Carte : bordure `border` de 1 px et un fin reflet en haut (ombre interne blanche à 4 %).
 - Bouton principal : léger halo `accent` sous le bouton.
@@ -121,8 +130,24 @@ Dans la base, un jeu a une ligne par plateforme (Minecraft sur PC (autre) et sur
 - Genre : icône d'étiquette. Nombre de jeux : icône Bibliothèque.
 - Pas de manette en dehors de l'icône Xbox.
 
-## Visuel d'un jeu sans image
-Tant que le Should « image par lien » n'est pas fait, et pour tout jeu sans image, la jaquette, la miniature et le bandeau affichent un **dégradé flou** aux couleurs du thème du jeu :
+## Images des jeux
+Chaque jeu peut avoir une vraie image (Should, voir PROJECT.md). Ordre de priorité :
+1. **Identifiant Steam** (`steam_app_id`) : jaquette verticale `library_600x900.jpg` pour les jaquettes et miniatures, bannière `library_hero.jpg` pour le bandeau de la fiche et du tableau de bord, depuis le CDN public de Steam (`shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/<id>/`). Si la bannière manque, `header.jpg`.
+2. **Lien collé** (`image_url`) : utilisé pour la jaquette et, recadré, pour le bandeau.
+3. **Aucune image, ou image qui ne charge pas** : le dégradé décrit ci-dessous.
+
+Règles d'affichage :
+- L'image remplit son cadre (`object-fit: cover`), avec un dégradé sombre en bas ou à gauche sous le texte pour garder le contraste.
+- Elle apparaît en fondu court quand elle a fini de charger (pas d'apparition brutale), et le dégradé est visible en attendant.
+- Texte alternatif : le nom du jeu (« Jaquette de CS2 »).
+- Le bandeau de la fiche prend la bannière du jeu sur toute sa largeur, avec le nom et le bloc de chiffres par-dessus.
+
+**Trouver l'image** (ajout et fiche) : un bouton ouvre une recherche dans le catalogue Steam (requête faite par le serveur, sans clé), avec le nom du jeu déjà tapé. Les résultats s'affichent en grille de petites jaquettes ; un clic choisit l'image. En dessous : « Pas sur Steam ? Colle le lien d'une image ». Bouton « Retirer l'image » pour revenir au dégradé.
+
+**Accueil et connexion** : jaquettes officielles de jeux connus (fichier de constantes, identifiants Steam), en illustration.
+
+### Visuel d'un jeu sans image
+Pour tout jeu sans image, la jaquette, la miniature et le bandeau affichent un **dégradé flou** aux couleurs du thème du jeu :
 - fond `surface`, puis trois taches floues : `accent-tint` en bas à gauche, `accent` en haut à droite, `accent-text` dans le coin ;
 - un léger grain et un reflet en haut ;
 - le contour du cristal GAMEPLAY en filigrane (blanc à 16 %) dans un coin.
@@ -152,12 +177,12 @@ Aucune lettre ni texte dans ce visuel : le nom du jeu est écrit à côté. Les 
 ## Écrans
 Chaque bloc est construit par le ticket indiqué. Avant ce ticket, le bloc n'apparaît pas (pas de faux contenu).
 
-- **Accueil (déconnecté)** : logo, « J'ai déjà un compte » et « Créer un compte » en haut ; grand titre « Tous tes jeux. Une seule liste. », phrase, deux boutons ; à droite, trois jaquettes en éventail et un bloc de chiffres ; en bas, trois cartes qui expliquent l'appli.
-- **Connexion et inscription** : formulaire à gauche (420 px), mosaïque de visuels de jeux inclinée à droite avec la phrase de l'appli. Sur mobile : petite mosaïque en haut, formulaire, bouton en bas.
+- **Accueil (déconnecté)** : logo, « J'ai déjà un compte » et « Créer un compte » en haut ; grand titre « Tous tes jeux. Une seule liste. », phrase, deux boutons ; à droite, un mur de vraies jaquettes inclinées qui déborde jusqu'au bord de l'écran, avec un bloc de chiffres par-dessus ; en bas, trois cartes qui expliquent l'appli. Contenu jusqu'à 1440 px de large : pas de grandes bandes vides à gauche et à droite sur un grand écran.
+- **Connexion et inscription** : formulaire dans une carte `surface` avec bordure et léger halo (440 px), centrée verticalement, avec un titre plus grand et 3 courts avantages sous le formulaire (icône + phrase). Champs de 52 px avec une icône à gauche (personne, enveloppe, cadenas), fond `surface-2`, focus bleu avec halo. Mur de vraies jaquettes à droite. Le message « Presque fini… » est un **succès** : fond vert léger, icône coche, texte `success-text`, jamais en rouge. Sur mobile : petite mosaïque en haut, carte du formulaire, bouton en bas.
 - **Tableau de bord** (T8) : grand bandeau du jeu le plus joué ; « À reprendre » (jeux en rotation ou en cours, sans celui du bandeau) ; trois cartes de statistiques (temps de jeu, jeux, note moyenne) ; « Récemment modifiés » ; carte « Statuts » (barre de répartition, puis une ligne par statut avec nombre, pourcentage et miniatures).
-- **Bibliothèque** : en-tête avec le nombre de jeux et d'heures ; tuiles de statut qui servent aussi de filtres (T7) ; recherche et filtres plateforme, genre, favoris et tri (T7, sauf genre et favoris : Should, tri : Could) ; favoris en grand (Should) ; grille de jaquettes.
-- **Fiche d'un jeu** : fond teinté de la couleur du jeu ; bandeau (genre, plateforme, favori, nom en grand, date d'ajout, bloc de chiffres) ; carte « Mon avancement » (statut, heures, note, avis, Enregistrer, Annuler) ; colonne de droite : « Mes plateformes » (T6), « Couleur de la fiche » (Should), carte « Supprimer ce jeu ».
-- **Ajouter un jeu** : formulaire en 4 étapes numérotées (le jeu, où tu y joues, ton avancement, apparence) ; bouton « Ajouter à ma bibliothèque » en bas. L'aperçu de la carte à droite est un plus, à faire seulement si c'est simple. « Apparence » (couleur et lien de l'image) n'apparaît qu'avec ses Should. Sur mobile : heures, note et apparence sont repliées, et le bouton reste fixé en bas.
+- **Bibliothèque** : en-tête avec le nombre de jeux et d'heures ; **une seule barre de filtres** : recherche, puis pastilles de statut compactes (« Tous » et seulement les statuts qui ont des jeux, chacune avec son nombre), puis le menu des plateformes. Le menu des plateformes est un vrai menu de l'appli (pas la liste du navigateur) : il s'ouvre depuis son bouton, liste les plateformes avec leur logo et leur nombre de jeux, se manie au clavier (flèches, Entrée, Échap). Grille de vraies jaquettes, avec une carte « Ajouter un jeu » en pointillés à la fin de la grille. (Genre et favoris : Should, tri : Could.)
+- **Fiche d'un jeu** : fond teinté de la couleur du jeu ; bandeau pleine largeur avec la **bannière du jeu** (genre, plateforme, favori, nom en grand, date d'ajout, bloc de chiffres par-dessus) et le bouton « Changer l'image » ; dessous, une grille sans trou : à gauche « Mon avancement » (statut, heures, note, avis, Enregistrer, Annuler, puis un lien discret « Supprimer ce jeu » en `danger-text` tout en bas de la carte) ; à droite, une colonne qui a la même hauteur : « Mes plateformes » puis « Infos » (genre, total d'heures toutes plateformes, ajouté le, dernière modification). Plus de grande carte « Supprimer ce jeu ». (Couleur de la fiche : Should.)
+- **Ajouter un jeu** : en deux colonnes. À gauche, une carte avec 3 étapes : 1. « Ton jeu » (nom, genre, puis les jaquettes trouvées sur Steam en grille, ou un lien collé) ; 2. « Où tu y joues » (tuiles avec logos) ; 3. « Ton avancement » (statut). Bouton « Ajouter à ma bibliothèque » juste sous la dernière étape. À droite, un **aperçu vivant** de la jaquette (image choisie, nom, plateforme, statut) qui reste visible au défilement. Le fond de la page prend la jaquette choisie, très floutée et assombrie, pour un rendu immersif. Sur mobile : une colonne, aperçu en haut en petit, bouton fixé en bas.
 
 ## Écrans de référence
 Les maquettes validées sont dans `docs/screens/`. L'agent s'en sert comme référence visuelle et implémente chaque écran avec les composants et les tokens de ce fichier, sans recopier de code de maquette. Les jeux, les heures, les notes et les illustrations sont des exemples.
@@ -187,7 +212,15 @@ Courtes et utiles, jamais décoratives :
 - Fenêtre de suppression : fond qui apparaît en fondu, fenêtre qui grandit légèrement (0,22 s).
 - Toast : glisse depuis le bas (0,35 s).
 - Skeleton : reflet qui passe (1,6 s, en boucle).
-- Tout est coupé quand le système demande moins d'animations (`prefers-reduced-motion`).
+- Durées et courbes centralisées en tokens : `--duration-fast` 120 ms (survol, focus, clic), `--duration-base` 200 ms (icône, petit changement d'état), `--duration-slow` 300 ms (menu, fenêtre, panneau) ; `--ease-out` pour les entrées, `--ease-in` pour les sorties (sorties ~70 % de la durée d'entrée), `--ease-spring` (`cubic-bezier(0.34, 1.56, 0.64, 1)`) pour les ouvertures et la fin d'une interaction. Jamais `linear` pour un mouvement.
+- Menus (plateformes, compte) : ils s'ouvrent **depuis leur bouton** (origine de la transformation sur le bouton, échelle 0,96 → 1 et fondu, 200 ms).
+- Changement d'icône (cœur Favori, coche) : transformation courte avec léger flou (opacité, flou 3 px, échelle 0,8 → 1, 180 ms), jamais un changement instantané.
+- Enregistrement réussi : légère pulsation du bouton ou du toast (échelle 1 → 1,04 → 1, 250 ms).
+- Images : fondu de 200 ms quand l'image a chargé.
+- Grille de jaquettes et résultats de recherche d'image : apparition dans l'ordre de lecture, décalage de 40 ms entre cartes, plafonné à 8 cartes.
+- Plus une action est fréquente, moins elle est animée : survol et clic restent très rapides.
+- Retour immédiat (< 100 ms) à chaque clic : état pressé, bouton désactivé avec « Enregistrement… » ; la recherche d'image affiche un chargement dans sa zone.
+- Tout est coupé quand le système demande moins d'animations (`prefers-reduced-motion`) ; les retours d'état restent (couleur, texte), seuls les mouvements disparaissent.
 
 ## Accessibilité
 - Contrastes vérifiés (WCAG AA), sur `background` / `surface` / `surface-2` :

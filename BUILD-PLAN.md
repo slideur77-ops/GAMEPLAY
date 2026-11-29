@@ -34,16 +34,18 @@ Ensuite (Should, une fois le MVP fini) : couleur de thème par jeu, image du jeu
 - Une entrée dans AI-LOG.md, et le ticket coché dans ce fichier
 
 ## Avant la livraison (séances 5 et 6)
-- [ ] Tests dans le navigateur de T6, T7, T8 et "une carte par jeu" (liste dans taches/05-tests-t6-t8.md)
+- [x] Tests dans le navigateur de T6, T7, T8 et "une carte par jeu" (liste dans taches/05-tests-t6-t8.md)
 - [x] Audit de sécurité complet. Rappel : télécharger et utiliser l'outil d'audit de sécurité de Cloudflare.
-- [ ] Isolation des données testée avec deux comptes sur toutes les pages
+- [x] Isolation des données testée avec deux comptes sur toutes les pages
 - [x] Aucune clé secrète dans le code ni dans l'historique Git
-- [ ] Variables d'environnement ajoutées dans Vercel, déploiement testé sur l'URL publique
-- [ ] README.md complété : installation, lancement, lien de l'appli en ligne
+- [x] Variables d'environnement ajoutées dans Vercel, déploiement testé sur l'URL publique
+- [x] README.md complété : installation, lancement, lien de l'appli en ligne
 - [x] Réactiver « Confirm email » dans Supabase (Authentication → Sign In / Providers), désactivé pendant le développement en T2
-- [ ] AI-LOG.md à jour
+- [x] AI-LOG.md à jour
 
 ## Après le MVP
+- [ ] R4 — Vraies images des jeux (taches/06-images-des-jeux.md) — terminé quand « Trouver l'image » propose la jaquette Steam, qu'un lien collé marche, que l'image s'affiche sur la jaquette, la fiche et le tableau de bord, et que l'accueil montre de vraies jaquettes
+- [ ] R5 — Retouches des écrans, couleurs 60-30-10 et animations (taches/07-retouches-ecrans.md) — terminé quand chaque retour est corrigé, sans trou à 1280, 1440 et 1920 px, et que le test du plissement des yeux réussit
 - Should de PROJECT.md : couleur de thème par jeu, image du jeu par lien
 - Amis et suggestions de jeux : voir « Après le MVP : idées à garder » dans PROJECT.md
 - La v2 `.exe` : voir « Après le cours » dans PROJECT.md

@@ -385,3 +385,24 @@ Chaque entrée est datée du cours Projet NoCode & IA auquel elle se rattache.
   - À faire dans Supabase : exécuter la migration, puis la requête de contrôle en lecture seule (has_column_privilege / has_table_privilege)
   - À faire dans le navigateur : inscription avec un email déjà inscrit (même message qu'un nouvel email) ; ajout d'un nouveau jeu ; ajout d'une 2ᵉ plateforme à un jeu existant ; modification ; suppression de la dernière plateforme d'un jeu ; pseudo du tableau de bord ; en-têtes visibles dans l'onglet Réseau
 - **Décision** : accepté. Les droits GRANT se limitent à ce que l'appli utilise. Profil en lecture seule ; sur games, seul theme est modifiable (nécessaire au verrou de T6) ; sur library_entries, seuls les champs de « Mon avancement » sont modifiables. Les règles RLS de modification et de suppression restent en double verrou. Toute nouvelle colonne modifiable (par exemple l'image du jeu, Should) devra aussi être ajoutée aux droits GRANT dans une migration. La CSP ne contient que frame-ancestors, pour ne gêner ni Supabase ni next/font.
+
+## 2026-11-29 — Mise en ligne, Confirm email, README et tests finaux
+- **Outil** : Claude (Claude Code dans le navigateur), en guidage pas à pas ; Vercel et Supabase utilisés à la main
+- **Prompt** : mettre l'appli en ligne sur Vercel, réactiver la confirmation d'email, compléter le README, exécuter la migration de l'audit, puis faire tous les tests de T6 à T8 et l'isolation avec deux comptes sur le site en ligne
+- **Résultat** :
+  - Site en ligne : https://gameplay-blue.vercel.app (projet Vercel relié au dépôt GitHub, branche main)
+  - Vercel : 2 variables seulement, NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (valeurs publiques, marquées « Config ») ; aucune clé secrète
+  - Supabase : Site URL et Redirect URLs réglées sur l'adresse en ligne et sur localhost ; « Confirm email » réactivé
+  - README.md : lien de l'appli, prérequis, installation (migrations dans l'ordre, .env.local), lancement et mise en ligne
+  - Migration 20261129220000_tighten_grants.sql exécutée dans le SQL Editor
+  - BUILD-PLAN.md : toutes les cases « Avant la livraison » cochées
+- **Vérification** :
+  - Historique Git complet fouillé : seul .env.example a été commité, aucune clé secrète ni jeton
+  - Fenêtre privée : l'accueil s'affiche sans connexion à Vercel, /dashboard renvoie vers /login
+  - Inscription avec confirmation : message « confirme ton email », connexion refusée avant la confirmation, lien reçu, connexion acceptée ensuite
+  - Droits de la base après la migration (has_column_privilege, has_table_privilege) : exactement ceux prévus, game_id non modifiable, aucun droit pour anon, pas de TRUNCATE
+  - En-têtes de sécurité présents sur / et /login (Content-Security-Policy frame-ancestors 'none', X-Frame-Options, X-Content-Type-Options, Referrer-Policy)
+  - En local après la migration : ajout, 2ᵉ plateforme (verrou de T6), modification, suppression de la dernière plateforme, pseudo du tableau de bord, inscription avec un email déjà inscrit (message neutre)
+  - Sur le site en ligne : les 29 tests de taches/05-tests-t6-t8.md passent (T6, T7, « une carte par jeu », T8, mobile 375 px, desktop, Slow 4G), chiffres comparés avec la requête de contrôle dans Supabase
+  - Isolation avec deux comptes : le second compte a tout à 0, ne voit aucun jeu du premier, et l'adresse d'une fiche du premier compte affiche « Jeu introuvable »
+- **Décision** : accepté. Pas d'intégration Supabase de Vercel (elle aurait créé une nouvelle base vide) : la base existante est branchée par les 2 variables publiques. Le préfixe NEXT_PUBLIC_ est gardé malgré l'avertissement de Vercel, car l'URL et la clé publishable sont faites pour le navigateur et la RLS protège les données. Les tests de T6 à T8 ont été faits en une fois, sur le site en ligne, après la mise en ligne plutôt qu'avant : le site n'était pas encore partagé. Après la confirmation d'email, l'appli ne connecte pas automatiquement : on se connecte avec son mot de passe, comme le dit le message. Le MVP est terminé ; les Should (couleur par jeu, image par lien) et les idées « après le MVP » (amis, suggestions, version .exe) restent pour la suite.

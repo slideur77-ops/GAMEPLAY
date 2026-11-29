@@ -26,17 +26,17 @@ Les joueurs qui ont des jeux sur plusieurs plateformes ne savent plus ce qu'ils 
 
 ## Should / Could have
 - S : une couleur de thème par jeu, choisie dans la palette de DESIGN.md ; la fiche du jeu prend cette couleur
-- S : image du jeu par lien : un champ facultatif où je colle l'adresse d'une image (jaquette ou illustration) ; la carte, la fiche et le bandeau du tableau de bord l'affichent. Pas d'API externe.
+- S : vraies images des jeux : un bouton « Trouver l'image » cherche le jeu dans le catalogue public de Steam (sans clé ni compte) et me propose les jaquettes trouvées ; pour un jeu absent de Steam, je colle le lien d'une image (`https://`). La jaquette, la fiche (bandeau), le tableau de bord, l'accueil et les pages de connexion affichent ces images.
 - S : favoris et répartition par plateforme sur le tableau de bord
 - S : filtres par genre et par favoris
 - C : bouton « À quoi je joue ce soir ? » qui tire au hasard un jeu « À jouer »
-- C : recherche dans la base RAWG pour remplir la jaquette et le genre tout seuls, et afficher l'image du jeu sur sa fiche (API externe, bonus)
+- C : recherche dans la base RAWG pour remplir le genre tout seul et trouver les images des jeux absents de Steam (API externe avec clé, bonus)
 - C : trier la bibliothèque par date d'ajout, par note ou par heures
 
 ## Won't have (pas cette fois)
 - Amis et profils publics
 - Messagerie entre joueurs
-- Import automatique depuis Steam, Epic ou PlayStation
+- Import automatique depuis Steam, Epic ou PlayStation (importer la liste de mes jeux et mes heures ; chercher l'image d'un jeu que j'ai ajouté moi-même est le Should « vraies images des jeux »)
 - Suivi automatique du temps de jeu
 - Rangs et classements en jeu
 
@@ -182,7 +182,7 @@ flowchart TD
 - Hypothèse à vérifier avec trois joueurs : le filtre par plateforme sert plus que la recherche par nom.
 - Chacun son catalogue : pas de catalogue de jeux partagé. Chaque joueur crée et modifie ses propres jeux. Les règles de sécurité sont plus simples (chacun ne touche qu'à ses données), et personne ne peut changer le jeu d'un autre. Le même jeu peut donc exister une fois par joueur.
 - Pseudo obligatoire et unique, demandé à l'inscription.
-- Image du jeu par lien (Should) : le lien est gardé sur le jeu (`games`), qui appartient au joueur. Le lien doit commencer par `https://` ; sans image, la carte garde le dégradé aux couleurs du jeu. Les images automatiques via RAWG restent un bonus (Could).
+- Images des jeux (Should) : gardées sur le jeu (`games`), qui appartient au joueur : soit l'identifiant Steam du jeu (`steam_app_id`, d'où l'appli tire la jaquette et la bannière), soit un lien collé (`image_url`, qui doit commencer par `https://`). La recherche passe par le catalogue public de Steam, appelé depuis le serveur, sans clé : rien de secret à protéger. Sans image, ou si l'image ne charge pas, la carte garde le dégradé aux couleurs du jeu. Sur l'accueil et les pages de connexion, quelques jaquettes officielles de jeux connus servent d'illustration (projet d'école, non commercial). RAWG reste un bonus (Could).
 
 ## Après le MVP : idées à garder
 Rien de cette partie n'entre dans le MVP noté. Ces idées restent pour après la livraison.
