@@ -176,7 +176,8 @@ flowchart TD
 
 ## Décisions et hypothèses
 - Saisie à la main pour le MVP. La recherche RAWG reste un bonus, à faire seulement quand le MVP marche.
-- Une seule plateforme par ligne : si j'ai Minecraft sur PC et sur Switch, ça fait deux lignes.
+- Une seule plateforme par ligne : si j'ai Minecraft sur PC et sur Switch, ça fait deux lignes dans la base, chacune avec son statut, ses heures et sa note.
+- Une carte par jeu : à l'écran, Minecraft sur PC et sur Switch reste un seul jeu (une carte, compté une fois partout). Ses heures sont le total de ses plateformes ; son statut et sa note sont ceux de sa plateforme principale (celle qui a le plus d'heures). Le détail de chaque plateforme se règle sur la fiche (« Mes plateformes »). Règles complètes dans DESIGN.md, « Un jeu, plusieurs plateformes ».
 - Note en étoiles, avec des demi-étoiles. Heures tapées à la main.
 - Hypothèse à vérifier avec trois joueurs : le filtre par plateforme sert plus que la recherche par nom.
 - Chacun son catalogue : pas de catalogue de jeux partagé. Chaque joueur crée et modifie ses propres jeux. Les règles de sécurité sont plus simples (chacun ne touche qu'à ses données), et personne ne peut changer le jeu d'un autre. Le même jeu peut donc exister une fois par joueur.

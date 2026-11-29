@@ -97,6 +97,21 @@ Mise en œuvre : variables CSS (`--accent`, `--on-accent`, `--accent-text`, `--a
 - Desktop : 1024 px et plus (barre d'icônes de 80 px à gauche)
 - Grille des jaquettes : 2 colonnes, 3 à partir de 768 px, 4 à partir de 1024 px, 6 à partir de 1280 px
 
+## Un jeu, plusieurs plateformes
+Dans la base, un jeu a une ligne par plateforme (Minecraft sur PC (autre) et sur Switch = 2 lignes). À l'écran, c'est **une seule carte par jeu**, comptée une fois partout : en-tête et tuiles de la bibliothèque, jaquettes, tableau de bord. Les lignes sont regroupées en jeux à un seul endroit du code (`lib/games.ts`), pour que les chiffres concordent.
+
+- **Plateforme principale** : celle qui a le plus d'heures ; à égalité, la plus récemment modifiée ; puis l'ordre des plateformes de PROJECT.md (PC Steam, PC Epic, PC (autre), PS5, Xbox, Switch, Mobile).
+- **Heures** du jeu : le total de toutes ses plateformes.
+- **Statut, note et lien** de la carte : ceux de la plateforme principale. La carte ouvre la fiche de cette plateforme.
+- **Favori** : le jeu est en favori si une de ses plateformes l'est.
+- **Date de modification** du jeu : la plus récente de ses plateformes. Ordre de la bibliothèque : le jeu qui a reçu une plateforme le plus récemment passe en premier.
+- **Logos** : la carte montre toutes ses plateformes (voir Jaquette).
+- **Filtre de plateforme** : le jeu s'affiche si une de ses plateformes correspond (Minecraft s'affiche avec « Switch » comme avec « PC (autre) »).
+- **Filtre de statut** : c'est le statut du jeu, donc celui de sa plateforme principale. Limite : un jeu « À jouer » sur PC Steam mais « En cours » sur sa plateforme principale n'apparaît pas avec « À jouer » + « PC Steam ».
+- **Tableau de bord** : compté par jeu. Jeu le plus joué : le plus d'heures au total (à égalité, le plus récemment modifié). Note moyenne : une note par jeu, celle de sa carte. « À reprendre » et « Statuts » : le statut du jeu. **Répartition par plateforme** : un jeu sur 2 plateformes compte dans les 2, donc la somme peut dépasser le nombre de jeux.
+- **Toast** « Modifications enregistrées » : il cite la plateforme enregistrée, avec ses heures et son statut (« Minecraft · Switch · 50 h · En cours »), pas le total du jeu.
+- **Fiche** : une fiche par plateforme. Le statut, les heures, la note et l'avis de chaque plateforme se règlent sur sa fiche, et « Mes plateformes » liste toutes les plateformes du jeu.
+
 ## Icônes
 - Icônes au trait (2 px), 15 à 20 px, en `muted-foreground` ou `accent-text` quand actives.
 - **Plateformes** : chaque plateforme a son logo, partout où elle apparaît (puces de choix, cartes, listes, filtres).
@@ -129,7 +144,7 @@ Aucune lettre ni texte dans ce visuel : le nom du jeu est écrit à côté. Les 
 - **StatusPill** : point de couleur + libellé, rayon `sm`. Sur une image : version `glass`.
 - **Carte de statistique** : icône et libellé en haut, gros chiffre (34 px) avec son unité en petit, un mini-graphique à droite, une phrase d'explication en bas (12 px, `subtle-foreground`).
 - **Bloc de chiffres sur image** : `glass`, chiffres séparés par des traits fins (temps de jeu, part de ton temps, note, statut).
-- **Jaquette** (bibliothèque) : visuel vertical, pastille de statut en bas à gauche, cœur Favori en haut à droite (Should), puis nom, heures, logo et nom de la plateforme, étoiles. Toute la jaquette mène à la fiche.
+- **Jaquette** (bibliothèque) : visuel vertical, pastille de statut en bas à gauche, cœur Favori en haut à droite (Should), puis nom, heures (total de ses plateformes), logos de toutes ses plateformes, étoiles. Une seule plateforme : son logo et son nom. Plusieurs : leurs logos seuls, 3 au plus puis « +2 », avec les noms dans l'infobulle et pour les lecteurs d'écran. Toute la jaquette mène à la fiche de la plateforme principale (voir « Un jeu, plusieurs plateformes »).
 - **ConfirmDialog** : fenêtre centrée sur fond assombri et flou. Petite bande du visuel du jeu en haut, icône poubelle rouge, titre « Supprimer [jeu] ? », phrase qui dit ce qui sera perdu, puis « Annuler » et « Supprimer » (`destructive`). Échap et « Annuler » ferment. Focus d'abord sur « Annuler ».
 - **Toast** : message en bas au centre après un enregistrement (« Modifications enregistrées », nom du jeu en dessous), icône coche verte, bouton fermer. Il disparaît seul après 4 secondes et il est annoncé aux lecteurs d'écran (`role="status"`). Il apparaît sur la page où l'on arrive.
 - **EmptyState, Skeleton, ErrorState** : voir États.
