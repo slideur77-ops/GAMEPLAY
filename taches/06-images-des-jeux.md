@@ -15,7 +15,7 @@ Afficher les vraies images des jeux : jaquettes dans la bibliothèque et le tabl
 ## Avant de coder : vérifier Steam
 Mon environnement de préparation n'a pas pu joindre Steam. Vérifie toi-même, depuis le PC, et montre-moi les résultats dans le plan :
 - recherche : `https://store.steampowered.com/api/storesearch/?term=counter%20strike&l=french&cc=FR` (réponse JSON avec `items[].id` et `items[].name`) ;
-- images : `https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/730/library_600x900.jpg`, `.../library_hero.jpg` et `.../header.jpg` (code 200 attendu).
+- images : `https://shared.steamstatic.com/store_item_assets/steam/apps/730/library_600x900.jpg`, `.../library_hero.jpg` et `.../header.jpg` (code 200 attendu).
 Certains jeux récents n'ont pas ces noms de fichier : prévois le plan B (header.jpg, puis le dégradé).
 
 ## Contraintes
