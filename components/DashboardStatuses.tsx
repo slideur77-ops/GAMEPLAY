@@ -19,6 +19,8 @@ import type { DashboardStatusRow, Status } from "@/lib/types";
 // puis une ligne par statut, dans l'ordre de STATUS_DISPLAY_ORDER : icône, libellé, « 3 jeux · 50 % »
 // et jusqu'à 3 miniatures (les plus récemment modifiées), ou « Aucun jeu ».
 // Compteurs et pourcentages calculés par buildDashboard (countByStatus, comme les tuiles de la bibliothèque).
+// R6 : miniatures en jaquette verticale 3:4 ; quand la carte s'étire (colonne de droite), ses lignes
+// se répartissent sur toute sa hauteur, sans bloc vide en bas.
 // La barre et les miniatures sont décoratives : chaque ligne écrit son libellé et ses nombres.
 
 type IconComponent = ComponentType<{ className?: string }>;
@@ -79,7 +81,7 @@ export default function DashboardStatuses({ statuses, gameCount, className = "" 
         )}
       </div>
 
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-1 flex-col justify-between gap-2">
         {statuses.map((row) => (
           <StatusRow key={row.status} row={row} />
         ))}
@@ -115,14 +117,14 @@ function StatusRow({ row }: { row: DashboardStatusRow }) {
       </div>
 
       {hasGames ? (
-        <div aria-hidden="true" className="flex shrink-0 -space-x-3">
+        <div aria-hidden="true" className="flex shrink-0 -space-x-2">
           {row.thumbnails.map((game) => (
             <GameImage
               key={game.id}
               game={toImageSource(game)}
               decorative
-              sizes="40px"
-              className="h-8 w-10 rounded-sm border-2 border-surface"
+              sizes="28px"
+              className="aspect-3/4 w-7 rounded-sm border-2 border-surface"
             />
           ))}
         </div>

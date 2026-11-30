@@ -10,7 +10,9 @@ import type { DashboardData, LibraryGame, Platform, Status } from "@/lib/types";
 
 const RESUME_STATUSES: Status[] = ["rotation", "playing"];
 const RESUME_LIMIT = 3;
-const RECENT_LIMIT = 5;
+// « Récemment modifiés » : 5 jeux, et jusqu'à 8 à partir de 1600 px (R6 : la colonne du milieu va
+// jusqu'en bas). Les 3 derniers sont cachés en dessous de 1600 px (components/DashboardRecent.tsx).
+const RECENT_LIMIT = 8;
 const STATUS_THUMBNAILS = 3;
 const TOP_HOURS_COUNT = 6;
 

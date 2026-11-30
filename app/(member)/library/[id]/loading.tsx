@@ -3,7 +3,8 @@
 // Même forme et mêmes places que la fiche (Skeleton, avec le reflet qui passe) :
 // en-tête (desktop), bandeau, bloc de chiffres (mobile), « Mon avancement », « Mes plateformes »
 // (une plateforme et le bouton d'ajout) et « Supprimer ce jeu ».
-// Le thème du jeu n'est pas encore connu : le fond reste bleu.
+// Le thème du jeu n'est pas encore connu : le fond reste neutre (surface), sans bleu qui deviendrait
+// orange à l'arrivée de la fiche (R6). 3 colonnes à partir de 1600 px, comme la fiche.
 
 import PageHeader from "@/components/PageHeader";
 
@@ -13,16 +14,16 @@ const FIELD = "skeleton h-14 w-full rounded-md";
 export default function GameLoading() {
   return (
     <main
-      className="relative flex w-full flex-1 flex-col px-4 py-6 md:px-8 md:py-8"
+      className="relative flex w-full flex-1 flex-col px-4 py-6 md:px-7 md:py-8 3xl:px-10"
       aria-busy="true"
     >
-      {/* Même fond teinté que la fiche */}
+      {/* Même forme de fond que la fiche, en neutre */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-96 bg-linear-to-b from-accent-tint to-background"
+        className="pointer-events-none absolute inset-x-0 top-0 h-96 bg-linear-to-b from-surface to-background"
       />
 
-      <div className="relative mx-auto flex w-full max-w-page flex-1 flex-col">
+      <div className="relative flex w-full flex-1 flex-col">
         <p role="status" className="sr-only">
           Chargement du jeu…
         </p>
@@ -39,13 +40,13 @@ export default function GameLoading() {
 
         <div aria-hidden="true">
           {/* Bandeau : touche les bords de la page, comme la fiche (R5) */}
-          <div className="skeleton -mx-4 -mt-6 min-h-80 md:-mx-8 md:-mt-8 lg:mt-0 lg:min-h-96 lg:mx-[calc(-1*max(2rem,(100vw_-_94rem)/2_+_2rem))]" />
+          <div className="skeleton -mx-4 -mt-6 min-h-80 md:-mx-7 md:-mt-8 3xl:-mx-10 lg:mt-0 lg:min-h-96" />
           {/* Bloc de chiffres sous le bandeau (mobile) */}
           <div className="skeleton mt-4 h-18 rounded-lg lg:hidden" />
 
-          <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-3 lg:gap-6">
+          <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-3 lg:gap-6 3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]">
             {/* Mon avancement : titre, pastilles de statut, heures et note, avis */}
-            <div className="flex flex-col gap-6 rounded-lg border border-border bg-surface p-4 lg:col-span-2 lg:p-6">
+            <div className="flex flex-col gap-6 rounded-lg border border-border bg-surface p-4 lg:col-span-2 lg:p-6 3xl:col-span-1">
               <div className="flex h-7 items-center">
                 <span className={`h-5 w-40 ${BAR}`} />
               </div>
@@ -73,7 +74,7 @@ export default function GameLoading() {
               </div>
             </div>
 
-            <div className="flex flex-col gap-4 lg:gap-6">
+            <div className="flex flex-col gap-4 lg:gap-6 3xl:contents">
               {/* Mes plateformes : titre et nombre, une plateforme, « Ajouter une plateforme » */}
               <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5">
                 <div className="flex h-6 items-center justify-between">

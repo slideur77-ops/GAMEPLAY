@@ -8,7 +8,7 @@ import GameInfo from "@/components/GameInfo";
 import GamePlatforms from "@/components/GamePlatforms";
 import PageHeader from "@/components/PageHeader";
 import { requireUser } from "@/lib/auth";
-import { DEFAULT_THEME, PLATFORM_LABELS } from "@/lib/constants";
+import { PLATFORM_LABELS } from "@/lib/constants";
 import { getLibraryEntry } from "@/lib/library";
 import { isUuid } from "@/lib/validation";
 
@@ -25,14 +25,17 @@ const BACK_LINK = { href: "/library", label: "Revenir à la bibliothèque" };
 // voir, modifier ou supprimer une ligne de Ma bibliothèque.
 // [id] est l'identifiant de la ligne (un jeu sur une plateforme), pas celui du jeu.
 // États : chargement (loading.tsx), introuvable (not-found.tsx), erreur (ErrorState), le jeu.
-// La page prend le thème du jeu (colonne games.theme, « bleu » aujourd'hui pour tous) :
-// fond teinté, bandeau, boutons. L'en-tête garde le bleu de l'appli (data-theme bleu).
+// La page prend le thème du jeu (colonne games.theme ; R6 : tiré de l'image ou « Couleur de la fiche ») :
+// toute la page, en-tête compris (petit titre, retour, recherche), fond teinté, bandeau, Enregistrer,
+// pastille et plateforme choisies, focus. Seule la barre de navigation de l'appli, hors de main, reste bleue.
 // Mobile : pas d'en-tête de page (le retour est sur le bandeau) ; barre d'action fixe en bas avec la
 // poubelle ; « Mes plateformes » et « Infos » sous « Mon avancement ».
 // Desktop (R5) : bandeau pleine largeur avec la bannière du jeu ; dessous, une grille sans trou :
 // « Mon avancement » à gauche (avec le lien discret « Supprimer ce jeu » tout en bas) ; à droite, une
 // colonne de même hauteur avec « Mes plateformes » (T6) puis « Infos », qui remplit le reste.
-// La grande carte « Supprimer ce jeu » a disparu. Pas de « Couleur de la fiche » (Should).
+// La grande carte « Supprimer ce jeu » a disparu. « Couleur de la fiche » est dans « Infos » (R6).
+// R6 : pleine largeur (marge de page seulement). À partir de 1600 px, 3 colonnes de même hauteur :
+// « Mon avancement », « Mes plateformes », « Infos » (la colonne de droite se défait : display contents).
 export default async function GamePage({ params }: PageProps<"/library/[id]">) {
   // Réservé aux membres : sinon, renvoi vers /login
   const { supabase, user } = await requireUser();
@@ -49,8 +52,8 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
   // Erreur de lecture : l'en-tête reste visible partout (retour à la bibliothèque), dans le thème bleu
   if (entry === "error") {
     return (
-      <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-8 md:py-8">
-        <div className="mx-auto flex w-full max-w-page flex-1 flex-col">
+      <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-7 md:py-8 3xl:px-10">
+        <div className="flex w-full flex-1 flex-col">
           <PageHeader backLink={BACK_LINK} eyebrow="Bibliothèque" title="Fiche du jeu" />
           <ErrorState
             title="Impossible de charger ce jeu"
@@ -71,26 +74,27 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
   return (
     <main
       data-theme={entry.theme}
-      className="relative flex w-full flex-1 flex-col px-4 py-6 md:px-8 md:py-8"
+      className="relative flex w-full flex-1 flex-col px-4 py-6 md:px-7 md:py-8 3xl:px-10"
     >
-      {/* Fond teinté de la couleur du jeu, en haut de la fiche (DESIGN.md) ; décoratif */}
+      {/* Fond teinté de la couleur du jeu (DESIGN.md) : plein en accent-tint derrière l'en-tête et le
+          bandeau (un seul bloc de couleur), puis il se fond dans le fond de la page ; décoratif */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-96 bg-linear-to-b from-accent-tint to-background"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[36rem] bg-linear-to-b from-accent-tint from-55% to-background lg:h-[52rem]"
       />
 
       {/* Desktop seulement. « Fiche du jeu » n'est pas le h1 : c'est le nom du jeu, dans le bandeau. */}
-      <div data-theme={DEFAULT_THEME} className="relative mx-auto hidden w-full max-w-page lg:block">
+      <div className="relative hidden w-full lg:block">
         <PageHeader backLink={BACK_LINK} eyebrow="Bibliothèque" title="Fiche du jeu" titleAs="p" showAddGame={false} />
       </div>
 
       {/* Bandeau pleine largeur : il sort de la marge de la page pour toucher les bords */}
       <GameBanner entry={entry} formId={EDIT_FORM_ID} />
 
-      <div className="relative mx-auto flex w-full max-w-page flex-1 flex-col">
-        {/* Grille sans trou : les deux colonnes ont la même hauteur (items-stretch) */}
-        <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-3 lg:gap-6">
-          <div className="lg:col-span-2">
+      <div className="relative flex w-full flex-1 flex-col">
+        {/* Grille sans trou : les colonnes ont la même hauteur (items-stretch) ; 3 à partir de 1600 px */}
+        <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-3 lg:gap-6 3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="lg:col-span-2 3xl:col-span-1">
             <EditGameForm
               entry={entry}
               formId={EDIT_FORM_ID}
@@ -99,7 +103,7 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
             />
           </div>
 
-          <div className="flex flex-col gap-4 lg:gap-6">
+          <div className="flex flex-col gap-4 lg:gap-6 3xl:contents">
             <GamePlatforms
               currentEntryId={entry.id}
               gameName={entry.name}

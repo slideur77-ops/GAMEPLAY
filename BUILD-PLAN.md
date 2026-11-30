@@ -48,5 +48,5 @@ Ensuite (Should, une fois le MVP fini) : couleur de thème par jeu, image du jeu
 - [x] R5 — Retouches des écrans, couleurs 60-30-10 et animations (taches/07-retouches-ecrans.md) — terminé quand chaque retour est corrigé, sans trou à 1280, 1440 et 1920 px, et que le test du plissement des yeux réussit
 - Should de PROJECT.md : couleur de thème par jeu, image du jeu par lien
 - Amis et suggestions de jeux : voir « Après le MVP : idées à garder » dans PROJECT.md
-- [ ] R6 — Thème tiré de l'image, pleine largeur et menus faits maison (taches/08-theme-et-pleine-largeur.md) — terminé quand la fiche de CS2 est orange et celle de Red Dead Redemption 2 rouge sans réglage, qu'il n'y a plus de `<select>` ni de bande vide à 1920 px, et que les miniatures montrent toute la jaquette
+- [x] R6 — Thème tiré de l'image, pleine largeur et menus faits maison (taches/08-theme-et-pleine-largeur.md) — terminé quand la fiche de CS2 est orange et celle de Red Dead Redemption 2 rouge sans réglage, qu'il n'y a plus de `<select>` ni de bande vide à 1920 px, et que les miniatures montrent toute la jaquette
 - La v2 `.exe` : voir « Après le cours » dans PROJECT.md

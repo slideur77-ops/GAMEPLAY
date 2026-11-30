@@ -18,6 +18,8 @@ import type { LibraryGame } from "@/lib/types";
 //   plateformes, heures de toutes ses plateformes et étoiles). 2 puis 3 colonnes sur une seule colonne
 //   de page, 1 colonne à partir de 1280 px (colonne de droite du tableau de bord).
 // Aucun jeu : un message dans un cadre en pointillés.
+// R6 : miniatures en jaquette verticale 3:4 (toute la jaquette, plus un carré découpé dans la bannière) ;
+// la carte prend la hauteur de son contenu.
 
 const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent-text";
@@ -41,7 +43,7 @@ export default function DashboardResume({ games, className = "" }: DashboardResu
       </div>
 
       {games.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-subtle-foreground/40 px-6 py-10 text-center">
+        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-subtle-foreground/40 px-6 py-10 text-center">
           <RefreshIcon className="size-6 text-muted-foreground" />
           <p className="mt-3 text-sm font-semibold text-foreground">Aucun jeu à reprendre</p>
           <p className="mt-1 max-w-56 text-xs text-muted-foreground">
@@ -53,7 +55,7 @@ export default function DashboardResume({ games, className = "" }: DashboardResu
         // à droite montre qu'il y a une suite). Le py évite de couper le contour du focus.
         <ul className="-mx-4 -my-1.5 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] md:mx-0 md:my-0 md:grid md:snap-none md:grid-cols-2 md:overflow-visible md:p-0 lg:grid-cols-3 xl:grid-cols-1">
           {games.map((game) => (
-            <li key={game.id} className="w-40 shrink-0 snap-start md:w-auto">
+            <li key={game.id} className="w-28 shrink-0 snap-start md:w-auto">
               <ResumeItem game={game} />
             </li>
           ))}
@@ -73,10 +75,9 @@ function ResumeItem({ game }: { game: LibraryGame }) {
     >
       <GameImage
         game={toImageSource(game)}
-        variant="banner"
         decorative
-        sizes="(min-width: 768px) 48px, 160px"
-        className="aspect-3/2 w-full rounded-lg border border-border md:size-12 md:shrink-0 md:rounded-md"
+        sizes="(min-width: 768px) 48px, 112px"
+        className="aspect-3/4 w-full rounded-lg border border-border md:w-12 md:shrink-0 md:rounded-md"
       />
 
       <div className="min-w-0 flex-1">

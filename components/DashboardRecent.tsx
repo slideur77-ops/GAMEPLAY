@@ -20,6 +20,11 @@ import type { LibraryGame } from "@/lib/types";
 // - En dessous : une liste, une ligne par jeu, toute la ligne mène à la fiche.
 // « Tout voir » ouvre la bibliothèque. Aucun jeu : « Rien de modifié pour l'instant ».
 // La part de mon temps est calculée par getPercent, comme partout sur le tableau de bord.
+// R6 : miniatures en jaquette verticale 3:4. 5 jeux, et jusqu'à 8 à partir de 1600 px, où la carte va
+// jusqu'en bas de sa colonne : les lignes du tableau se répartissent sur sa hauteur.
+
+// Jeux montrés en dessous de 1600 px (buildDashboard en donne jusqu'à 8)
+const COMPACT_COUNT = 5;
 
 const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent-text";
@@ -78,12 +83,12 @@ export default function DashboardRecent({ games, totalHours, now, className = ""
 function RecentList({ games, now }: { games: LibraryGame[]; now: Date }) {
   return (
     <ul className="divide-y divide-border lg:hidden">
-      {games.map((game) => {
+      {games.slice(0, COMPACT_COUNT).map((game) => {
         const colors = STATUS_COLOR_CLASSES[game.status];
         return (
           <li key={game.id}>
             <Link href={`/library/${game.mainEntryId}`} className={`flex items-center gap-3 rounded-md py-3 ${FOCUS_RING}`}>
-              <GameImage game={toImageSource(game)} decorative sizes="44px" className="size-11 shrink-0 rounded-md border border-border" />
+              <GameImage game={toImageSource(game)} decorative sizes="40px" className="aspect-3/4 w-10 shrink-0 rounded-md border border-border" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
                   <h3 title={game.name} className="min-w-0 truncate text-sm font-semibold text-foreground">
@@ -129,7 +134,7 @@ function RecentTable({
   const headerCell = "px-2 pb-2 text-xs font-normal text-subtle-foreground";
 
   return (
-    <table className="hidden w-full table-fixed border-separate border-spacing-0 text-left lg:table">
+    <table className="hidden w-full flex-1 table-fixed border-separate border-spacing-0 text-left lg:table">
       <thead>
         <tr>
           <th scope="col" className={`w-1/3 ${headerCell}`}>
@@ -157,10 +162,10 @@ function RecentTable({
           }`;
 
           return (
-            <tr key={game.id} className="group">
+            <tr key={game.id} className={`group ${index >= COMPACT_COUNT ? "hidden 3xl:table-row" : ""}`}>
               <td className={`${cell} rounded-l-md`}>
                 <Link href={`/library/${game.mainEntryId}`} className={`flex items-center gap-3 rounded-md ${FOCUS_RING}`}>
-                  <GameImage game={toImageSource(game)} decorative sizes="40px" className="size-10 shrink-0 rounded-md border border-border" />
+                  <GameImage game={toImageSource(game)} decorative sizes="36px" className="aspect-3/4 w-9 shrink-0 rounded-md border border-border" />
                   <span className="min-w-0">
                     <span title={game.name} className="block truncate text-sm font-semibold text-foreground">
                       {game.name}

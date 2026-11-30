@@ -1,8 +1,8 @@
 import GameImage from "@/components/GameImage";
 import { ImageIcon, PlatformIcon } from "@/components/icons";
 import StatusPill from "@/components/ui/StatusPill";
-import { DEFAULT_THEME, GENRE_LABELS, PLATFORM_LABELS } from "@/lib/constants";
-import type { GameImageFields, GameImageSource, Genre, Platform, Status } from "@/lib/types";
+import { DEFAULT_THEME, GENRE_LABELS, PLATFORM_LABELS, THEME_LABELS } from "@/lib/constants";
+import type { GameImageFields, GameImageSource, Genre, Platform, Status, Theme } from "@/lib/types";
 
 // Aperçu vivant de la jaquette sur « Ajouter un jeu » (R5 ; DESIGN.md, Ajouter un jeu) :
 // l'image choisie, le nom, la plateforme, le genre et le statut, mis à jour pendant la saisie.
@@ -11,6 +11,8 @@ import type { GameImageFields, GameImageSource, Genre, Platform, Status } from "
 // Quand l'image change, l'ancienne et la nouvelle se croisent en fondu (GameImage, crossfade).
 // Sans image choisie : un emplacement neutre en pointillés (pas le dégradé bleu, qui ferait concurrence
 // au bouton principal, R5 : test du plissement des yeux).
+// R6 : quand les couleurs de l'image ont été lues, l'aperçu prend ce thème (data-theme) : dégradé de
+// secours, contour et la pastille « Couleur de la fiche : Orange » en accent-text (le nom est écrit).
 // Ce n'est qu'un aperçu : il est caché aux lecteurs d'écran, qui lisent déjà les champs.
 
 export type AddGamePreviewValues = {
@@ -19,6 +21,8 @@ export type AddGamePreviewValues = {
   platform: Platform | null;
   status: Status;
   image: GameImageFields;
+  // Thème lu dans l'image choisie (R6), null sinon
+  theme: Theme | null;
 };
 
 type AddGamePreviewProps = {
@@ -28,7 +32,7 @@ type AddGamePreviewProps = {
 
 export default function AddGamePreview({ values, variant }: AddGamePreviewProps) {
   const name = values.name.trim();
-  const game: GameImageSource = { name: name || "Ton jeu", theme: DEFAULT_THEME, ...values.image };
+  const game: GameImageSource = { name: name || "Ton jeu", theme: values.theme ?? DEFAULT_THEME, ...values.image };
   const hasImage = values.image.steamAppId !== null || values.image.imageUrl !== null;
   const placeholderClasses =
     "flex flex-col items-center justify-center gap-2 border border-dashed border-border-input bg-surface-2 text-muted-foreground";
@@ -54,7 +58,13 @@ export default function AddGamePreview({ values, variant }: AddGamePreviewProps)
 
   if (variant === "compact") {
     return (
-      <div aria-hidden="true" className="flex items-center gap-3 rounded-lg border border-border bg-surface/80 p-3 shadow-card backdrop-blur-md">
+      <div
+        aria-hidden="true"
+        data-theme={values.theme ?? undefined}
+        className={`flex items-center gap-3 rounded-lg border bg-surface p-3 shadow-card transition-colors duration-(--duration-slow) ${
+          values.theme ? "border-accent-text/40" : "border-border"
+        }`}
+      >
         {hasImage ? (
           <GameImage game={game} decorative crossfade sizes="56px" className="aspect-3/4 w-14 shrink-0 rounded-md border border-border" />
         ) : (
@@ -74,7 +84,13 @@ export default function AddGamePreview({ values, variant }: AddGamePreviewProps)
   }
 
   return (
-    <div aria-hidden="true" className="rounded-lg border border-border bg-surface/80 p-3 shadow-card-hover backdrop-blur-md">
+    <div
+      aria-hidden="true"
+      data-theme={values.theme ?? undefined}
+      className={`rounded-lg border bg-surface p-3 shadow-card-hover transition-colors duration-(--duration-slow) ${
+        values.theme ? "border-accent-text/40" : "border-border"
+      }`}
+    >
       <p className="px-1 pb-3 text-label font-medium text-muted-foreground">Aperçu</p>
       <div className="relative">
         {hasImage ? (
@@ -98,6 +114,12 @@ export default function AddGamePreview({ values, variant }: AddGamePreviewProps)
           {name || "Nom du jeu"}
         </p>
         <div className="mt-1">{details}</div>
+        {values.theme && (
+          <p className="mt-3 inline-flex animate-fade-in items-center gap-2 rounded-sm bg-accent/15 px-2.5 py-1 text-label font-medium text-accent-text">
+            <span className="size-2.5 rounded-full bg-accent" />
+            Couleur de la fiche : {THEME_LABELS[values.theme]}
+          </p>
+        )}
       </div>
     </div>
   );

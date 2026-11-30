@@ -235,16 +235,16 @@ export default function LibraryBrowser({ games }: { games: LibraryGame[] }) {
           onChange={(event) => changeQuery(event.target.value)}
           onClear={clearQuery}
           active={query !== ""}
-          className="lg:w-48 lg:shrink-0"
+          className="lg:w-48 lg:shrink-0 3xl:w-64"
         />
 
         {/* Les pastilles défilent de côté si elles ne tiennent pas ; un fondu à droite le montre
             (jusqu'à 1280 px : au-delà, les 7 pastilles tiennent sur la ligne) */}
-        <div className="relative -mx-4 md:-mx-8 lg:mx-0 lg:min-w-0 lg:flex-1">
+        <div className="relative -mx-4 md:-mx-7 lg:mx-0 lg:min-w-0 lg:flex-1">
         <div
           role="group"
           aria-label="Filtrer par statut"
-          className="flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] md:px-8 lg:px-1"
+          className="flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] md:px-7 lg:px-1"
         >
           <StatusChip
             label="Tous"
@@ -313,7 +313,7 @@ export default function LibraryBrowser({ games }: { games: LibraryGame[] }) {
       ) : (
         // Mes jeux en jaquettes, celui qui a reçu une plateforme le plus récemment en premier.
         // 2 colonnes, 3 à partir de 768 px, 4 à partir de 1024 px, 6 à partir de 1280 px (DESIGN.md).
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 3xl:grid-cols-7 4xl:grid-cols-8">
           {visibleGames.map((game, index) => (
             <li
               key={game.id}

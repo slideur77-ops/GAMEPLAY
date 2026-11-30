@@ -1,59 +1,73 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import GameImage from "@/components/GameImage";
 import { ImageIcon } from "@/components/icons";
 import ImagePicker from "@/components/ImagePicker";
 import Button from "@/components/ui/Button";
 import { FieldMessage, LABEL_CLASSES } from "@/components/ui/Field";
 import { DEFAULT_THEME } from "@/lib/constants";
-import type { GameImageFields, ImageChoice } from "@/lib/types";
+import { toImageFields } from "@/lib/game-images";
+import { detectImageTheme } from "@/lib/image-theme";
+import type { GameImageFields, ImageChoice, Theme } from "@/lib/types";
 
 // Image du jeu à l'étape 1 de l'ajout (R4 ; DESIGN.md, Ajouter un jeu et Trouver l'image).
 // « Trouver l'image » ouvre le sélecteur sous le bouton, avec le nom déjà tapé (getQuery).
 // Le choix part avec le formulaire dans deux champs cachés : steam_app_id et image_url.
 // Rien de choisi : les deux restent vides, et l'image d'un jeu déjà présent n'est pas touchée.
 // Le serveur revérifie le choix (readAddGameImage) avant de l'enregistrer.
-// onChange : prévient le formulaire (aperçu de la jaquette).
+// onChange : prévient le formulaire (aperçu de la jaquette et sa couleur).
+// R6 : une image choisie est lue par le navigateur (lib/image-theme.ts) ; le thème trouvé part dans
+// le champ caché theme et sera enregistré avec l'image. Rien de lu : le champ reste vide.
 
 const NO_IMAGE: GameImageFields = { steamAppId: null, imageUrl: null };
 
 type AddGameImageFieldProps = {
   getQuery: () => string;
   error?: string;
-  onChange?: (image: GameImageFields) => void;
+  onChange?: (image: GameImageFields, theme: Theme | null) => void;
 };
 
 export default function AddGameImageField({ getQuery, error, onChange }: AddGameImageFieldProps) {
   const [image, setImage] = useState<GameImageFields>(NO_IMAGE);
+  // Thème tiré de l'image (R6) : null tant qu'aucune couleur n'a été lue
+  const [theme, setTheme] = useState<Theme | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [openCount, setOpenCount] = useState(0);
+  // Numéro du dernier choix : une lecture de couleurs plus ancienne, arrivée en retard, est ignorée
+  const choiceCount = useRef(0);
 
   const hasImage = image.steamAppId !== null || image.imageUrl !== null;
 
   function select(choice: ImageChoice) {
-    const next: GameImageFields =
-      choice.kind === "steam"
-        ? { steamAppId: choice.steamAppId, imageUrl: null }
-        : choice.kind === "url"
-          ? { steamAppId: null, imageUrl: choice.imageUrl }
-          : NO_IMAGE;
+    const next = toImageFields(choice);
+    const choiceNumber = ++choiceCount.current;
     setImage(next);
-    onChange?.(next);
+    setTheme(null);
+    onChange?.(next, null);
     // Une image choisie ferme le sélecteur ; « Retirer l'image » le laisse ouvert
-    if (choice.kind !== "none") setIsOpen(false);
+    if (choice.kind === "none") return;
+    setIsOpen(false);
+
+    // Les couleurs de l'image sont lues dans le navigateur ; si le site ne le permet pas, rien ne change
+    void detectImageTheme(next).then((detected) => {
+      if (choiceNumber !== choiceCount.current || detected === null) return;
+      setTheme(detected);
+      onChange?.(next, detected);
+    });
   }
 
   return (
     <div className="flex flex-col gap-3">
       <input type="hidden" name="steam_app_id" value={image.steamAppId ?? ""} />
       <input type="hidden" name="image_url" value={image.imageUrl ?? ""} />
+      <input type="hidden" name="theme" value={theme ?? ""} />
 
       <span className={LABEL_CLASSES}>Image du jeu (facultatif)</span>
       <div className="flex items-center gap-4">
         <GameImage
-          game={{ name: query || "ton jeu", theme: DEFAULT_THEME, ...image }}
+          game={{ name: query || "ton jeu", theme: theme ?? DEFAULT_THEME, ...image }}
           decorative
           sizes="64px"
           crossfade

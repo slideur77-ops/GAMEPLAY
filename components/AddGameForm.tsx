@@ -12,15 +12,14 @@ import {
 } from "react";
 import AddGameImageField from "@/components/AddGameImageField";
 import AddGamePreview, { type AddGamePreviewValues } from "@/components/AddGamePreview";
-import GameImage from "@/components/GameImage";
 import { PlusIcon } from "@/components/icons";
 import PlatformPicker from "@/components/PlatformPicker";
 import StatusPicker from "@/components/StatusPicker";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
+import SelectMenu from "@/components/ui/SelectMenu";
 import { addGame } from "@/lib/actions/library";
-import { DEFAULT_THEME, GAME_NAME_MAX_LENGTH, GENRE_LABELS } from "@/lib/constants";
+import { GAME_NAME_MAX_LENGTH, GENRE_LABELS } from "@/lib/constants";
 import type {
   AddGameField,
   FieldErrors,
@@ -45,8 +44,10 @@ import {
 //   et l'image trouvée sur Steam ou un lien collé ; où tu y joues ; ton avancement), le bouton juste
 //   sous la dernière étape (loi de Fitts) ; à droite un aperçu vivant de la jaquette qui reste visible
 //   au défilement.
-// - Fond de la page : la jaquette choisie, très floutée et assombrie ; elle change en fondu croisé.
-//   Sans image : un halo discret.
+// - R6 : fond de la page neutre (background), plus de jaquette floutée. Quand une image est choisie et
+//   que ses couleurs ont été lues, un halo doux de ce thème apparaît derrière l'aperçu, qui prend ce
+//   thème (pastille, texte d'accent). Le genre se choisit dans le menu fait maison (SelectMenu).
+// - À partir de 1600 px, la colonne de l'aperçu s'élargit jusqu'à 480 px.
 // - Mobile : une colonne, l'aperçu en petit en haut, le bouton fixé en bas de l'écran (zone du pouce ;
 //   la barre du bas est masquée sur l'ajout).
 // Pas d'heures ni de note à l'ajout. T6 : si le jeu est déjà dans ma bibliothèque, seule la plateforme
@@ -77,7 +78,10 @@ function focusField(form: HTMLFormElement | null, name: string) {
   } else if (name === "image") {
     // Image refusée (champs cachés) : le curseur va sur le bouton « Trouver l'image »
     form?.querySelector<HTMLButtonElement>("button[aria-expanded]")?.focus();
-  } else if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) {
+  } else if (field instanceof HTMLInputElement && field.type === "hidden") {
+    // Menu fait maison (genre) : le curseur va sur son bouton
+    form?.querySelector<HTMLButtonElement>(`button[data-field="${name}"]`)?.focus();
+  } else if (field instanceof HTMLInputElement) {
     field.focus();
   }
 }
@@ -130,6 +134,7 @@ export default function AddGameForm({ defaultName = "", defaultGenre }: AddGameF
     platform: null,
     status: DEFAULT_STATUS,
     image: NO_IMAGE,
+    theme: null,
   });
 
   // Si le serveur refuse un champ (ex. « Déjà dans ta bibliothèque »), le curseur y va
@@ -179,40 +184,21 @@ export default function AddGameForm({ defaultName = "", defaultGenre }: AddGameF
   // Pendant l'envoi, les anciennes erreurs du serveur sont cachées
   const errors = clientErrors ?? (pending ? {} : state.fieldErrors);
   const formError = clientErrors || pending ? undefined : state.formError;
-  const hasImage = preview.image.steamAppId !== null || preview.image.imageUrl !== null;
-
   return (
     <>
-      {/* Fond de la page : la jaquette choisie, très floutée et assombrie (décoratif).
-          Sans image : un halo discret. Fixé derrière tout le contenu. */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        {hasImage ? (
-          <GameImage
-            game={{ name: preview.name, theme: DEFAULT_THEME, ...preview.image }}
-            decorative
-            crossfade
-            sizes="100vw"
-            className="absolute -inset-16 scale-110 blur-3xl"
-          />
-        ) : (
-          <div className="absolute inset-0 bg-radial-[at_70%_0%] from-accent-tint to-transparent to-60%" />
-        )}
-        <div className="absolute inset-0 bg-background/75" />
-      </div>
-
       <form
         ref={formRef}
         noValidate
         onSubmit={handleSubmit}
         onChange={updatePreview}
-        className="grid w-full grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]"
+        className="grid w-full grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] 3xl:grid-cols-[minmax(0,1fr)_30rem]"
       >
         {/* Mobile : l'aperçu en petit, en haut */}
         <div className="lg:hidden">
           <AddGamePreview values={preview} variant="compact" />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-8 rounded-lg border border-border bg-surface/95 p-4 shadow-card lg:p-7">
+        <div className="flex min-w-0 flex-col gap-8 rounded-lg border border-border bg-surface p-4 shadow-card lg:p-7">
           <Step number={1} title="Ton jeu">
             {/* Nom et genre côte à côte sur desktop, comme sur la maquette */}
             <div className="grid gap-5 lg:grid-cols-3">
@@ -229,21 +215,24 @@ export default function AddGameForm({ defaultName = "", defaultGenre }: AddGameF
                   error={errors.name}
                 />
               </div>
-              <Select
+              <SelectMenu
                 name="genre"
+                id="genre"
                 label="Genre"
                 options={GENRE_OPTIONS}
                 placeholder={CHOOSE}
                 defaultValue={defaultGenre ?? ""}
-                required
                 error={errors.genre}
+                onChange={(genre) =>
+                  setPreview((current) => ({ ...current, genre: isGenre(genre) ? genre : null }))
+                }
               />
             </div>
             <div className="mt-5">
               <AddGameImageField
                 getQuery={readName}
                 error={errors.image}
-                onChange={(image) => setPreview((current) => ({ ...current, image }))}
+                onChange={(image, theme) => setPreview((current) => ({ ...current, image, theme }))}
               />
             </div>
           </Step>
@@ -284,8 +273,16 @@ export default function AddGameForm({ defaultName = "", defaultGenre }: AddGameF
           </div>
         </div>
 
-        {/* Desktop : l'aperçu reste visible au défilement */}
-        <aside className="hidden lg:sticky lg:top-8 lg:block">
+        {/* Desktop : l'aperçu reste visible au défilement. Derrière lui, un halo doux du thème lu dans
+            l'image (R6), seulement quand une couleur a été trouvée ; il apparaît en fondu (décoratif). */}
+        <aside className="relative hidden lg:sticky lg:top-8 lg:block">
+          <div
+            aria-hidden="true"
+            data-theme={preview.theme ?? undefined}
+            className={`pointer-events-none absolute -inset-6 -z-10 rounded-full bg-accent/25 blur-3xl transition-opacity duration-(--duration-slow) ${
+              preview.theme ? "opacity-100" : "opacity-0"
+            }`}
+          />
           <AddGamePreview values={preview} variant="card" />
         </aside>
       </form>

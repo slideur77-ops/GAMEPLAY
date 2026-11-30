@@ -101,7 +101,7 @@ export default function GamePlatforms({
       {canAddPlatform && (
         <Link
           href={addPlatformHref}
-          className={`flex min-h-11 items-center justify-center gap-2 rounded-md border border-dashed border-border-input px-4 text-sm font-semibold text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground ${FOCUS_RING}`}
+          className={`flex min-h-11 items-center justify-center gap-2 rounded-md border border-dashed 3xl:flex-1 border-border-input px-4 text-sm font-semibold text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground ${FOCUS_RING}`}
         >
           <PlusIcon className="size-4" />
           Ajouter une plateforme

@@ -18,6 +18,8 @@ import type { GameImageSource } from "@/lib/types";
 //   image dont le nom est déjà lu juste à côté).
 // - crossfade : quand l'image change (sélecteur d'image), l'ancienne reste dessous pendant que la
 //   nouvelle charge, puis la nouvelle apparaît en fondu croisé (300 ms).
+// - align="right" (R6) : l'image est calée sur la droite de son cadre (bandeau de la fiche : les
+//   personnages sont à droite), au lieu d'être centrée.
 // La taille vient du parent (className), par exemple « absolute inset-0 » ou « aspect-3/4 w-full ».
 // Tout est coupé si le système demande moins d'animations (app/globals.css).
 
@@ -29,6 +31,7 @@ type GameImageProps = {
   // Largeur affichée, pour le navigateur (attribut sizes)
   sizes?: string;
   crossfade?: boolean;
+  align?: "center" | "right";
 };
 
 const POSITION_PATTERN = /(^|\s)(absolute|fixed|relative|sticky)(\s|$)/;
@@ -48,6 +51,7 @@ export default function GameImage({
   decorative = false,
   sizes = "(min-width: 1024px) 240px, 50vw",
   crossfade = false,
+  align = "center",
 }: GameImageProps) {
   const urls = getGameImageUrls(game, variant);
   const key = urls.join(" ");
@@ -82,6 +86,7 @@ export default function GameImage({
           alt={decorative ? "" : `Jaquette de ${game.name}`}
           sizes={sizes}
           slow={crossfade}
+          alignRight={align === "right"}
           onSettled={() => dropPreviousLayers(layer.key)}
         />
       ))}
@@ -95,12 +100,14 @@ function ImageLayer({
   alt,
   sizes,
   slow,
+  alignRight,
   onSettled,
 }: {
   urls: string[];
   alt: string;
   sizes: string;
   slow: boolean;
+  alignRight: boolean;
   onSettled: () => void;
 }) {
   const [index, setIndex] = useState(0);
@@ -132,7 +139,7 @@ function ImageLayer({
         setIndex((current) => current + 1);
       }}
       data-loaded={loaded ? "" : undefined}
-      className={`object-cover opacity-0 transition-opacity ease-out data-loaded:opacity-100 ${
+      className={`object-cover ${alignRight ? "object-right" : ""} opacity-0 transition-opacity ease-out data-loaded:opacity-100 ${
         slow ? "duration-(--duration-slow)" : "duration-(--duration-base)"
       }`}
     />

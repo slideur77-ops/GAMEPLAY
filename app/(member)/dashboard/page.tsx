@@ -37,29 +37,33 @@ function getGreeting(now: Date) {
 // - Mobile et jusqu'à 1279 px : une colonne, dans cet ordre : bandeau, cartes de statistiques,
 //   À reprendre, Statuts, Récemment modifiés (l'ordre de lecture, au clavier comme à l'écran).
 // - À partir de 1280 px : 2 colonnes (maquette desktop-01). À gauche : bandeau, cartes, Récemment
-//   modifiés ; à droite (360 px) : À reprendre, puis Statuts sur la hauteur des deux dernières rangées.
+//   modifiés ; à droite (360 px) : une colonne avec À reprendre, puis Statuts qui va jusqu'en bas.
+// - À partir de 1600 px (R6) : le bandeau sur toute la largeur, puis 3 colonnes : les cartes de
+//   statistiques empilées | Récemment modifiés | À reprendre puis Statuts.
+// Pas de grande zone vide (R6) : « À reprendre » prend la hauteur de son contenu (même avec un seul jeu),
+// et les colonnes finissent à la même hauteur parce que la dernière carte de chaque colonne s'étire
+// et répartit ses lignes. « Récemment modifiés » montre jusqu'à 8 jeux à partir de 1600 px.
 function DashboardContent({ games, now }: { games: LibraryGame[]; now: Date }) {
   const data = buildDashboard(games);
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_--spacing(90)] xl:grid-rows-[auto_auto_1fr]">
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_--spacing(90)] xl:grid-rows-[auto_auto_1fr] 3xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.5fr)_minmax(0,1fr)]">
       <DashboardHero
         gameCount={data.gameCount}
         mostPlayed={data.mostPlayed}
-        className="xl:col-start-1 xl:row-start-1"
+        className="xl:col-start-1 xl:row-start-1 3xl:col-span-3"
       />
-      <DashboardStatCards data={data} className="xl:col-start-1 xl:row-start-2" />
-      <DashboardResume games={data.toResume} className="xl:col-start-2 xl:row-start-1" />
-      <DashboardStatuses
-        statuses={data.statuses}
-        gameCount={data.gameCount}
-        className="xl:col-start-2 xl:row-span-2 xl:row-start-2"
-      />
+      <DashboardStatCards data={data} className="xl:col-start-1 xl:row-start-2 3xl:row-span-2" />
+      {/* Colonne de droite : À reprendre (sa hauteur), puis Statuts qui remplit jusqu'en bas */}
+      <div className="flex min-w-0 flex-col gap-4 xl:col-start-2 xl:row-span-3 xl:row-start-1 3xl:col-start-3 3xl:row-span-2 3xl:row-start-2">
+        <DashboardResume games={data.toResume} />
+        <DashboardStatuses statuses={data.statuses} gameCount={data.gameCount} className="flex-1" />
+      </div>
       <DashboardRecent
         games={data.recent}
         totalHours={data.totalHours}
         now={now}
-        className="xl:col-start-1 xl:row-start-3"
+        className="xl:col-start-1 xl:row-start-3 3xl:col-start-2 3xl:row-span-2 3xl:row-start-2"
       />
     </div>
   );
@@ -79,8 +83,8 @@ export default async function DashboardPage() {
   const greeting = getGreeting(now);
 
   return (
-    <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-8 md:py-8">
-      <div className="mx-auto flex w-full max-w-page flex-1 flex-col">
+    <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-7 md:py-8 3xl:px-10">
+      <div className="flex w-full flex-1 flex-col">
         {/* « Bonsoir, Matteo » : le pseudo en accent-text (DESIGN.md, En-tête de page) */}
         <PageHeader
           eyebrow="Tableau de bord"

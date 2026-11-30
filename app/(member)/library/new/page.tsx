@@ -29,8 +29,8 @@ export default async function NewGamePage({ searchParams }: PageProps<"/library/
   const { name, genre } = await searchParams;
 
   return (
-    <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-8 md:py-8">
-      <div className="mx-auto flex w-full max-w-page flex-1 flex-col">
+    <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-7 md:py-8 3xl:px-10">
+      <div className="flex w-full flex-1 flex-col">
         {/* Pas de bouton « Ajouter un jeu » dans l'en-tête : on est déjà sur l'ajout */}
         <PageHeader
           backLink={{ href: "/library", label: "Revenir à la bibliothèque" }}

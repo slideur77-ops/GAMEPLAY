@@ -10,12 +10,14 @@ import type {
   EditGameField,
   FormState,
   ImageChoice,
+  Theme,
 } from "@/lib/types";
 import {
   isUuid,
   parseAddGameForm,
   parseEditGameForm,
   readAddGameImage,
+  readAddGameTheme,
   readEntryId,
   validateAddGame,
   validateEditGame,
@@ -37,13 +39,15 @@ const UNIQUE_VIOLATION = "23505";
 
 // Enregistre l'image choisie à l'ajout sur le jeu de la ligne qui vient d'être créée.
 // add_game_to_library renvoie l'identifiant de la ligne : on lit son jeu (game_id), puis on modifie
-// seulement image_url et steam_app_id de ce jeu, à moi (RLS et filtre sur user_id).
+// seulement image_url et steam_app_id de ce jeu, à moi (RLS et filtre sur user_id), et son thème
+// s'il a été lu dans l'image (R6 ; déjà revérifié par validateAddGame).
 // Si cela échoue, le jeu reste ajouté sans image (l'image est facultative) : l'erreur va dans le journal.
 async function saveAddedGameImage(
   supabase: Awaited<ReturnType<typeof createClient>>,
   userId: string,
   entryId: string,
   image: ImageChoice,
+  theme: Theme | null,
 ) {
   const { data: entry, error: readError } = await supabase
     .from("library_entries")
@@ -59,7 +63,8 @@ async function saveAddedGameImage(
 
   const { error } = await supabase
     .from("games")
-    .update(toImageColumns(image))
+    // Thème tiré de l'image (R6) : enregistré avec elle ; sans thème lu, celui du jeu ne change pas
+    .update(theme ? { ...toImageColumns(image), theme } : toImageColumns(image))
     .eq("id", gameId)
     .eq("user_id", userId);
   if (error) console.error("Image du jeu ajouté non enregistrée :", error.message);
@@ -113,7 +118,7 @@ export async function addGame(
   // (ajout d'une 2e plateforme) n'est jamais effacée. Si j'ai choisi une image, elle remplace la sienne.
   const image = readAddGameImage(values);
   if (image && isUuid(newEntryId)) {
-    await saveAddedGameImage(supabase, user.id, newEntryId, image);
+    await saveAddedGameImage(supabase, user.id, newEntryId, image, readAddGameTheme(values) ?? null);
   }
 
   // La liste de /library doit montrer le nouveau jeu, même si le navigateur l'avait gardée en mémoire

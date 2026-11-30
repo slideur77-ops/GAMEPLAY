@@ -1,3 +1,4 @@
+import ThemePicker from "@/components/ThemePicker";
 import { GENRE_LABELS } from "@/lib/constants";
 import { formatHours } from "@/lib/format";
 import type { LibraryEntryDetail } from "@/lib/types";
@@ -6,7 +7,8 @@ import type { LibraryEntryDetail } from "@/lib/types";
 // colonne de droite, qu'elle remplit jusqu'en bas (pas de trou à côté de « Mon avancement »).
 // Genre, total d'heures de toutes mes plateformes, date d'ajout et dernière modification de cette
 // plateforme (library_entries.created_at et updated_at), à l'heure de Paris.
-// Composant serveur : rien ne bouge dans le navigateur.
+// R6 : en bas, « Couleur de la fiche » (ThemePicker, 8 pastilles), le seul morceau qui tourne dans le
+// navigateur. Le reste est un composant serveur.
 
 const dateFormatter = new Intl.DateTimeFormat("fr-FR", {
   day: "numeric",
@@ -53,6 +55,9 @@ export default function GameInfo({ entry, className = "" }: GameInfoProps) {
           </div>
         ))}
       </dl>
+      <div className="mt-2 border-t border-border pt-4">
+        <ThemePicker gameId={entry.gameId} theme={entry.theme} />
+      </div>
     </section>
   );
 }

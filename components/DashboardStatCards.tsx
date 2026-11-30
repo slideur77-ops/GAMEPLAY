@@ -10,6 +10,9 @@ import type { DashboardData } from "@/lib/types";
 // - À partir de 1024 px : icône et libellé, gros chiffre (34 px) avec son unité en petit,
 //   mini-graphique à droite, phrase d'explication en bas.
 // - Mobile : trois petites cartes côte à côte, libellé et chiffre seulement (22 px).
+// - À partir de 1600 px (R6) : les trois cartes empilées dans la première colonne, qui s'étirent
+//   ensemble jusqu'en bas de la colonne. Chiffre et graphique passent l'un sous l'autre, centrés
+//   dans la hauteur ; le graphique des heures grandit, et la répartition écrit le nom des plateformes.
 // Bibliothèque vide : tout à 0, « — / 5 » et « Aucun jeu noté ».
 // Comptés en jeux (une carte par jeu) : la note moyenne prend la note de chaque jeu (celle de sa
 // plateforme principale), le mini-graphique des heures additionne les plateformes d'un jeu.
@@ -42,7 +45,7 @@ export default function DashboardStatCards({ data, className = "" }: DashboardSt
   const platformCount = platformCounts.length;
 
   return (
-    <div className={`grid min-w-0 grid-cols-3 gap-2 sm:gap-4 ${className}`}>
+    <div className={`grid min-w-0 grid-cols-3 gap-2 sm:gap-4 3xl:grid-cols-1 ${className}`}>
       <StatCard
         icon={<ClockIcon className="size-4" />}
         label="Temps de jeu"
@@ -126,13 +129,13 @@ function StatCard({
         </span>
         <span className="truncate">{label}</span>
       </h2>
-      <div className="mt-2 flex flex-1 items-end justify-between gap-3 lg:mt-3">
+      <div className="mt-2 flex flex-1 items-end justify-between gap-3 lg:mt-3 3xl:flex-col 3xl:items-stretch 3xl:justify-center 3xl:gap-5">
         {/* Mobile : l'unité passe à la ligne si le nombre est très grand, la carte garde sa taille.
             À partir de 1024 px : le chiffre garde toute sa place, c'est le mini-graphique qui rétrécit. */}
         <p className="flex min-w-0 flex-wrap items-baseline gap-x-1 font-mono text-figure font-semibold text-foreground lg:shrink-0 lg:text-display">
           {value}
         </p>
-        <div className="hidden min-w-0 lg:block">{chart}</div>
+        <div className="hidden min-w-0 lg:block 3xl:w-full">{chart}</div>
       </div>
       <p title={sentence} className="mt-3 hidden truncate text-xs text-subtle-foreground lg:block">
         {sentence}
@@ -186,7 +189,7 @@ function RatingStars({ averageStars }: { averageStars: number | null }) {
       className={`flex items-center gap-1 ${averageStars === null ? "text-subtle-foreground/60" : "text-star"}`}
     >
       {STAR_POSITIONS.map((position) => (
-        <StarIcon key={position} fill={getStarFill(stars, position)} sizeClassName="size-4" />
+        <StarIcon key={position} fill={getStarFill(stars, position)} sizeClassName="size-4 3xl:size-6" />
       ))}
     </span>
   );
@@ -199,7 +202,7 @@ function HoursChart({ topHours }: { topHours: number[] }) {
   const max = Math.max(0, ...bars);
 
   return (
-    <div aria-hidden="true" className="flex h-10 w-24 max-w-full items-end gap-1.5">
+    <div aria-hidden="true" className="flex h-10 w-24 max-w-full items-end gap-1.5 3xl:h-20 3xl:w-full 3xl:gap-2">
       {bars.map((hours, index) => {
         const isMax = max > 0 && index === bars.length - 1;
         return (
@@ -230,8 +233,8 @@ function PlatformChart({ platformCounts }: { platformCounts: DashboardData["plat
   }
 
   return (
-    <div className="w-36 max-w-full">
-      <div aria-hidden="true" className="flex h-1.5 gap-1">
+    <div className="w-36 max-w-full 3xl:w-full">
+      <div aria-hidden="true" className="flex h-1.5 gap-1 3xl:h-2">
         {platformCounts.map(({ platform, count }, index) => (
           <span
             key={platform}
@@ -240,11 +243,11 @@ function PlatformChart({ platformCounts }: { platformCounts: DashboardData["plat
           />
         ))}
       </div>
-      <ul className="mt-2 flex flex-wrap gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
+      <ul className="mt-2 flex flex-wrap gap-x-2.5 gap-y-1 text-xs text-muted-foreground 3xl:mt-3 3xl:gap-x-4 3xl:gap-y-2">
         {platformCounts.map(({ platform, count }) => (
           <li key={platform} className="flex items-center gap-1">
             <PlatformIcon platform={platform} className="size-3.5 shrink-0" />
-            <span className="sr-only">{PLATFORM_LABELS[platform]} :</span>
+            <span className="sr-only 3xl:not-sr-only">{PLATFORM_LABELS[platform]}<span className="3xl:hidden"> :</span></span>
             <span className="font-mono">{formatNumber(count)}</span>
           </li>
         ))}

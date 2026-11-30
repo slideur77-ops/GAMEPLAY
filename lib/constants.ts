@@ -84,6 +84,18 @@ export const LIBRARY_SEARCH_PARAMS = {
 export const THEMES = ["bleu", "rouge", "rose", "orange", "jaune", "vert", "cyan", "violet"] as const;
 export const DEFAULT_THEME = "bleu" satisfies (typeof THEMES)[number];
 
+// Nom lisible de chaque thème (R6, « Couleur de la fiche ») : la couleur n'est jamais la seule information
+export const THEME_LABELS = {
+  bleu: "Bleu",
+  rouge: "Rouge",
+  rose: "Rose",
+  orange: "Orange",
+  jaune: "Jaune",
+  vert: "Vert",
+  cyan: "Cyan",
+  violet: "Violet",
+} as const satisfies Record<(typeof THEMES)[number], string>;
+
 // Images des jeux (R4 ; DESIGN.md, Images des jeux).
 // CDN public de Steam : <base>/<identifiant>/library_600x900.jpg (jaquette), library_hero.jpg (bannière)
 // et header.jpg (image de secours). shared.steamstatic.com directement : l'adresse

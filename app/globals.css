@@ -194,8 +194,11 @@
   --text-hero--line-height: 1;
   --text-hero--letter-spacing: -0.05em;
 
-  /* Largeur maximale du contenu des pages (DESIGN.md) : 1360 px */
-  --container-page: 85rem;
+  /* Grand écran (DESIGN.md, Points de rupture, R6) : 3xl à 1600 px (marge de page de 40 px, fiche et
+     tableau de bord en 3 colonnes, 7 jaquettes), 4xl à 1840 px (8 jaquettes).
+     Les pages membres n'ont plus de largeur maximale (R6) : ce sont les grilles qui gagnent des colonnes. */
+  --breakpoint-3xl: 100rem;
+  --breakpoint-4xl: 115rem;
 
   /* Accueil (DESIGN.md, Écrans) : contenu jusqu'à 1440 px */
   --container-wide: 90rem;

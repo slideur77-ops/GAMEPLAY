@@ -20,8 +20,8 @@ function StepTitle({ width }: { width: string }) {
 
 export default function NewGameLoading() {
   return (
-    <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-8 md:py-8" aria-busy="true">
-      <div className="mx-auto flex w-full max-w-page flex-1 flex-col">
+    <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-7 md:py-8 3xl:px-10" aria-busy="true">
+      <div className="flex w-full flex-1 flex-col">
         <p role="status" className="sr-only">
           Chargement…
         </p>

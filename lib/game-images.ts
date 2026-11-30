@@ -52,6 +52,12 @@ export function toImageColumns(choice: ImageChoice): {
   }
 }
 
+// Le choix du sélecteur d'image, sous la forme des champs d'image d'un jeu (aperçu, couleurs)
+export function toImageFields(choice: ImageChoice): GameImageFields {
+  const columns = toImageColumns(choice);
+  return { steamAppId: columns.steam_app_id, imageUrl: columns.image_url };
+}
+
 export function getGameImageUrls(image: GameImageFields, variant: GameImageVariant): string[] {
   if (image.steamAppId !== null) {
     const steamAppId = image.steamAppId;

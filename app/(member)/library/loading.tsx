@@ -16,8 +16,8 @@ const CHIP_WIDTHS = ["w-18", "w-32", "w-28", "w-24"];
 
 export default function LibraryLoading() {
   return (
-    <main className="w-full px-4 py-6 md:px-8 md:py-8" aria-busy="true">
-      <div className="mx-auto w-full max-w-page">
+    <main className="w-full px-4 py-6 md:px-7 md:py-8 3xl:px-10" aria-busy="true">
+      <div className="w-full">
         <p role="status" className="sr-only">
           Chargement de tes jeux…
         </p>
@@ -34,7 +34,7 @@ export default function LibraryLoading() {
           {/* Barre de filtres : mêmes marges et mêmes hauteurs que LibraryBrowser */}
           <div className="mb-6 flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-3">
             <span className="skeleton h-12 rounded-md lg:w-48 lg:shrink-0" />
-            <div className="-mx-4 flex gap-2 overflow-hidden px-4 md:-mx-8 md:px-8 lg:mx-0 lg:flex-1 lg:px-1">
+            <div className="-mx-4 flex gap-2 overflow-hidden px-4 md:-mx-7 md:px-7 lg:mx-0 lg:flex-1 lg:px-1">
               {CHIP_WIDTHS.map((width, index) => (
                 <span key={index} className="flex min-h-11 shrink-0 items-center">
                   <span className={`skeleton h-9 rounded-md ${width}`} />
@@ -47,7 +47,7 @@ export default function LibraryLoading() {
 
         <ul
           aria-hidden="true"
-          className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6"
+          className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 3xl:grid-cols-7 4xl:grid-cols-8"
         >
           {NAME_WIDTHS.map((nameWidth, index) => (
             // Les 6 dernières seulement sur grand écran (2 rangées de 6)

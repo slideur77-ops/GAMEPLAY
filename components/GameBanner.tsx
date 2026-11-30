@@ -16,6 +16,9 @@ import type { LibraryEntryDetail } from "@/lib/types";
 // - Bloc de chiffres (FigureBlock) : temps de jeu, note, statut. En verre sur le bandeau (desktop),
 //   dans une carte sous le bandeau (mobile). Il montre les valeurs enregistrées.
 // Le bandeau touche les bords de la page (mobile et desktop, R5) ; sur mobile il porte le bouton retour.
+// R6 : la bannière est calée à droite ; les dégradés sous le texte vont de accent-tint (la couleur sombre
+// du thème) vers transparent, jamais du gris : en haut, en bas et à gauche, le bandeau se fond dans le
+// fond teinté de la page (un seul bloc de couleur avec l'en-tête). Plus de bordure grise.
 // Pas de « part de ton temps » (T8) ni de puce de couleur (Should).
 
 // Cœur Favori : une case à cocher reliée au formulaire de la fiche par l'attribut form.
@@ -53,28 +56,34 @@ export default function GameBanner({ entry, formId }: GameBannerProps) {
     <>
       <section
         aria-labelledby="game-title"
-        className="relative -mx-4 -mt-6 flex min-h-80 flex-col overflow-hidden border-b border-border shadow-cover md:-mx-8 md:-mt-8 lg:mt-0 lg:min-h-96 lg:border-t"
+        className="relative -mx-4 -mt-6 flex min-h-80 flex-col overflow-hidden shadow-cover md:-mx-7 md:-mt-8 lg:mt-0 lg:min-h-96 3xl:-mx-10"
       >
         <GameImage
           game={toImageSource(entry)}
           variant="banner"
           decorative
           crossfade
-          sizes="(min-width: 1024px) 80vw, 100vw"
+          align="right"
+          sizes="100vw"
           className="absolute inset-0"
         />
+        {/* Fondus de la couleur du thème (accent-tint), jamais gris : en haut sur desktop (sous l'en-tête),
+            en bas (vers le fond teinté de la page) et à gauche, sous le nom, pour garder le contraste */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-background/85 to-transparent"
+          className="absolute inset-x-0 top-0 hidden h-1/4 bg-linear-to-b from-accent-tint to-transparent lg:block"
         />
-        {/* Sur une vraie image (R4) : fondu sombre à gauche, sous le nom, pour garder le contraste */}
         <div
           aria-hidden="true"
-          className="absolute inset-y-0 left-0 w-3/4 bg-linear-to-r from-background/80 via-background/35 to-transparent"
+          className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-accent-tint via-accent-tint/60 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-0 left-0 w-3/4 bg-linear-to-r from-accent-tint via-accent-tint/70 to-transparent"
         />
 
-        {/* Le bandeau touche les bords ; son contenu s'aligne sur la grille de la fiche (1360 px) */}
-        <div className="relative mx-auto flex w-full max-w-[calc(var(--container-page)+2rem)] flex-1 flex-col justify-between gap-6 p-4 md:max-w-[calc(var(--container-page)+4rem)] md:px-8 lg:py-6">
+        {/* Le bandeau touche les bords ; son contenu s'aligne sur la marge de la page */}
+        <div className="relative flex w-full flex-1 flex-col justify-between gap-6 p-4 md:px-7 lg:py-6 3xl:px-10">
           <div className="flex items-start justify-between gap-3">
             {/* Mobile : retour rond sur le bandeau (sur desktop, il est dans l'en-tête de page) */}
             <Link
@@ -121,7 +130,7 @@ export default function GameBanner({ entry, formId }: GameBannerProps) {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
             <div className="min-w-0">
               {/* Puces : au-dessus du nom sur mobile, en haut à gauche du bandeau sur desktop */}
-              <ul className="mb-3 flex flex-wrap gap-2 lg:absolute lg:top-6 lg:left-8 lg:mb-0">
+              <ul className="mb-3 flex flex-wrap gap-2 lg:absolute lg:top-6 lg:left-7 lg:mb-0 3xl:left-10">
                 <li className={`rounded-sm px-2.5 py-1 text-label font-medium text-foreground ${GLASS_CLASSES}`}>
                   {GENRE_LABELS[entry.genre]}
                 </li>

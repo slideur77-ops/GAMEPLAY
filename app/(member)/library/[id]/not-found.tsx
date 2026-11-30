@@ -6,8 +6,8 @@ import { LibraryIcon } from "@/components/icons";
 // on ne révèle jamais qu'un jeu existe dans la bibliothèque de quelqu'un d'autre.
 export default function GameNotFound() {
   return (
-    <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-8 md:py-8">
-      <div className="mx-auto flex w-full max-w-page flex-1 flex-col">
+    <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-7 md:py-8 3xl:px-10">
+      <div className="flex w-full flex-1 flex-col">
         <EmptyState
           icon={<LibraryIcon className="size-7" />}
           title="Jeu introuvable"

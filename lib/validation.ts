@@ -143,6 +143,8 @@ export function parseAddGameForm(formData: FormData): AddGameValues {
     // Image choisie à l'étape 1 (R4) : champs cachés, vides si rien n'a été choisi
     steamAppId: readText(formData, "steam_app_id").trim(),
     imageUrl: readText(formData, "image_url").trim(),
+    // Thème tiré de l'image (R6) : champ caché, vide si aucune couleur n'a été lue
+    theme: readText(formData, "theme").trim(),
   };
 }
 
@@ -233,6 +235,13 @@ export function readAddGameImage(values: AddGameValues): Exclude<ImageChoice, { 
   return validateImageUrl(imageUrl) === undefined ? { kind: "url", imageUrl } : undefined;
 }
 
+// Thème tiré de l'image choisie à l'ajout (R6) : null si aucun (le thème du jeu ne change pas),
+// undefined si la valeur n'est pas un des 8 thèmes (refusée). Sans image, il n'est pas enregistré.
+export function readAddGameTheme(values: AddGameValues): Theme | null | undefined {
+  if (values.theme === "") return null;
+  return isTheme(values.theme) ? values.theme : undefined;
+}
+
 export function validateAddGame(values: AddGameValues): FieldErrors<AddGameField> {
   const errors: FieldErrors<AddGameField> = {};
 
@@ -249,6 +258,8 @@ export function validateAddGame(values: AddGameValues): FieldErrors<AddGameField
   if (!isStatus(values.status)) errors.status = "Choisis un statut";
   if (!isGenre(values.genre)) errors.genre = "Choisis un genre";
   if (readAddGameImage(values) === undefined) errors.image = IMAGE_CHOICE_ERROR;
+  // Thème tiré de l'image (R6) : vide, ou un des 8 thèmes
+  else if (readAddGameTheme(values) === undefined) errors.image = IMAGE_CHOICE_ERROR;
 
   return errors;
 }

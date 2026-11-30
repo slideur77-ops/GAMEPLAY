@@ -128,7 +128,7 @@ export default function EditGameForm({
         noValidate
         onSubmit={handleSubmit}
         aria-labelledby={`${formId}-title`}
-        className="flex flex-col gap-6"
+        className="flex flex-col gap-6 lg:flex-1"
       >
         {/* La ligne de Ma bibliothèque à modifier ; le serveur vérifie qu'elle est bien à moi */}
         <input type="hidden" name="id" value={entry.id} />
@@ -169,6 +169,8 @@ export default function EditGameForm({
           label="Mon avis"
           placeholder="Ce que tu en penses (facultatif)"
           rows={4}
+          containerClassName="lg:flex-1"
+          className="lg:flex-1"
           defaultValue={entry.review ?? ""}
           maxLength={REVIEW_MAX_LENGTH}
           onChange={(event) => setReviewLength(countCharacters(event.target.value))}

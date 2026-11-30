@@ -166,6 +166,8 @@ export type AddGameField = "name" | "platform" | "status" | "genre" | "image";
 export type AddGameValues = Record<Exclude<AddGameField, "image">, string> & {
   steamAppId: string;
   imageUrl: string;
+  // Thème tiré de l'image (R6) : vide si aucune couleur n'a été lue dans l'image
+  theme: string;
 };
 
 // Champs du formulaire de la fiche (modifier un jeu), tels qu'envoyés par le navigateur

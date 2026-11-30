@@ -76,8 +76,8 @@ export default async function LibraryPage({ searchParams }: PageProps<"/library"
       : undefined;
 
   return (
-    <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-8 md:py-8">
-      <div className="mx-auto flex w-full max-w-page flex-1 flex-col">
+    <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-7 md:py-8 3xl:px-10">
+      <div className="flex w-full flex-1 flex-col">
         {/* Pas de barre de recherche dans l'en-tête : « Filtrer par nom… » fait déjà ce travail */}
         <PageHeader eyebrow={getEyebrow(games)} title="Bibliothèque" showSearch={false} />
 
