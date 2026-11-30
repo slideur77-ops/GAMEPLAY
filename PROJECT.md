@@ -25,7 +25,7 @@ Les joueurs qui ont des jeux sur plusieurs plateformes ne savent plus ce qu'ils 
 - Chaque joueur ne voit que ses propres jeux (RLS)
 
 ## Should / Could have
-- S : une couleur de thème par jeu, choisie dans la palette de DESIGN.md ; la fiche du jeu prend cette couleur
+- S : une couleur de thème par jeu, choisie dans la palette de DESIGN.md ; la fiche du jeu prend cette couleur. Elle est proposée automatiquement d'après l'image du jeu (orange pour CS2, rouge pour Red Dead Redemption 2) et je peux la changer.
 - S : vraies images des jeux : un bouton « Trouver l'image » cherche le jeu dans le catalogue public de Steam (sans clé ni compte) et me propose les jaquettes trouvées ; pour un jeu absent de Steam, je colle le lien d'une image (`https://`). La jaquette, la fiche (bandeau), le tableau de bord, l'accueil et les pages de connexion affichent ces images.
 - S : favoris et répartition par plateforme sur le tableau de bord
 - S : filtres par genre et par favoris
