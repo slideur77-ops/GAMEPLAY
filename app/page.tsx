@@ -1,11 +1,13 @@
 import Link from "next/link";
 import type { ComponentType } from "react";
-import GameCover from "@/components/GameCover";
+import GameImage from "@/components/GameImage";
 import { ArrowRightIcon, ClockIcon, HomeIcon, MonitorIcon } from "@/components/icons";
 import { LogoHorizontal } from "@/components/Logo";
 import { StarIcon } from "@/components/StarRating";
 import { buttonClassName } from "@/components/ui/Button";
 import StatusPill from "@/components/ui/StatusPill";
+import { SHOWCASE_GAMES } from "@/lib/constants";
+import type { GameImageSource } from "@/lib/types";
 
 // Page d'accueil des visiteurs (un membre connecté part sur /dashboard, voir le proxy).
 // DESIGN.md, Accueil ; maquettes desktop-05 et mobile-05.
@@ -62,7 +64,13 @@ const FOCUS_RING =
 // Lien discret de la barre du haut (texte blanc, sans fond)
 const TOP_LINK_CLASSES = `inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold text-foreground transition-colors hover:bg-surface-2 ${FOCUS_RING}`;
 
-// Éventail de trois jaquettes : vert à gauche, CS2 (orange) au centre, cyan à droite.
+// Jaquettes officielles de jeux connus (SHOWCASE_GAMES, R4) : illustration, rien n'est lu dans Supabase
+function showcase(index: number): GameImageSource {
+  const game = SHOWCASE_GAMES[index];
+  return { name: game.name, theme: game.theme, steamAppId: game.steamAppId, imageUrl: null };
+}
+
+// Éventail de trois jaquettes : Stardew Valley à gauche, CS2 au centre, Football Manager à droite.
 // Les jaquettes de côté sont inclinées et passent derrière celle du centre.
 function ExampleFan() {
   const sideCard =
@@ -71,10 +79,10 @@ function ExampleFan() {
   return (
     <div className="relative mx-auto w-full max-w-sm lg:max-w-none">
       <div className={`${sideCard} -left-6 -rotate-8 lg:left-0`}>
-        <GameCover theme="vert" className="aspect-4/5 rounded-md" />
+        <GameImage game={showcase(5)} decorative sizes="200px" className="aspect-4/5 rounded-md" />
       </div>
       <div className={`${sideCard} -right-6 rotate-8 lg:right-0`}>
-        <GameCover theme="cyan" className="aspect-4/5 rounded-md" />
+        <GameImage game={showcase(7)} decorative sizes="200px" className="aspect-4/5 rounded-md" />
       </div>
 
       {/* Jaquette du centre : data-theme donne au halo du dessous (shadow-cover) la couleur du jeu */}
@@ -83,7 +91,7 @@ function ExampleFan() {
         className="relative z-10 mx-auto w-1/2 rounded-lg border border-border bg-surface p-2 shadow-cover lg:w-5/12"
       >
         <div className="relative">
-          <GameCover theme="orange" className="aspect-10/9 rounded-md lg:aspect-5/6" />
+          <GameImage game={showcase(0)} decorative sizes="280px" className="aspect-10/9 rounded-md lg:aspect-5/6" />
           <StatusPill status="rotation" variant="glass" className="absolute bottom-3 left-3" />
         </div>
         <div className="flex items-center justify-between gap-2 px-1.5 pt-2.5 pb-1">

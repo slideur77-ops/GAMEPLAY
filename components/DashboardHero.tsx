@@ -6,13 +6,14 @@ import FigureBlock, {
   ratingFigure,
   statusFigure,
 } from "@/components/FigureBlock";
-import GameCover from "@/components/GameCover";
+import GameImage from "@/components/GameImage";
 import { ArrowRightIcon, ClockIcon, HeartIcon, LibraryIcon, PlusIcon } from "@/components/icons";
 import { LogoSymbol } from "@/components/Logo";
 import PlatformLogos from "@/components/PlatformLogos";
 import { StarIcon } from "@/components/StarRating";
 import { buttonClassName } from "@/components/ui/Button";
 import { GENRE_LABELS } from "@/lib/constants";
+import { toImageSource } from "@/lib/game-images";
 import type { DashboardData, LibraryGame } from "@/lib/types";
 
 // Grand bandeau du tableau de bord (T8 ; DESIGN.md, Tableau de bord ; maquettes desktop-01, mobile-01,
@@ -160,10 +161,15 @@ function MostPlayedHero({
       aria-labelledby={TITLE_ID}
       className={`relative flex min-h-72 flex-col overflow-hidden rounded-lg border border-border shadow-cover ${className}`}
     >
-      <GameCover theme={game.theme} className="absolute inset-0" />
+      <GameImage game={toImageSource(game)} variant="banner" decorative sizes="(min-width: 1024px) 70vw, 100vw" className="absolute inset-0" />
       <div
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-background/85 to-transparent"
+      />
+      {/* Sur une vraie image (R4) : fondu sombre à gauche, sous le nom, pour garder le contraste */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-y-0 left-0 w-3/4 bg-linear-to-r from-background/80 via-background/35 to-transparent"
       />
 
       <div className="relative flex flex-1 flex-col justify-between gap-6 p-4 lg:p-6">

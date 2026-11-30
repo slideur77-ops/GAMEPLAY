@@ -1,15 +1,16 @@
 import Link from "next/link";
-import GameCover from "@/components/GameCover";
+import GameImage from "@/components/GameImage";
 import { HeartIcon } from "@/components/icons";
 import PlatformLogos from "@/components/PlatformLogos";
 import StarRating from "@/components/StarRating";
 import StatusPill from "@/components/ui/StatusPill";
 import { formatHours } from "@/lib/format";
+import { toImageSource } from "@/lib/game-images";
 import type { LibraryGame } from "@/lib/types";
 
 // Jaquette de la bibliothèque (DESIGN.md, Jaquette ; maquettes desktop-02, mobile-02 et sans-image-02).
 // Une jaquette par jeu, même s'il est sur plusieurs plateformes (groupEntriesByGame, lib/games.ts).
-// - Visuel vertical (GameCover, thème du jeu), pastille du statut de la plateforme principale en verre
+// - Visuel vertical (GameImage : vraie jaquette du jeu, sinon le dégradé de son thème), pastille du statut de la plateforme principale en verre
 //   en bas à gauche, cœur plein en haut à droite si le jeu est en favori sur une de ses plateformes
 //   (simple marque, pas un bouton).
 // - Dessous : nom et heures de toutes ses plateformes, puis les logos de ses plateformes (PlatformLogos)
@@ -27,7 +28,11 @@ export default function GameCard({ game }: { game: LibraryGame }) {
     >
       <article>
         <div className="relative overflow-hidden rounded-lg border border-border shadow-card">
-          <GameCover theme={game.theme} className="aspect-3/4 w-full" />
+          <GameImage
+            game={toImageSource(game)}
+            sizes="(min-width: 1280px) 220px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+            className="aspect-3/4 w-full"
+          />
           <StatusPill status={game.status} variant="glass" className="absolute bottom-3 left-3" />
           {game.isFavorite && (
             // Le mot « Favori » est lu par les lecteurs d'écran : l'information ne passe pas par l'icône seule

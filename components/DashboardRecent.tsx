@@ -1,5 +1,6 @@
 import Link from "next/link";
-import GameCover from "@/components/GameCover";
+import GameImage from "@/components/GameImage";
+import { toImageSource } from "@/lib/game-images";
 import { ChevronLeftIcon, ClockIcon } from "@/components/icons";
 import PlatformLogos from "@/components/PlatformLogos";
 import StarRating from "@/components/StarRating";
@@ -82,7 +83,7 @@ function RecentList({ games, now }: { games: LibraryGame[]; now: Date }) {
         return (
           <li key={game.id}>
             <Link href={`/library/${game.mainEntryId}`} className={`flex items-center gap-3 rounded-md py-3 ${FOCUS_RING}`}>
-              <GameCover theme={game.theme} className="size-11 shrink-0 rounded-md border border-border" />
+              <GameImage game={toImageSource(game)} decorative sizes="44px" className="size-11 shrink-0 rounded-md border border-border" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
                   <h3 title={game.name} className="min-w-0 truncate text-sm font-semibold text-foreground">
@@ -159,7 +160,7 @@ function RecentTable({
             <tr key={game.id} className="group">
               <td className={`${cell} rounded-l-md`}>
                 <Link href={`/library/${game.mainEntryId}`} className={`flex items-center gap-3 rounded-md ${FOCUS_RING}`}>
-                  <GameCover theme={game.theme} className="size-10 shrink-0 rounded-md border border-border" />
+                  <GameImage game={toImageSource(game)} decorative sizes="40px" className="size-10 shrink-0 rounded-md border border-border" />
                   <span className="min-w-0">
                     <span title={game.name} className="block truncate text-sm font-semibold text-foreground">
                       {game.name}

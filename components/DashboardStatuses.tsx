@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
-import GameCover from "@/components/GameCover";
+import GameImage from "@/components/GameImage";
+import { toImageSource } from "@/lib/game-images";
 import {
   BookmarkIcon,
   CheckIcon,
@@ -116,9 +117,11 @@ function StatusRow({ row }: { row: DashboardStatusRow }) {
       {hasGames ? (
         <div aria-hidden="true" className="flex shrink-0 -space-x-3">
           {row.thumbnails.map((game) => (
-            <GameCover
+            <GameImage
               key={game.id}
-              theme={game.theme}
+              game={toImageSource(game)}
+              decorative
+              sizes="40px"
               className="h-8 w-10 rounded-sm border-2 border-surface"
             />
           ))}

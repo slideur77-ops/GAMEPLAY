@@ -217,6 +217,27 @@ export function BookmarkIcon({ className }: IconProps) {
   );
 }
 
+// Image : « Trouver l'image » et « Changer l'image » (R4)
+export function ImageIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <circle cx="9" cy="9.5" r="1.5" />
+      <path d="m21 16-5-5-9 9" />
+    </IconBase>
+  );
+}
+
+// Maillon de chaîne : « Colle le lien d'une image » (R4)
+export function LinkIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+      <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+    </IconBase>
+  );
+}
+
 // ---------------------------------------------------------------------------------------------
 // Plateformes (DESIGN.md, Icônes) : un logo pour chacune des 7 plateformes.
 // - PC Steam, PC Epic, PS5 et Switch : logos officiels en une couleur. Les tracés sont recopiés

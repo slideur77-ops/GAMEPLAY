@@ -83,3 +83,37 @@ export const LIBRARY_SEARCH_PARAMS = {
 // data-theme de app/globals.css. « bleu » est le thème par défaut.
 export const THEMES = ["bleu", "rouge", "rose", "orange", "jaune", "vert", "cyan", "violet"] as const;
 export const DEFAULT_THEME = "bleu" satisfies (typeof THEMES)[number];
+
+// Images des jeux (R4 ; DESIGN.md, Images des jeux).
+// CDN public de Steam : <base>/<identifiant>/library_600x900.jpg (jaquette), library_hero.jpg (bannière)
+// et header.jpg (image de secours). shared.steamstatic.com directement : l'adresse
+// shared.cloudflare.steamstatic.com y redirige (301), une requête de moins par image.
+export const STEAM_IMAGE_BASE_URL = "https://shared.steamstatic.com/store_item_assets/steam/apps";
+
+// Recherche dans le catalogue public de Steam, faite par le serveur, sans clé (lib/steam.ts).
+// L'adresse est fixe : seul le texte cherché change, encodé.
+export const STEAM_SEARCH_URL = "https://store.steampowered.com/api/storesearch/";
+export const STEAM_SEARCH_MIN_LENGTH = 2;
+export const STEAM_SEARCH_MAX_LENGTH = 100;
+export const STEAM_SEARCH_MAX_RESULTS = 12;
+export const STEAM_SEARCH_TIMEOUT_MS = 5000;
+
+// Lien d'image collé (data-model.md) : commence par https://, 500 caractères au plus
+export const IMAGE_URL_MAX_LENGTH = 500;
+
+// Plus grand identifiant Steam que la colonne games.steam_app_id (integer) peut garder
+export const STEAM_APP_ID_MAX = 2_147_483_647;
+
+// Jeux connus de l'accueil et des pages de connexion (illustration, projet d'école non commercial).
+// Identifiants Steam vérifiés le 30/11/2026 (jaquette, bannière et header en 200).
+// Le thème sert au dégradé si l'image ne charge pas.
+export const SHOWCASE_GAMES = [
+  { name: "Counter-Strike 2", steamAppId: 730, theme: "orange" },
+  { name: "Red Dead Redemption 2", steamAppId: 1174180, theme: "rouge" },
+  { name: "Cyberpunk 2077", steamAppId: 1091500, theme: "jaune" },
+  { name: "Elden Ring", steamAppId: 1245620, theme: "jaune" },
+  { name: "Baldur's Gate 3", steamAppId: 1086940, theme: "violet" },
+  { name: "Stardew Valley", steamAppId: 413150, theme: "vert" },
+  { name: "Hollow Knight", steamAppId: 367520, theme: "bleu" },
+  { name: "Football Manager 2024", steamAppId: 2252570, theme: "cyan" },
+] as const satisfies readonly { name: string; steamAppId: number; theme: (typeof THEMES)[number] }[];

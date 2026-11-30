@@ -1,10 +1,11 @@
 import Link from "next/link";
-import GameCover from "@/components/GameCover";
+import GameImage from "@/components/GameImage";
 import { RefreshIcon } from "@/components/icons";
 import PlatformLogos from "@/components/PlatformLogos";
 import StarRating from "@/components/StarRating";
 import { STATUS_COLOR_CLASSES, STATUS_LABELS } from "@/lib/constants";
 import { formatHours } from "@/lib/format";
+import { toImageSource } from "@/lib/game-images";
 import type { LibraryGame } from "@/lib/types";
 
 // « À reprendre » du tableau de bord (T8 ; maquettes desktop-01, mobile-01 et etat-01) :
@@ -70,8 +71,11 @@ function ResumeItem({ game }: { game: LibraryGame }) {
       href={`/library/${game.mainEntryId}`}
       className={`flex flex-col gap-2 rounded-lg transition-colors md:flex-row md:items-center md:gap-3 md:border md:border-border md:bg-surface-2/50 md:p-3 md:hover:bg-surface-2 ${FOCUS_RING}`}
     >
-      <GameCover
-        theme={game.theme}
+      <GameImage
+        game={toImageSource(game)}
+        variant="banner"
+        decorative
+        sizes="(min-width: 768px) 48px, 160px"
         className="aspect-3/2 w-full rounded-lg border border-border md:size-12 md:shrink-0 md:rounded-md"
       />
 

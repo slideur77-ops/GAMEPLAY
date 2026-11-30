@@ -2,10 +2,14 @@ import {
   GAME_NAME_MAX_LENGTH,
   GENRE_LABELS,
   HOURS_PLAYED_MAX,
+  IMAGE_URL_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   PLATFORM_LABELS,
   REVIEW_MAX_LENGTH,
   STATUS_LABELS,
+  STEAM_APP_ID_MAX,
+  STEAM_SEARCH_MAX_LENGTH,
+  STEAM_SEARCH_MIN_LENGTH,
   THEMES,
   USERNAME_MAX_LENGTH,
   USERNAME_MIN_LENGTH,
@@ -18,6 +22,7 @@ import type {
   EditGameValues,
   FieldErrors,
   Genre,
+  ImageChoice,
   Platform,
   Rating,
   SignInField,
@@ -36,7 +41,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Ordre des champs à l'écran : sert à placer le curseur sur la première erreur
 export const SIGN_UP_FIELDS: SignUpField[] = ["username", "email", "password"];
 export const SIGN_IN_FIELDS: SignInField[] = ["email", "password"];
-export const ADD_GAME_FIELDS: AddGameField[] = ["name", "genre", "platform", "status"];
+export const ADD_GAME_FIELDS: AddGameField[] = ["name", "genre", "image", "platform", "status"];
 export const EDIT_GAME_FIELDS: EditGameField[] = ["favorite", "status", "hours", "rating", "review"];
 
 // Une valeur fait-elle partie d'une liste fixe de lib/constants.ts ?
@@ -135,7 +140,97 @@ export function parseAddGameForm(formData: FormData): AddGameValues {
     platform: readText(formData, "platform"),
     status: readText(formData, "status"),
     genre: readText(formData, "genre"),
+    // Image choisie à l'étape 1 (R4) : champs cachés, vides si rien n'a été choisi
+    steamAppId: readText(formData, "steam_app_id").trim(),
+    imageUrl: readText(formData, "image_url").trim(),
   };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Images des jeux (R4). Mêmes règles à l'écran et au serveur, et dans la base (migration R4).
+
+// Identifiant Steam : entier positif (colonne games.steam_app_id, integer)
+export function isSteamAppId(value: unknown): value is number {
+  return (
+    typeof value === "number" && Number.isInteger(value) && value > 0 && value <= STEAM_APP_ID_MAX
+  );
+}
+
+// Lien d'image collé : commence par https://, 500 caractères au plus, et c'est bien une adresse.
+// Renvoie le message d'erreur, ou undefined si le lien est bon. Le lien n'est jamais chargé
+// par le serveur : il est seulement affiché dans le navigateur.
+export function validateImageUrl(url: string): string | undefined {
+  if (url === "") return "Colle le lien d'une image";
+  if (!url.startsWith("https://")) return "Le lien doit commencer par https://";
+  if (countCharacters(url) > IMAGE_URL_MAX_LENGTH) {
+    return `Le lien doit faire ${IMAGE_URL_MAX_LENGTH} caractères maximum`;
+  }
+  if (!hasHostname(url)) return "Ce lien n'est pas valide";
+  return undefined;
+}
+
+// Le lien est-il une adresse complète, avec un nom de site (https://exemple.com/…) ?
+function hasHostname(url: string): boolean {
+  try {
+    return new URL(url).hostname !== "";
+  } catch {
+    return false;
+  }
+}
+
+// Texte cherché dans le catalogue Steam : 2 à 100 caractères
+export function validateSteamSearchTerm(term: string): string | undefined {
+  const length = countCharacters(term);
+  if (length < STEAM_SEARCH_MIN_LENGTH) {
+    return `Tape au moins ${STEAM_SEARCH_MIN_LENGTH} caractères`;
+  }
+  if (length > STEAM_SEARCH_MAX_LENGTH) {
+    return `Ta recherche doit faire ${STEAM_SEARCH_MAX_LENGTH} caractères maximum`;
+  }
+  return undefined;
+}
+
+const IMAGE_CHOICE_ERROR = "Cette image n'est pas valable. Choisis-en une autre.";
+
+// Choix d'image reçu par une Server Action (updateGameImage) : rien n'est cru sur parole.
+// Renvoie le choix vérifié, ou un message d'erreur.
+export function checkImageChoice(
+  choice: unknown,
+): { ok: true; choice: ImageChoice } | { ok: false; error: string } {
+  if (typeof choice !== "object" || choice === null) return { ok: false, error: IMAGE_CHOICE_ERROR };
+  const { kind } = choice as { kind?: unknown };
+
+  if (kind === "none") return { ok: true, choice: { kind: "none" } };
+  if (kind === "steam") {
+    const { steamAppId } = choice as { steamAppId?: unknown };
+    return isSteamAppId(steamAppId)
+      ? { ok: true, choice: { kind: "steam", steamAppId } }
+      : { ok: false, error: IMAGE_CHOICE_ERROR };
+  }
+  if (kind === "url") {
+    const { imageUrl } = choice as { imageUrl?: unknown };
+    if (typeof imageUrl !== "string") return { ok: false, error: IMAGE_CHOICE_ERROR };
+    const error = validateImageUrl(imageUrl);
+    return error ? { ok: false, error } : { ok: true, choice: { kind: "url", imageUrl } };
+  }
+  return { ok: false, error: IMAGE_CHOICE_ERROR };
+}
+
+// Image choisie à l'étape 1 de l'ajout (champs cachés steam_app_id et image_url) :
+// - null : rien n'a été choisi, l'image actuelle du jeu (s'il existe déjà) n'est pas touchée ;
+// - un choix Steam ou un lien, vérifiés ;
+// - undefined : valeur refusée (les deux remplis, identifiant ou lien non valable).
+export function readAddGameImage(values: AddGameValues): Exclude<ImageChoice, { kind: "none" }> | null | undefined {
+  const { steamAppId, imageUrl } = values;
+  if (steamAppId === "" && imageUrl === "") return null;
+  if (steamAppId !== "" && imageUrl !== "") return undefined;
+
+  if (steamAppId !== "") {
+    if (!WHOLE_NUMBER_PATTERN.test(steamAppId)) return undefined;
+    const id = Number(steamAppId);
+    return isSteamAppId(id) ? { kind: "steam", steamAppId: id } : undefined;
+  }
+  return validateImageUrl(imageUrl) === undefined ? { kind: "url", imageUrl } : undefined;
 }
 
 export function validateAddGame(values: AddGameValues): FieldErrors<AddGameField> {
@@ -153,6 +248,7 @@ export function validateAddGame(values: AddGameValues): FieldErrors<AddGameField
   if (!isPlatform(values.platform)) errors.platform = "Choisis une plateforme";
   if (!isStatus(values.status)) errors.status = "Choisis un statut";
   if (!isGenre(values.genre)) errors.genre = "Choisis un genre";
+  if (readAddGameImage(values) === undefined) errors.image = IMAGE_CHOICE_ERROR;
 
   return errors;
 }

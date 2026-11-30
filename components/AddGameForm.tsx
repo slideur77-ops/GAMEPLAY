@@ -10,6 +10,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import AddGameImageField from "@/components/AddGameImageField";
 import { PlusIcon } from "@/components/icons";
 import PlatformPicker from "@/components/PlatformPicker";
 import StatusPicker from "@/components/StatusPicker";
@@ -54,6 +55,9 @@ function focusField(form: HTMLFormElement | null, name: string) {
       (node): node is HTMLInputElement => node instanceof HTMLInputElement,
     );
     (radios.find((radio) => radio.checked) ?? radios[0])?.focus();
+  } else if (name === "image") {
+    // Image refusée (champs cachés) : le curseur va sur le bouton « Trouver l'image »
+    form?.querySelector<HTMLButtonElement>("button[aria-expanded]")?.focus();
   } else if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) {
     field.focus();
   }
@@ -125,6 +129,12 @@ export default function AddGameForm({ defaultName = "", defaultGenre }: AddGameF
     startTransition(() => formAction(formData));
   }
 
+  // Nom déjà tapé : texte de départ de la recherche d'image
+  function readName(): string {
+    const field = formRef.current?.elements.namedItem("name");
+    return field instanceof HTMLInputElement ? field.value.trim() : "";
+  }
+
   // Pendant l'envoi, les anciennes erreurs du serveur sont cachées
   const errors = clientErrors ?? (pending ? {} : state.fieldErrors);
   const formError = clientErrors || pending ? undefined : state.formError;
@@ -162,6 +172,9 @@ export default function AddGameForm({ defaultName = "", defaultGenre }: AddGameF
               required
               error={errors.genre}
             />
+          </div>
+          <div className="mt-5">
+            <AddGameImageField getQuery={readName} error={errors.image} />
           </div>
         </Step>
 

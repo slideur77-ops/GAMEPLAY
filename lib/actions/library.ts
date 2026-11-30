@@ -2,11 +2,20 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
+import { toImageColumns } from "@/lib/game-images";
 import { createClient } from "@/lib/supabase/server";
-import type { ActionState, AddGameField, EditGameField, FormState } from "@/lib/types";
+import type {
+  ActionState,
+  AddGameField,
+  EditGameField,
+  FormState,
+  ImageChoice,
+} from "@/lib/types";
 import {
+  isUuid,
   parseAddGameForm,
   parseEditGameForm,
+  readAddGameImage,
   readEntryId,
   validateAddGame,
   validateEditGame,
@@ -25,6 +34,36 @@ const DELETE_ERROR = "Impossible de supprimer ce jeu. Réessaie dans un instant.
 // Depuis T6, c'est la règle library_entries_game_platform_unique : ce jeu est déjà sur cette plateforme.
 // (Un jeu du même nom n'est plus refusé : la base le réutilise pour l'ajouter sur une autre plateforme.)
 const UNIQUE_VIOLATION = "23505";
+
+// Enregistre l'image choisie à l'ajout sur le jeu de la ligne qui vient d'être créée.
+// add_game_to_library renvoie l'identifiant de la ligne : on lit son jeu (game_id), puis on modifie
+// seulement image_url et steam_app_id de ce jeu, à moi (RLS et filtre sur user_id).
+// Si cela échoue, le jeu reste ajouté sans image (l'image est facultative) : l'erreur va dans le journal.
+async function saveAddedGameImage(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  entryId: string,
+  image: ImageChoice,
+) {
+  const { data: entry, error: readError } = await supabase
+    .from("library_entries")
+    .select("game_id")
+    .eq("id", entryId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  const gameId: unknown = entry?.game_id;
+  if (readError || !isUuid(gameId)) {
+    console.error("Image du jeu ajouté non enregistrée :", readError?.message ?? "jeu introuvable");
+    return;
+  }
+
+  const { error } = await supabase
+    .from("games")
+    .update(toImageColumns(image))
+    .eq("id", gameId)
+    .eq("user_id", userId);
+  if (error) console.error("Image du jeu ajouté non enregistrée :", error.message);
+}
 
 export async function addGame(
   _previousState: FormState<AddGameField>,
@@ -52,7 +91,7 @@ export async function addGame(
   // Si j'ai déjà un jeu de ce nom (majuscules ignorées), la base le réutilise :
   // il garde son nom et son genre, seule la plateforme est ajoutée.
   // Le propriétaire n'est pas envoyé : la base prend le compte connecté.
-  const { error } = await supabase.rpc("add_game_to_library", {
+  const { data: newEntryId, error } = await supabase.rpc("add_game_to_library", {
     game_name: values.name,
     game_genre: values.genre,
     entry_platform: values.platform,
@@ -67,6 +106,14 @@ export async function addGame(
     }
     console.error("Ajout du jeu impossible :", error.message);
     return { fieldErrors: {}, formError: GENERIC_ERROR };
+  }
+
+  // Image choisie à l'étape 1 (R4), déjà revérifiée par validateAddGame.
+  // Seulement si une image a vraiment été choisie : sinon, l'image actuelle d'un jeu déjà présent
+  // (ajout d'une 2e plateforme) n'est jamais effacée. Si j'ai choisi une image, elle remplace la sienne.
+  const image = readAddGameImage(values);
+  if (image && isUuid(newEntryId)) {
+    await saveAddedGameImage(supabase, user.id, newEntryId, image);
   }
 
   // La liste de /library doit montrer le nouveau jeu, même si le navigateur l'avait gardée en mémoire

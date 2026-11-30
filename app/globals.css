@@ -188,6 +188,19 @@
   --animate-fade-in: fade-in 0.22s ease-out both;
   --animate-dialog-in: dialog-in 0.22s ease-out both;
   --animate-toast-in: toast-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  /* Jaquettes et résultats qui apparaissent dans l'ordre de lecture (délai : lib/motion.ts) */
+  --animate-reveal: reveal 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 
   @keyframes fade-in {
     from {

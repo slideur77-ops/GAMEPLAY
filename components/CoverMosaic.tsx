@@ -1,8 +1,10 @@
-import GameCover from "@/components/GameCover";
-import type { Theme } from "@/lib/types";
+import GameImage from "@/components/GameImage";
+import { SHOWCASE_GAMES } from "@/lib/constants";
+import type { GameImageSource } from "@/lib/types";
 
 // Mosaïque de visuels de jeux, inclinée (DESIGN.md, Connexion et inscription).
-// Illustration fixe : des GameCover dans plusieurs thèmes, aucune donnée lue dans Supabase.
+// Illustration fixe : les vraies jaquettes de jeux connus (SHOWCASE_GAMES, R4), aucune donnée lue
+// dans Supabase. Si une image ne charge pas, le dégradé de son thème reste.
 // Décorative : cachée aux lecteurs d'écran.
 // - "panel" (desktop) : deux colonnes de grands visuels, décalées, qui remplissent le panneau de droite ;
 // - "strip" (mobile) : petit bandeau en haut du formulaire, trois rangées de petits visuels.
@@ -13,16 +15,16 @@ type CoverMosaicProps = {
   variant: "panel" | "strip";
 };
 
-const PANEL_COLUMNS: Theme[][] = [
-  ["orange", "violet", "jaune", "bleu"],
-  ["vert", "cyan", "rose", "orange"],
-];
+const SHOWCASE: GameImageSource[] = SHOWCASE_GAMES.map((game) => ({
+  name: game.name,
+  theme: game.theme,
+  steamAppId: game.steamAppId,
+  imageUrl: null,
+}));
 
-const STRIP_THEMES: Theme[] = [
-  "cyan", "orange", "vert", "violet",
-  "bleu", "jaune", "rose", "cyan",
-  "orange", "violet", "vert", "jaune",
-];
+const PANEL_COLUMNS: GameImageSource[][] = [SHOWCASE.slice(0, 4), SHOWCASE.slice(4, 8)];
+
+const STRIP_GAMES: GameImageSource[] = [...SHOWCASE, ...SHOWCASE.slice(0, 4)];
 
 export default function CoverMosaic({ variant }: CoverMosaicProps) {
   if (variant === "strip") {
@@ -31,8 +33,8 @@ export default function CoverMosaic({ variant }: CoverMosaicProps) {
         aria-hidden="true"
         className="absolute -inset-x-8 -top-10 grid -rotate-6 grid-cols-4 gap-2"
       >
-        {STRIP_THEMES.map((theme, index) => (
-          <GameCover key={index} theme={theme} className="aspect-4/3 rounded-md" />
+        {STRIP_GAMES.map((game, index) => (
+          <GameImage key={index} game={game} decorative sizes="100px" className="aspect-3/4 rounded-md" />
         ))}
       </div>
     );
@@ -49,8 +51,14 @@ export default function CoverMosaic({ variant }: CoverMosaicProps) {
           key={columnIndex}
           className={`flex flex-1 flex-col gap-4 ${columnIndex === 1 ? "mt-24" : ""}`}
         >
-          {column.map((theme, index) => (
-            <GameCover key={index} theme={theme} className="aspect-square w-full shrink-0 rounded-lg" />
+          {column.map((game) => (
+            <GameImage
+              key={game.name}
+              game={game}
+              decorative
+              sizes="240px"
+              className="aspect-3/4 w-full shrink-0 rounded-lg"
+            />
           ))}
         </div>
       ))}

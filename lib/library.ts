@@ -7,7 +7,15 @@ import type {
   LibraryGame,
   LibraryRow,
 } from "@/lib/types";
-import { isGenre, isPlatform, isRating, isStatus, isTheme } from "@/lib/validation";
+import {
+  isGenre,
+  isPlatform,
+  isRating,
+  isStatus,
+  isSteamAppId,
+  isTheme,
+  validateImageUrl,
+} from "@/lib/validation";
 
 // Lecture de Ma bibliothèque pour la page /library, la fiche /library/[id] et le tableau de bord.
 
@@ -35,6 +43,13 @@ function toLibraryEntry(row: unknown): LibraryEntry | null {
   const game = row.games;
   if (!isRecord(game)) return null;
   const { name, theme } = game;
+  // Image du jeu (R4) : identifiant Steam OU lien https://, chacun facultatif
+  const steamAppId = game.steam_app_id ?? null;
+  const imageUrl = game.image_url ?? null;
+  if (steamAppId !== null && !isSteamAppId(steamAppId)) return null;
+  if (imageUrl !== null && (typeof imageUrl !== "string" || validateImageUrl(imageUrl) !== undefined)) {
+    return null;
+  }
 
   if (
     typeof id !== "string" ||
@@ -52,7 +67,7 @@ function toLibraryEntry(row: unknown): LibraryEntry | null {
   // Note facultative : vide (null) ou un entier de 1 à 10
   if (rating !== null && !isRating(rating)) return null;
 
-  return { id, name, theme, platform, status, hoursPlayed, rating, isFavorite };
+  return { id, name, theme, platform, status, hoursPlayed, rating, isFavorite, steamAppId, imageUrl };
 }
 
 // Une plateforme du même jeu (carte « Mes plateformes », T6), vérifiée comme les autres lignes
@@ -82,11 +97,12 @@ function toLibraryEntryDetail(row: unknown): LibraryEntryDetail | null {
   const entry = toLibraryEntry(row);
   if (!entry || !isRecord(row) || !isRecord(row.games)) return null;
 
-  const { review, created_at: addedAt } = row;
+  const { review, created_at: addedAt, updated_at: updatedAt, game_id: gameId } = row;
   const { genre, library_entries: platformRows } = row.games;
-  if (!isGenre(genre)) return null;
+  if (typeof gameId !== "string" || !isGenre(genre)) return null;
   if (review !== null && typeof review !== "string") return null;
   if (typeof addedAt !== "string" || Number.isNaN(Date.parse(addedAt))) return null;
+  if (typeof updatedAt !== "string" || Number.isNaN(Date.parse(updatedAt))) return null;
   if (!Array.isArray(platformRows)) return null;
 
   const platforms: GamePlatformEntry[] = [];
@@ -97,7 +113,7 @@ function toLibraryEntryDetail(row: unknown): LibraryEntryDetail | null {
   }
   platforms.sort((a, b) => comparePlatforms(a.platform, b.platform));
 
-  return { ...entry, genre, review, addedAt, platforms };
+  return { ...entry, gameId, genre, review, addedAt, updatedAt, platforms };
 }
 
 // Même vérification pour la bibliothèque et le tableau de bord, avec en plus l'identifiant et le genre
@@ -126,7 +142,7 @@ export async function getLibraryGames(
   const { data, error } = await supabase
     .from("library_entries")
     .select(
-      "id, game_id, platform, status, hours_played, rating, is_favorite, created_at, updated_at, games(name, genre, theme)",
+      "id, game_id, platform, status, hours_played, rating, is_favorite, created_at, updated_at, games(name, genre, theme, steam_app_id, image_url)",
     )
     // La RLS ne renvoie déjà que mes lignes ; ce filtre est un deuxième verrou
     // et rend la lecture plus rapide (index library_entries_user_id_idx de T1).
@@ -168,7 +184,7 @@ export async function getLibraryEntry(
   const { data, error } = await supabase
     .from("library_entries")
     .select(
-      "id, platform, status, hours_played, rating, review, is_favorite, created_at, games(name, genre, theme, library_entries(id, platform, status, hours_played, rating))",
+      "id, game_id, platform, status, hours_played, rating, review, is_favorite, created_at, updated_at, games(name, genre, theme, steam_app_id, image_url, library_entries(id, platform, status, hours_played, rating))",
     )
     .eq("id", entryId)
     // Deuxième verrou en plus de la RLS : seulement une ligne de mon compte

@@ -14,10 +14,41 @@ export type Theme = (typeof THEMES)[number];
 // Note stockée en entier de 1 à 10 (1 = une demi-étoile), affichée de 0,5 à 5 étoiles.
 export type Rating = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
-// Une ligne de Ma bibliothèque (library_entries) : un jeu sur une plateforme, avec le nom du jeu
-// et son thème de couleur (games.theme, « bleu » par défaut).
+// Image d'un jeu (R4 ; DESIGN.md, Images des jeux) : identifiant Steam (jaquette et bannière du CDN
+// de Steam) OU lien collé (https://), jamais les deux. Les deux à null : le dégradé du thème.
+export type GameImageFields = {
+  steamAppId: number | null;
+  imageUrl: string | null;
+};
+
+// Ce qu'il faut pour afficher l'image d'un jeu (GameImage) : son nom (texte alternatif),
+// son thème (dégradé de secours) et son image
+export type GameImageSource = GameImageFields & {
+  name: string;
+  theme: Theme;
+};
+
+// Choix fait dans le sélecteur d'image : une jaquette Steam, un lien collé, ou rien (« Retirer l'image »)
+export type ImageChoice =
+  | { kind: "steam"; steamAppId: number }
+  | { kind: "url"; imageUrl: string }
+  | { kind: "none" };
+
+// Un résultat de la recherche dans le catalogue Steam (lib/steam.ts), vérifié champ par champ
+export type SteamSearchResult = {
+  steamAppId: number;
+  name: string;
+};
+
+// Réponse de la recherche d'images : les résultats, ou un message en français
+export type SteamSearchState =
+  | { ok: true; results: SteamSearchResult[] }
+  | { ok: false; error: string };
+
+// Une ligne de Ma bibliothèque (library_entries) : un jeu sur une plateforme, avec le nom du jeu,
+// son thème de couleur (games.theme, « bleu » par défaut) et son image (R4).
 // id est celui de la ligne (sa fiche : /library/[id]). Les cartes, elles, affichent des LibraryGame.
-export type LibraryEntry = {
+export type LibraryEntry = GameImageFields & {
   id: string;
   name: string;
   theme: Theme;
@@ -42,9 +73,13 @@ export type GamePlatformEntry = {
 // la date d'ajout de la ligne dans Ma bibliothèque (library_entries.created_at, texte ISO)
 // et toutes mes plateformes de ce jeu (celle de la fiche comprise), dans l'ordre de PLATFORM_LABELS
 export type LibraryEntryDetail = LibraryEntry & {
+  // Identifiant du jeu (games.id) : sert à changer son image (R4)
+  gameId: string;
   genre: Genre;
   review: string | null;
   addedAt: string;
+  // Date de modification de la ligne (library_entries.updated_at, texte ISO)
+  updatedAt: string;
   platforms: GamePlatformEntry[];
 };
 
@@ -62,7 +97,7 @@ export type LibraryRow = LibraryEntry & {
 
 // Un jeu tel qu'il est affiché : UNE carte, même s'il est sur plusieurs plateformes.
 // Construit une seule fois par groupEntriesByGame (lib/games.ts), pour la bibliothèque et le tableau de bord.
-export type LibraryGame = {
+export type LibraryGame = GameImageFields & {
   // Identifiant du jeu (games.id)
   id: string;
   name: string;
@@ -125,9 +160,13 @@ export type LibraryFilters = {
   platform: Platform | null;
 };
 
-// Champs du formulaire d'ajout d'un jeu
-export type AddGameField = "name" | "platform" | "status" | "genre";
-export type AddGameValues = Record<AddGameField, string>;
+// Champs du formulaire d'ajout d'un jeu. « image » : le choix de l'étape 1 (R4), envoyé dans
+// deux champs cachés (steam_app_id, image_url) ; vides = aucune image choisie.
+export type AddGameField = "name" | "platform" | "status" | "genre" | "image";
+export type AddGameValues = Record<Exclude<AddGameField, "image">, string> & {
+  steamAppId: string;
+  imageUrl: string;
+};
 
 // Champs du formulaire de la fiche (modifier un jeu), tels qu'envoyés par le navigateur
 export type EditGameField = "favorite" | "status" | "hours" | "rating" | "review";

@@ -1,12 +1,15 @@
 import Link from "next/link";
 import FigureBlock, { hoursFigure, ratingFigure, statusFigure } from "@/components/FigureBlock";
-import GameCover from "@/components/GameCover";
+import GameImage from "@/components/GameImage";
+import GameImageDialog from "@/components/GameImageDialog";
 import { ArrowLeftIcon, HeartIcon, PlatformIcon } from "@/components/icons";
 import { GENRE_LABELS, PLATFORM_LABELS } from "@/lib/constants";
+import { toImageSource } from "@/lib/game-images";
 import type { LibraryEntryDetail } from "@/lib/types";
 
 // Bandeau de la fiche d'un jeu (DESIGN.md, Fiche ; maquettes desktop-03, mobile-03 et sans-image-03).
-// - Fond : le visuel du jeu (GameCover, thème du jeu), avec un fondu en bas pour lire le nom.
+// - Fond : la bannière du jeu (GameImage, R4 ; sinon le dégradé de son thème), avec un fondu en bas
+//   pour lire le nom. « Trouver l'image » / « Changer l'image » en haut à droite (GameImageDialog).
 // - Puces genre et plateforme ; cœur Favori en haut à droite.
 // - Nom du jeu en grand (80 px sur desktop, 44 px sur mobile), sur 2 lignes au maximum puis « … ».
 // - Date d'ajout de la ligne dans Ma bibliothèque (library_entries.created_at), à l'heure de Paris.
@@ -52,10 +55,22 @@ export default function GameBanner({ entry, formId }: GameBannerProps) {
         aria-labelledby="game-title"
         className="relative -mx-4 -mt-6 flex min-h-80 flex-col overflow-hidden border-b border-border shadow-cover md:-mx-8 md:-mt-8 lg:mx-0 lg:mt-0 lg:min-h-72 lg:rounded-lg lg:border"
       >
-        <GameCover theme={entry.theme} className="absolute inset-0" />
+        <GameImage
+          game={toImageSource(entry)}
+          variant="banner"
+          decorative
+          crossfade
+          sizes="(min-width: 1024px) 80vw, 100vw"
+          className="absolute inset-0"
+        />
         <div
           aria-hidden="true"
           className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-background/85 to-transparent"
+        />
+        {/* Sur une vraie image (R4) : fondu sombre à gauche, sous le nom, pour garder le contraste */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-0 left-0 w-3/4 bg-linear-to-r from-background/80 via-background/35 to-transparent"
         />
 
         <div className="relative flex flex-1 flex-col justify-between gap-6 p-4 lg:p-6">
@@ -69,8 +84,15 @@ export default function GameBanner({ entry, formId }: GameBannerProps) {
               <ArrowLeftIcon className="size-5" />
             </Link>
 
+            <div className="ml-auto flex items-center gap-2">
+            <GameImageDialog
+              gameId={entry.gameId}
+              gameName={entry.name}
+              theme={entry.theme}
+              image={{ steamAppId: entry.steamAppId, imageUrl: entry.imageUrl }}
+            />
             <label
-              className={`group ml-auto flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground transition-colors hover:bg-surface/70 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-accent-text ${GLASS_CLASSES}`}
+              className={`group flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground transition-colors hover:bg-surface/70 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-accent-text ${GLASS_CLASSES}`}
             >
               <input
                 type="checkbox"
@@ -84,6 +106,7 @@ export default function GameBanner({ entry, formId }: GameBannerProps) {
               <HeartIcon className="size-5 group-has-[:checked]:hidden" />
               <HeartIcon filled className="hidden size-5 group-has-[:checked]:block" />
             </label>
+            </div>
           </div>
 
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-6">

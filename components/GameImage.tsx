@@ -1,0 +1,149 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import GameCover from "@/components/GameCover";
+import { getGameImageUrls, type GameImageVariant } from "@/lib/game-images";
+import type { GameImageSource } from "@/lib/types";
+
+// Image d'un jeu (R4 ; DESIGN.md, Images des jeux) : jaquette, miniature ou bandeau.
+// - Dessous, toujours, le dégradé du thème du jeu (GameCover) : il est visible pendant le chargement,
+//   et il reste si le jeu n'a pas d'image ou si aucune image ne charge.
+// - Par-dessus, l'image, dans l'ordre de DESIGN.md (lib/game-images.ts) : jaquette ou bannière Steam,
+//   puis header.jpg, ou le lien collé. Elle apparaît en fondu (200 ms) une fois chargée.
+//   Si elle ne charge pas, on essaie la suivante, puis on laisse le dégradé : jamais d'icône cassée.
+// - Pas d'optimisation d'image (unoptimized) : l'image est servie telle quelle par Steam ou par le site
+//   du lien, chargée par le navigateur seulement, sans envoyer l'adresse de la page (no-referrer).
+// - Texte alternatif « Jaquette de <nom> » ; decorative : texte vide (illustration de l'accueil, ou
+//   image dont le nom est déjà lu juste à côté).
+// - crossfade : quand l'image change (sélecteur d'image), l'ancienne reste dessous pendant que la
+//   nouvelle charge, puis la nouvelle apparaît en fondu croisé (300 ms).
+// La taille vient du parent (className), par exemple « absolute inset-0 » ou « aspect-3/4 w-full ».
+// Tout est coupé si le système demande moins d'animations (app/globals.css).
+
+type GameImageProps = {
+  game: GameImageSource;
+  variant?: GameImageVariant;
+  className?: string;
+  decorative?: boolean;
+  // Largeur affichée, pour le navigateur (attribut sizes)
+  sizes?: string;
+  crossfade?: boolean;
+};
+
+const POSITION_PATTERN = /(^|\s)(absolute|fixed|relative|sticky)(\s|$)/;
+
+// Durée du fondu croisé (300 ms) et une petite marge
+const SETTLE_DELAY_MS = 350;
+
+type Layer = {
+  key: string;
+  urls: string[];
+};
+
+export default function GameImage({
+  game,
+  variant = "cover",
+  className = "",
+  decorative = false,
+  sizes = "(min-width: 1024px) 240px, 50vw",
+  crossfade = false,
+}: GameImageProps) {
+  const urls = getGameImageUrls(game, variant);
+  const key = urls.join(" ");
+  const [layers, setLayers] = useState<Layer[]>([{ key, urls }]);
+
+  // L'image a changé : nouvelle couche. Avec crossfade, la précédente reste dessous le temps du fondu.
+  // (Mise à jour pendant l'affichage, comme le recommande React, plutôt que dans un useEffect.)
+  const top = layers[layers.length - 1];
+  if (top.key !== key) {
+    setLayers(crossfade ? [top, { key, urls }] : [{ key, urls }]);
+  }
+
+  // La couche du dessus est prête (fondu terminé) ou n'a aucune image : les couches d'avant partent
+  function dropPreviousLayers(layerKey: string) {
+    setLayers((current) => {
+      const last = current[current.length - 1];
+      return current.length > 1 && last.key === layerKey ? [last] : current;
+    });
+  }
+
+  // Le cadre doit être positionné pour porter les couches : « relative » sauf si le parent
+  // le place déjà (ex. « absolute inset-0 » pour un bandeau)
+  const position = POSITION_PATTERN.test(className) ? "" : "relative";
+
+  return (
+    <div className={`${position} overflow-hidden ${className}`}>
+      <GameCover theme={game.theme} className="absolute inset-0" />
+      {layers.map((layer) => (
+        <ImageLayer
+          key={layer.key}
+          urls={layer.urls}
+          alt={decorative ? "" : `Jaquette de ${game.name}`}
+          sizes={sizes}
+          slow={crossfade}
+          onSettled={() => dropPreviousLayers(layer.key)}
+        />
+      ))}
+    </div>
+  );
+}
+
+// Une image et ses images de secours. onSettled : fondu terminé, ou plus aucune image à essayer.
+function ImageLayer({
+  urls,
+  alt,
+  sizes,
+  slow,
+  onSettled,
+}: {
+  urls: string[];
+  alt: string;
+  sizes: string;
+  slow: boolean;
+  onSettled: () => void;
+}) {
+  const [index, setIndex] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+  const src = urls[index];
+
+  if (src === undefined) {
+    // Aucune image (ou aucune n'a chargé) : le dégradé du dessous reste visible
+    return <SettleNow onSettled={onSettled} />;
+  }
+
+  return (
+    <Image
+      key={src}
+      src={src}
+      alt={alt}
+      fill
+      sizes={sizes}
+      unoptimized
+      referrerPolicy="no-referrer"
+      draggable={false}
+      onLoad={() => {
+        setLoaded(true);
+        // Fondu terminé (ou coupé si le système demande moins d'animations) : l'ancienne couche part
+        window.setTimeout(onSettled, SETTLE_DELAY_MS);
+      }}
+      onError={() => {
+        setLoaded(false);
+        setIndex((current) => current + 1);
+      }}
+      data-loaded={loaded ? "" : undefined}
+      className={`object-cover opacity-0 transition-opacity ease-out data-loaded:opacity-100 ${
+        slow ? "duration-300" : "duration-200"
+      }`}
+    />
+  );
+}
+
+// Prévient le parent, juste après l'affichage, qu'il n'y a pas d'image à montrer.
+// Sans effet s'il n'y a plus de couche à retirer (dropPreviousLayers renvoie le même état).
+function SettleNow({ onSettled }: { onSettled: () => void }) {
+  useEffect(() => {
+    onSettled();
+  }, [onSettled]);
+  return null;
+}
