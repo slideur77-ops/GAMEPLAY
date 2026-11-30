@@ -4,6 +4,7 @@ import DeleteGameButton from "@/components/DeleteGameButton";
 import EditGameForm from "@/components/EditGameForm";
 import ErrorState from "@/components/ErrorState";
 import GameBanner from "@/components/GameBanner";
+import GameInfo from "@/components/GameInfo";
 import GamePlatforms from "@/components/GamePlatforms";
 import PageHeader from "@/components/PageHeader";
 import { requireUser } from "@/lib/auth";
@@ -26,10 +27,12 @@ const BACK_LINK = { href: "/library", label: "Revenir à la bibliothèque" };
 // États : chargement (loading.tsx), introuvable (not-found.tsx), erreur (ErrorState), le jeu.
 // La page prend le thème du jeu (colonne games.theme, « bleu » aujourd'hui pour tous) :
 // fond teinté, bandeau, boutons. L'en-tête garde le bleu de l'appli (data-theme bleu).
-// Mobile : pas d'en-tête de page (le retour est sur le bandeau) ; barre d'action fixe en bas ;
-// « Mes plateformes » sous « Mon avancement ».
-// Desktop : « Mon avancement » à gauche ; à droite, « Mes plateformes » (T6) puis « Supprimer ce jeu ».
-// Pas de « Couleur de la fiche » (Should).
+// Mobile : pas d'en-tête de page (le retour est sur le bandeau) ; barre d'action fixe en bas avec la
+// poubelle ; « Mes plateformes » et « Infos » sous « Mon avancement ».
+// Desktop (R5) : bandeau pleine largeur avec la bannière du jeu ; dessous, une grille sans trou :
+// « Mon avancement » à gauche (avec le lien discret « Supprimer ce jeu » tout en bas) ; à droite, une
+// colonne de même hauteur avec « Mes plateformes » (T6) puis « Infos », qui remplit le reste.
+// La grande carte « Supprimer ce jeu » a disparu. Pas de « Couleur de la fiche » (Should).
 export default async function GamePage({ params }: PageProps<"/library/[id]">) {
   // Réservé aux membres : sinon, renvoi vers /login
   const { supabase, user } = await requireUser();
@@ -76,44 +79,34 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
         className="pointer-events-none absolute inset-x-0 top-0 h-96 bg-linear-to-b from-accent-tint to-background"
       />
 
+      {/* Desktop seulement. « Fiche du jeu » n'est pas le h1 : c'est le nom du jeu, dans le bandeau. */}
+      <div data-theme={DEFAULT_THEME} className="relative mx-auto hidden w-full max-w-page lg:block">
+        <PageHeader backLink={BACK_LINK} eyebrow="Bibliothèque" title="Fiche du jeu" titleAs="p" showAddGame={false} />
+      </div>
+
+      {/* Bandeau pleine largeur : il sort de la marge de la page pour toucher les bords */}
+      <GameBanner entry={entry} formId={EDIT_FORM_ID} />
+
       <div className="relative mx-auto flex w-full max-w-page flex-1 flex-col">
-        {/* Desktop seulement. « Fiche du jeu » n'est pas le h1 : c'est le nom du jeu, dans le bandeau. */}
-        <div data-theme={DEFAULT_THEME} className="hidden lg:block">
-          <PageHeader backLink={BACK_LINK} eyebrow="Bibliothèque" title="Fiche du jeu" titleAs="p" />
-        </div>
-
-        <GameBanner entry={entry} formId={EDIT_FORM_ID} />
-
-        <div className="mt-4 grid items-start gap-4 lg:grid-cols-3">
+        {/* Grille sans trou : les deux colonnes ont la même hauteur (items-stretch) */}
+        <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-3 lg:gap-6">
           <div className="lg:col-span-2">
             <EditGameForm
               entry={entry}
               formId={EDIT_FORM_ID}
               deleteButton={<DeleteGameButton {...deleteProps} variant="icon" />}
+              deleteLink={<DeleteGameButton {...deleteProps} variant="link" />}
             />
           </div>
 
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 lg:gap-6">
             <GamePlatforms
               currentEntryId={entry.id}
               gameName={entry.name}
               genre={entry.genre}
               platforms={entry.platforms}
             />
-
-            {/* Desktop : carte « Supprimer ce jeu » (sur mobile, la poubelle est dans la barre d'action) */}
-            <section
-              aria-labelledby="delete-game-title"
-              className="hidden gap-4 rounded-lg border border-danger-text/30 bg-surface p-5 shadow-card lg:flex lg:flex-col lg:items-start xl:flex-row xl:items-center xl:justify-between"
-            >
-              <div>
-                <h2 id="delete-game-title" className="text-base font-semibold text-foreground">
-                  Supprimer ce jeu
-                </h2>
-                <p className="mt-1 text-xs text-muted-foreground">Une confirmation est demandée.</p>
-              </div>
-              <DeleteGameButton {...deleteProps} variant="button" />
-            </section>
+            <GameInfo entry={entry} className="flex-1" />
           </div>
         </div>
       </div>

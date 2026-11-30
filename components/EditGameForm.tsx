@@ -38,6 +38,8 @@ import {
 // form (formId), donc « Enregistrer » le garde toujours, avec le reste.
 // Un seul bouton « Enregistrer » garde tout ; ensuite, retour à /library avec le message
 // « Modifications enregistrées ». « Annuler » revient à la bibliothèque sans rien enregistrer.
+// Desktop (R5) : la carte se termine par un lien discret « Supprimer ce jeu » (deleteLink), placé hors du
+// <form> mais dans la carte ; la carte prend toute la hauteur de sa rangée (pas de trou à côté).
 // Mobile : barre d'action fixée en bas de l'écran (la barre du bas est masquée sur la fiche),
 // avec « Enregistrer » et la poubelle (deleteButton). Elle est en dehors du <form> :
 // la fenêtre de suppression contient son propre formulaire, et deux formulaires ne s'emboîtent pas.
@@ -70,9 +72,16 @@ type EditGameFormProps = {
   formId: string;
   // Bouton poubelle de la barre d'action mobile (DeleteGameButton)
   deleteButton: ReactNode;
+  // Lien « Supprimer ce jeu » en bas de la carte, sur desktop (DeleteGameButton)
+  deleteLink: ReactNode;
 };
 
-export default function EditGameForm({ entry, formId, deleteButton }: EditGameFormProps) {
+export default function EditGameForm({
+  entry,
+  formId,
+  deleteButton,
+  deleteLink,
+}: EditGameFormProps) {
   const [state, formAction, pending] = useActionState(updateGame, initialState);
   // Erreurs trouvées dans le navigateur, avant l'envoi au serveur
   const [clientErrors, setClientErrors] =
@@ -112,13 +121,14 @@ export default function EditGameForm({ entry, formId, deleteButton }: EditGameFo
 
   return (
     <>
+      <div className="flex h-full flex-col rounded-lg border border-border bg-surface p-4 shadow-card lg:p-6">
       <form
         id={formId}
         ref={formRef}
         noValidate
         onSubmit={handleSubmit}
         aria-labelledby={`${formId}-title`}
-        className="flex flex-col gap-6 rounded-lg border border-border bg-surface p-4 shadow-card lg:p-6"
+        className="flex flex-col gap-6"
       >
         {/* La ligne de Ma bibliothèque à modifier ; le serveur vérifie qu'elle est bien à moi */}
         <input type="hidden" name="id" value={entry.id} />
@@ -186,6 +196,12 @@ export default function EditGameForm({ entry, formId, deleteButton }: EditGameFo
           </Link>
         </div>
       </form>
+
+      {/* Desktop : « Supprimer ce jeu », discret, tout en bas de la carte */}
+      <div className="mt-auto hidden pt-6 lg:block">
+        <div className="border-t border-border pt-3">{deleteLink}</div>
+      </div>
+      </div>
 
       {/* Mobile : barre d'action fixée en bas de l'écran, hors du formulaire (voir plus haut) */}
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface/90 px-4 pt-3 pb-4 backdrop-blur-md lg:hidden">

@@ -1,7 +1,7 @@
 // Affiché pendant que le serveur vérifie qui est connecté, avant le formulaire d'ajout.
 // Sans ce fichier, Next prendrait l'écran de chargement le plus proche, celui de la bibliothèque.
 // Même en-tête que la page, puis la carte des 3 étapes en gris (Skeleton, avec le reflet qui passe),
-// aux mêmes places que les vrais champs : rien ne saute à l'arrivée du formulaire.
+// aux mêmes places que les vrais champs, et l'aperçu à droite (R5) : rien ne saute à l'arrivée.
 
 import PageHeader from "@/components/PageHeader";
 
@@ -36,9 +36,12 @@ export default function NewGameLoading() {
 
         <div
           aria-hidden="true"
-          className="flex w-full max-w-4xl flex-col gap-8 rounded-lg border border-border bg-surface p-4 lg:p-7"
+          className="grid w-full grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]"
         >
-          {/* 1. Le jeu : nom et genre */}
+        {/* Mobile : l'aperçu en petit */}
+        <div className="skeleton h-24 rounded-lg lg:hidden" />
+        <div className="flex w-full flex-col gap-8 rounded-lg border border-border bg-surface p-4 lg:p-7">
+          {/* 1. Ton jeu : nom, genre et image */}
           <div className="flex flex-col gap-4">
             <StepTitle width="w-16" />
             <div className="grid gap-5 lg:grid-cols-3 lg:pl-10">
@@ -49,6 +52,10 @@ export default function NewGameLoading() {
               <div className="flex flex-col gap-2">
                 <span className={`h-3 w-12 ${BAR}`} />
                 <div className={FIELD} />
+              </div>
+              <div className="flex items-center gap-4 lg:col-span-3">
+                <span className="skeleton aspect-3/4 w-16 rounded-md" />
+                <span className="skeleton h-11 w-40 rounded-md" />
               </div>
             </div>
           </div>
@@ -73,10 +80,17 @@ export default function NewGameLoading() {
             </div>
           </div>
 
-          {/* Bouton « Ajouter à ma bibliothèque » (desktop : en bas de la carte) */}
-          <div className="hidden border-t border-border pt-6 lg:block">
+          {/* Bouton « Ajouter à ma bibliothèque » (desktop : juste sous la dernière étape) */}
+          <div className="hidden lg:block lg:pl-10">
             <div className="skeleton h-12 w-64 rounded-md" />
           </div>
+        </div>
+        {/* Desktop : l'aperçu de la jaquette */}
+        <div className="hidden rounded-lg border border-border bg-surface p-3 lg:block">
+          <span className={`block h-3 w-16 ${BAR}`} />
+          <div className="skeleton mt-3 aspect-3/4 w-full rounded-lg" />
+          <span className={`mt-3 block h-5 w-32 ${BAR}`} />
+        </div>
         </div>
       </div>
     </main>

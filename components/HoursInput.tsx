@@ -21,7 +21,7 @@ type HoursInputProps = {
 const WHOLE_NUMBER_PATTERN = /^\d+$/;
 
 const STEP_BUTTON_CLASSES =
-  "flex size-11 shrink-0 items-center justify-center rounded-sm bg-surface text-foreground transition-[background-color,scale] duration-150 hover:bg-border motion-safe:active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text";
+  "flex size-11 shrink-0 items-center justify-center rounded-sm bg-surface text-foreground transition-[background-color,scale] hover:bg-border motion-safe:active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text";
 
 export default function HoursInput({ name, label, defaultValue, error }: HoursInputProps) {
   const [value, setValue] = useState(String(defaultValue));
@@ -43,7 +43,7 @@ export default function HoursInput({ name, label, defaultValue, error }: HoursIn
       </label>
       {/* Le cadre prend le style des champs : contour accent-text et halo au focus, rouge en cas d'erreur */}
       <div
-        className={`flex h-14 items-center gap-2 rounded-md border bg-surface-2 px-1.5 transition-[border-color,box-shadow] duration-150 has-[input:focus-visible]:ring-4 ${
+        className={`flex h-14 items-center gap-2 rounded-md border bg-surface-2 px-1.5 transition-[border-color,box-shadow] has-[input:focus-visible]:ring-4 ${
           error
             ? "border-danger-text has-[input:focus-visible]:ring-danger-text/25"
             : "border-border-input has-[input:focus-visible]:border-accent-text has-[input:focus-visible]:ring-accent/35"

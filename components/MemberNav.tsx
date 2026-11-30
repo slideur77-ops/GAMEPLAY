@@ -13,6 +13,8 @@ import { LogoSymbol } from "@/components/Logo";
 //   Tableau de bord, Bibliothèque, puis en bas le + (contour en pointillés) et l'avatar.
 // Élément actif : fond accent à 25 %, contour et icône accent-text, halo bleu discret,
 // plus un petit trait bleu sur le bord gauche de la barre d'icônes.
+// Règle 60-30-10 (R5) : le bleu est réservé à l'élément actif. Le carré du logo, le + de la barre
+// d'icônes et l'avatar sont neutres ; seul le + central de la barre du bas reste bleu (action principale).
 // Accessibilité : chaque lien a un aria-label (son libellé), la page active a aria-current="page",
 // et sur desktop une infobulle montre le libellé au survol et au focus clavier.
 // "use client" : il faut savoir sur quelle page on est (usePathname).
@@ -97,7 +99,7 @@ function BottomBarAddLink({ isActive }: { isActive: boolean }) {
       href={ADD_GAME_HREF}
       aria-label={ADD_GAME_LABEL}
       aria-current={isActive ? "page" : undefined}
-      className={`flex size-14 -translate-y-4 items-center justify-center rounded-lg bg-accent text-on-accent shadow-button transition-[background-color,scale] duration-150 hover:bg-accent/90 motion-safe:active:scale-97 ${FOCUS_RING} ${
+      className={`flex size-14 -translate-y-4 items-center justify-center rounded-lg bg-accent text-on-accent shadow-button transition-[background-color,scale] hover:bg-accent-hover active:bg-accent-active motion-safe:active:scale-97 ${FOCUS_RING} ${
         isActive ? "ring-2 ring-accent-text ring-offset-2 ring-offset-surface" : ""
       }`}
     >
@@ -141,16 +143,19 @@ function SideBarLink({ link, isActive }: { link: NavLink; isActive: boolean }) {
   );
 }
 
-// Barre d'icônes : bouton + (Ajouter un jeu), contour bleu en pointillés.
-// Il n'est pas en bleu plein : sur desktop, l'action bleue est « Ajouter un jeu » dans l'en-tête.
+// Barre d'icônes : bouton + (Ajouter un jeu), neutre : contour en pointillés border-input, icône grise.
+// Bleu seulement au survol et quand on est sur l'ajout : sur desktop, l'action bleue est
+// « Ajouter un jeu » dans l'en-tête (R5, une seule chose bleue par zone).
 function SideBarAddLink({ isActive }: { isActive: boolean }) {
   return (
     <Link
       href={ADD_GAME_HREF}
       aria-label={ADD_GAME_LABEL}
       aria-current={isActive ? "page" : undefined}
-      className={`group relative flex size-12 items-center justify-center rounded-md border border-dashed border-accent-text text-accent-text transition-colors ${FOCUS_RING} ${
-        isActive ? ACTIVE_CLASSES : "hover:bg-accent/15"
+      className={`group relative flex size-12 items-center justify-center rounded-md border border-dashed transition-colors ${FOCUS_RING} ${
+        isActive
+          ? `border-accent-text ${ACTIVE_CLASSES}`
+          : "border-border-input text-muted-foreground hover:border-accent-text hover:text-accent-text"
       }`}
     >
       <PlusIcon className="size-5" />
@@ -205,8 +210,8 @@ export function MemberNavBars({ currentPath, account }: MemberNavBarsProps) {
         aria-label="Navigation principale"
         className="fixed inset-y-0 left-0 z-10 hidden w-20 flex-col items-center border-r border-border bg-surface py-5 lg:flex"
       >
-        {/* Symbole en accent-text dans un carré bleu nuit (DESIGN.md, Logo et charte graphique) */}
-        <div className="flex size-12 items-center justify-center rounded-md border border-accent/60 bg-accent-tint shadow-nav-active">
+        {/* Symbole en accent-text (la marque) dans un carré neutre, sans halo (R5) */}
+        <div className="flex size-12 items-center justify-center rounded-md border border-border bg-surface-2">
           <LogoSymbol className="size-8 text-accent-text" />
         </div>
 

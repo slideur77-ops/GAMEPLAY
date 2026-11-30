@@ -18,9 +18,10 @@ type AccountMenuProps = {
   email: string | null;
 };
 
+// Le panneau s'ouvre depuis l'avatar (DESIGN.md, Animations) : son origine est du côté du bouton
 const PANEL_PLACEMENT: Record<AccountMenuPlacement, string> = {
-  header: "top-full right-0 mt-2",
-  sidebar: "bottom-0 left-full ml-5",
+  header: "top-full right-0 mt-2 origin-top-right",
+  sidebar: "bottom-0 left-full ml-5 origin-bottom-left",
 };
 
 // Taille et forme de l'avatar : 44 px, rond (DESIGN.md, Rayons « full »)
@@ -42,7 +43,10 @@ function SignOutButton() {
   );
 }
 
-// Avatar des pages réservées (initiale du pseudo, fond accent comme sur les maquettes).
+// Avatar des pages réservées : initiale du pseudo sur un rond neutre (surface-2, anneau border) ;
+// le bleu est réservé à l'élément actif de la navigation (R5, règle 60-30-10).
+// Le panneau sort de l'avatar : échelle 0,96 → 1 et fondu (duration-base, ease-out),
+// sortie plus courte (duration-exit, ease-in). Fermé, il est invisible : ni lu, ni atteint au clavier.
 // Un clic ouvre un petit panneau : qui est connecté (pseudo, email) et le bouton pour se déconnecter.
 // Échap ou un clic à côté le ferme, dans la barre d'icônes comme dans l'en-tête.
 // "use client" : il faut retenir si le panneau est ouvert ou fermé.
@@ -89,7 +93,7 @@ export default function AccountMenu({ placement, username, email }: AccountMenuP
         aria-expanded={isOpen}
         aria-controls={panelId}
         onClick={() => setIsOpen((open) => !open)}
-        className={`group relative flex items-center justify-center bg-accent text-base font-semibold text-on-accent ring-4 ring-accent-tint transition-colors hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent-text ${AVATAR_SIZE}`}
+        className={`group relative flex items-center justify-center border border-border bg-surface-2 text-base font-semibold text-foreground transition-colors hover:border-border-input focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent-text ${AVATAR_SIZE}`}
       >
         {initial ?? <UserIcon className="size-5" />}
         {/* Infobulle de la barre d'icônes, cachée quand le panneau est ouvert (il prend sa place) */}
@@ -98,8 +102,11 @@ export default function AccountMenu({ placement, username, email }: AccountMenuP
 
       <div
         id={panelId}
-        hidden={!isOpen}
-        className={`absolute z-20 w-64 rounded-lg border border-border bg-surface p-4 text-left shadow-card-hover ${PANEL_PLACEMENT[placement]}`}
+        className={`absolute z-20 w-64 rounded-lg border border-border bg-surface p-4 text-left shadow-card-hover transition-[opacity,scale,visibility] ${PANEL_PLACEMENT[placement]} ${
+          isOpen
+            ? "visible scale-100 opacity-100 duration-(--duration-base) ease-out"
+            : "invisible scale-96 opacity-0 duration-(--duration-exit) ease-in"
+        }`}
       >
         <p className="text-sm text-muted-foreground">Ton compte</p>
         {username && (

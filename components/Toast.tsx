@@ -5,7 +5,8 @@ import { CheckIcon, CloseIcon } from "@/components/icons";
 
 // Toast de DESIGN.md : message en bas au centre après un enregistrement (« Modifications enregistrées »,
 // nom du jeu en dessous), coche verte et bouton pour fermer. Il glisse depuis le bas (animate-toast-in)
-// et disparaît seul après 4 secondes.
+// et disparaît seul après 4 secondes. Une fois arrivé, la coche fait une légère pulsation (R5 :
+// confirmer l'enregistrement, 250 ms, une seule fois).
 // Lecteurs d'écran : la zone role="status" existe dès l'arrivée sur la page, et le message
 // y apparaît juste après : il est bien annoncé (une zone créée avec son texte ne l'est pas toujours).
 // clearSearchParam : le paramètre de l'adresse qui a demandé le message (ex. « saved ») est effacé,
@@ -52,7 +53,7 @@ export default function Toast({ title, description, clearSearchParam }: ToastPro
         <div className="pointer-events-auto flex w-full max-w-sm animate-toast-in items-center gap-3 rounded-lg border border-border bg-surface p-3 shadow-card-hover">
           <span
             aria-hidden="true"
-            className="flex size-9 shrink-0 items-center justify-center rounded-md border border-success-text/40 bg-success-text/10 text-success-text"
+            className="flex size-9 shrink-0 items-center justify-center rounded-md border border-success-text/40 bg-success-tint text-success-text motion-safe:animate-pulse-once motion-safe:[animation-delay:var(--duration-slow)]"
           >
             <CheckIcon className="size-5" />
           </span>

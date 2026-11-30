@@ -9,6 +9,8 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import EmailSentDialog from "@/components/EmailSentDialog";
+import { LockIcon, MailIcon, UserIcon } from "@/components/icons";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { signUp } from "@/lib/actions/auth";
@@ -38,6 +40,17 @@ export default function SignUpForm() {
   const [clientErrors, setClientErrors] =
     useState<FieldErrors<SignUpField> | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  // Adresse envoyée, pour la fenêtre « Vérifie ta boîte mail » : en mémoire React seulement
+  // (ni localStorage ni sessionStorage)
+  const [sentEmail, setSentEmail] = useState("");
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  // Nouvelle réponse du serveur : inscription terminée → la fenêtre s'ouvre
+  // (mise à jour pendant l'affichage, comme le recommande React, plutôt que dans un useEffect)
+  const [seenState, setSeenState] = useState(state);
+  if (state !== seenState) {
+    setSeenState(state);
+    if (state.emailSent) setIsDialogOpen(true);
+  }
 
   // Si le serveur refuse un champ (ex. « Ce pseudo est déjà pris »), le curseur y va
   useEffect(() => {
@@ -60,6 +73,7 @@ export default function SignUpForm() {
     }
 
     setClientErrors(null);
+    setSentEmail(parseSignUpForm(formData).email);
     startTransition(() => formAction(formData));
   }
 
@@ -82,6 +96,7 @@ export default function SignUpForm() {
           placeholder="matteo"
           maxLength={USERNAME_MAX_LENGTH}
           required
+          icon={<UserIcon className="size-5" />}
           hint={`${USERNAME_MIN_LENGTH} à ${USERNAME_MAX_LENGTH} caractères`}
           error={errors.username}
         />
@@ -92,6 +107,7 @@ export default function SignUpForm() {
           autoComplete="email"
           placeholder="matteo@exemple.com"
           required
+          icon={<MailIcon className="size-5" />}
           error={errors.email}
         />
         <Input
@@ -100,6 +116,7 @@ export default function SignUpForm() {
           label="Mot de passe"
           autoComplete="new-password"
           required
+          icon={<LockIcon className="size-5" />}
           hint={`Au moins ${PASSWORD_MIN_LENGTH} caractères`}
           error={errors.password}
         />
@@ -125,6 +142,12 @@ export default function SignUpForm() {
           </Link>
         </p>
       </div>
+
+      <EmailSentDialog
+        open={isDialogOpen}
+        email={sentEmail}
+        onClose={() => setIsDialogOpen(false)}
+      />
     </form>
   );
 }

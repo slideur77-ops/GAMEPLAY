@@ -1,13 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import EmptyState from "@/components/EmptyState";
 import GameCard from "@/components/GameCard";
-import { MinusIcon, MonitorIcon, PlatformIcon, PlusIcon, SearchIcon } from "@/components/icons";
+import { MinusIcon, PlusIcon, SearchIcon } from "@/components/icons";
+import PlatformMenu from "@/components/PlatformMenu";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
-import Select from "@/components/ui/Select";
 import {
   PLATFORM_LABELS,
   STATUS_COLOR_CLASSES,
@@ -15,6 +16,7 @@ import {
   STATUS_LABELS,
 } from "@/lib/constants";
 import {
+  countByPlatform,
   countByStatus,
   filterLibraryGames,
   NO_FILTERS,
@@ -22,17 +24,25 @@ import {
   serializeLibraryFilters,
   writeLibraryFilters,
 } from "@/lib/library-filters";
-import type { LibraryFilters, LibraryGame, Status } from "@/lib/types";
-import { isPlatform } from "@/lib/validation";
+import { revealDelay } from "@/lib/motion";
+import type { LibraryFilters, LibraryGame, Platform, Status } from "@/lib/types";
 
 // Recherche et filtres de la bibliothèque (T7, US-05 et US-06 ; DESIGN.md, Bibliothèque ;
-// maquettes desktop-02, mobile-02 et etat-03). Une jaquette par jeu, même sur plusieurs plateformes.
-// - Tuiles de statut : « Tous » et les 6 statuts, avec le nombre de jeux de toute la bibliothèque
-//   (ces nombres ne changent pas avec la recherche ni la plateforme). Ce sont aussi des filtres.
-//   Le statut d'un jeu est celui de sa plateforme principale.
-// - « Filtrer par nom… » (sans majuscules ni accents) et menu « Plateforme » : un jeu s'affiche
-//   si une de ses plateformes est celle choisie.
-// - Grille de jaquettes filtrée, ou « Aucun jeu trouvé » / « Aucun jeu pour ce filtre ».
+// maquettes desktop-02, mobile-02 et etat-03 ; retouches R5). Une jaquette par jeu, même sur plusieurs
+// plateformes.
+// Une seule barre de filtres (R5) :
+// - « Filtrer par nom… » (sans majuscules ni accents) ;
+// - pastilles de statut compactes : « Tous » et seulement les statuts qui ont des jeux, chacune avec son
+//   nombre de jeux de toute la bibliothèque (ces nombres ne changent pas avec la recherche ni la plateforme).
+//   Le statut choisi reste affiché même s'il passe à 0. Le statut d'un jeu est celui de sa plateforme
+//   principale. Loi de Hick : moins de choix affichés à la fois que les 7 anciennes tuiles.
+// - menu des plateformes fait maison (PlatformMenu) : un jeu s'affiche si une de ses plateformes est
+//   celle choisie.
+// Règle 60-30-10 : seule la pastille choisie est bleue ; recherche et menu actifs ont un contour neutre.
+// Grille de jaquettes filtrée, avec une carte « Ajouter un jeu » en pointillés à la fin ;
+// ou « Aucun jeu trouvé » / « Aucun jeu pour ce filtre ».
+// Les jaquettes apparaissent dans l'ordre de lecture à l'arrivée sur la page seulement (40 ms d'écart,
+// 8 au plus) : quand on change de filtre, la grille change tout de suite.
 //
 // Le filtrage se fait dans le navigateur : la page a déjà chargé toute la liste, donc le résultat
 // est immédiat et Supabase n'est pas rappelé. Les critères sont recopiés dans l'adresse
@@ -45,16 +55,14 @@ import { isPlatform } from "@/lib/validation";
 
 const QUERY_DELAY_MS = 300;
 
-const PLATFORM_OPTIONS = [
-  { value: "", label: "Toutes les plateformes" },
-  ...Object.entries(PLATFORM_LABELS).map(([value, label]) => ({ value, label })),
-];
-
 const SEARCH_INPUT_ID = "library-search";
 
-// Une tuile de statut. Mobile : pastille « En rotation 3 » (la rangée défile) ;
-// desktop : grande tuile avec le nombre en haut. aria-pressed dit si le filtre est appliqué.
-function StatusTile({
+const FOCUS_RING =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text";
+
+// Une pastille de statut compacte : « En rotation 3 ». aria-pressed dit si le filtre est appliqué.
+// Visuel de 36 px, zone à toucher de 44 px (le bouton dépasse la pastille de 4 px en haut et en bas).
+function StatusChip({
   label,
   count,
   status,
@@ -72,13 +80,15 @@ function StatusTile({
       type="button"
       aria-pressed={isActive}
       onClick={onSelect}
-      className={`flex min-h-11 shrink-0 items-center gap-2 rounded-md border px-3.5 text-sm transition-[color,background-color,border-color,scale] duration-150 motion-safe:active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text lg:flex-col-reverse lg:items-start lg:gap-1 lg:rounded-lg lg:px-4 lg:py-3.5 ${
-        isActive
-          ? "border-accent-text bg-accent/25 text-foreground shadow-nav-active"
-          : "border-border bg-surface text-muted-foreground hover:bg-surface-2 hover:text-foreground"
-      }`}
+      className={`group flex min-h-11 shrink-0 items-center rounded-md ${FOCUS_RING}`}
     >
-      <span className="flex items-center gap-1.5 font-medium whitespace-nowrap">
+      <span
+        className={`flex h-9 items-center gap-1.5 rounded-md border px-2 text-sm whitespace-nowrap transition-[color,background-color,border-color,scale] motion-safe:group-active:scale-97 ${
+          isActive
+            ? "border-accent-text bg-accent/20 font-semibold text-foreground"
+            : "border-border bg-surface text-muted-foreground group-hover:border-border-input group-hover:text-foreground"
+        }`}
+      >
         {status && (
           <span
             aria-hidden="true"
@@ -86,15 +96,26 @@ function StatusTile({
           />
         )}
         {label}
-      </span>
-      <span
-        className={`font-mono font-semibold lg:text-figure ${
-          count === 0 ? "text-subtle-foreground" : "text-foreground"
-        }`}
-      >
-        {count}
+        <span className={`font-mono text-xs ${count === 0 ? "text-subtle-foreground" : "text-foreground"}`}>
+          {count}
+        </span>
       </span>
     </button>
+  );
+}
+
+// Carte « Ajouter un jeu » en pointillés, à la fin de la grille : même taille qu'une jaquette
+function AddGameCard({ href }: { href: string }) {
+  return (
+    <Link
+      href={href}
+      className={`group flex aspect-3/4 w-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border-input text-muted-foreground transition-colors hover:border-foreground hover:text-foreground ${FOCUS_RING}`}
+    >
+      <span className="flex size-12 items-center justify-center rounded-full border border-border bg-surface-2 transition-transform group-hover:scale-105">
+        <PlusIcon className="size-5" />
+      </span>
+      <span className="text-sm font-semibold">Ajouter un jeu</span>
+    </Link>
   );
 }
 
@@ -117,6 +138,8 @@ export default function LibraryBrowser({ games }: { games: LibraryGame[] }) {
   // Derniers critères écrits dans l'adresse par cette page, et dernière adresse vue
   const [writtenKey, setWrittenKey] = useState(urlKey);
   const [seenUrlKey, setSeenUrlKey] = useState(urlKey);
+  // Apparition des jaquettes dans l'ordre : seulement à l'arrivée sur la page
+  const [revealGrid, setRevealGrid] = useState(true);
   const queryTimer = useRef<number | undefined>(undefined);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -149,12 +172,14 @@ export default function LibraryBrowser({ games }: { games: LibraryGame[] }) {
   function changeFilters(patch: Partial<LibraryFilters>) {
     const next = { ...filters, ...patch };
     setFilters(next);
+    setRevealGrid(false);
     writeUrl(next);
   }
 
   function changeQuery(query: string) {
     const next = { ...filters, query };
     setFilters(next);
+    setRevealGrid(false);
     window.clearTimeout(queryTimer.current);
     queryTimer.current = window.setTimeout(() => writeUrl(next), QUERY_DELAY_MS);
   }
@@ -167,6 +192,7 @@ export default function LibraryBrowser({ games }: { games: LibraryGame[] }) {
 
   function clearFilters() {
     setFilters(NO_FILTERS);
+    setRevealGrid(false);
     writeUrl(NO_FILTERS);
     searchRef.current?.focus();
   }
@@ -176,7 +202,16 @@ export default function LibraryBrowser({ games }: { games: LibraryGame[] }) {
     changeFilters({ status: status === filters.status ? null : status });
   }
 
-  const counts = countByStatus(games);
+  function selectPlatform(platform: Platform | null) {
+    changeFilters({ platform });
+  }
+
+  const statusCounts = countByStatus(games);
+  const platformCounts = countByPlatform(games);
+  // Seulement les statuts qui ont des jeux, plus le statut choisi (même s'il passe à 0)
+  const visibleStatuses = STATUS_DISPLAY_ORDER.filter(
+    (status) => statusCounts[status] > 0 || status === filters.status,
+  );
   const visibleGames = filterLibraryGames(games, filters);
   const query = filters.query.trim();
   const isFiltered = query !== "" || filters.status !== null || filters.platform !== null;
@@ -188,33 +223,9 @@ export default function LibraryBrowser({ games }: { games: LibraryGame[] }) {
 
   return (
     <>
-      {/* Tuiles de statut : rangée qui défile sur mobile, 7 tuiles sur une ligne à partir de 1024 px */}
-      <div
-        role="group"
-        aria-label="Filtrer par statut"
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] md:-mx-8 md:px-8 lg:mx-0 lg:grid lg:grid-cols-7 lg:gap-3 lg:overflow-visible lg:px-0"
-      >
-        <StatusTile
-          label="Tous"
-          count={games.length}
-          status={null}
-          isActive={filters.status === null}
-          onSelect={() => selectStatus(null)}
-        />
-        {STATUS_DISPLAY_ORDER.map((status) => (
-          <StatusTile
-            key={status}
-            label={STATUS_LABELS[status]}
-            count={counts[status]}
-            status={status}
-            isActive={filters.status === status}
-            onSelect={() => selectStatus(status)}
-          />
-        ))}
-      </div>
-
-      {/* Recherche et plateforme : l'une sous l'autre sur mobile, côte à côte à partir de 768 px */}
-      <div role="search" className="mt-3 mb-6 flex flex-col gap-3 md:flex-row">
+      {/* Une seule barre de filtres : recherche, pastilles de statut, menu des plateformes.
+          Mobile : les unes sous les autres (les pastilles défilent de côté) ; desktop : sur une ligne. */}
+      <div role="search" className="mb-6 flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-3">
         <SearchInput
           id={SEARCH_INPUT_ID}
           inputRef={searchRef}
@@ -224,27 +235,47 @@ export default function LibraryBrowser({ games }: { games: LibraryGame[] }) {
           onChange={(event) => changeQuery(event.target.value)}
           onClear={clearQuery}
           active={query !== ""}
-          className="md:flex-1"
+          className="lg:w-48 lg:shrink-0"
         />
-        <div className="md:w-64">
-          <Select
-            id="library-platform"
-            name="platform"
-            label="Plateforme"
-            labelHidden
-            options={PLATFORM_OPTIONS}
-            value={filters.platform ?? ""}
-            onChange={(event) =>
-              changeFilters({ platform: isPlatform(event.target.value) ? event.target.value : null })
-            }
-            icon={
-              filters.platform ? (
-                <PlatformIcon platform={filters.platform} className="size-4" />
-              ) : (
-                <MonitorIcon className="size-4" />
-              )
-            }
-            active={filters.platform !== null}
+
+        {/* Les pastilles défilent de côté si elles ne tiennent pas ; un fondu à droite le montre
+            (jusqu'à 1280 px : au-delà, les 7 pastilles tiennent sur la ligne) */}
+        <div className="relative -mx-4 md:-mx-8 lg:mx-0 lg:min-w-0 lg:flex-1">
+        <div
+          role="group"
+          aria-label="Filtrer par statut"
+          className="flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] md:px-8 lg:px-1"
+        >
+          <StatusChip
+            label="Tous"
+            count={games.length}
+            status={null}
+            isActive={filters.status === null}
+            onSelect={() => selectStatus(null)}
+          />
+          {visibleStatuses.map((status) => (
+            <StatusChip
+              key={status}
+              label={STATUS_LABELS[status]}
+              count={statusCounts[status]}
+              status={status}
+              isActive={filters.status === status}
+              onSelect={() => selectStatus(status)}
+            />
+          ))}
+        </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-linear-to-l from-background to-transparent xl:hidden"
+          />
+        </div>
+
+        <div className="lg:w-44 lg:shrink-0">
+          <PlatformMenu
+            value={filters.platform}
+            counts={platformCounts}
+            total={games.length}
+            onChange={selectPlatform}
           />
         </div>
       </div>
@@ -283,11 +314,18 @@ export default function LibraryBrowser({ games }: { games: LibraryGame[] }) {
         // Mes jeux en jaquettes, celui qui a reçu une plateforme le plus récemment en premier.
         // 2 colonnes, 3 à partir de 768 px, 4 à partir de 1024 px, 6 à partir de 1280 px (DESIGN.md).
         <ul className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-          {visibleGames.map((game) => (
-            <li key={game.id}>
+          {visibleGames.map((game, index) => (
+            <li
+              key={game.id}
+              className={revealGrid ? "animate-reveal" : undefined}
+              style={revealGrid ? revealDelay(index) : undefined}
+            >
               <GameCard game={game} />
             </li>
           ))}
+          <li>
+            <AddGameCard href={addHref} />
+          </li>
         </ul>
       )}
     </>

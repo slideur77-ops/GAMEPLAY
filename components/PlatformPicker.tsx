@@ -48,7 +48,7 @@ export default function PlatformPicker({
           <label key={platform} className="group relative">
             <input type="radio" name={name} value={platform} className="peer sr-only" />
             <span
-              className={`flex h-16 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border bg-surface-2 px-1 text-center text-xs font-medium text-muted-foreground transition-[color,background-color,border-color,scale] duration-150 hover:text-foreground motion-safe:active:scale-97 peer-checked:border-accent-text peer-checked:bg-accent/30 peer-checked:font-semibold peer-checked:text-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-accent-text ${
+              className={`flex h-16 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border bg-surface-2 px-1 text-center text-xs font-medium text-muted-foreground transition-[color,background-color,border-color,scale] hover:text-foreground motion-safe:active:scale-97 peer-checked:border-accent-text peer-checked:bg-accent/30 peer-checked:font-semibold peer-checked:text-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-accent-text ${
                 error ? "border-danger-text" : "border-border"
               }`}
             >

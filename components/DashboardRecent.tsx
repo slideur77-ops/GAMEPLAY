@@ -56,7 +56,7 @@ export default function DashboardRecent({ games, totalHours, now, className = ""
 
       {games.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
-          <span className="flex size-12 items-center justify-center rounded-lg border border-accent/60 bg-accent-tint text-accent-text shadow-nav-active">
+          <span className="flex size-12 items-center justify-center rounded-lg border border-border bg-surface-2 text-foreground">
             <ClockIcon className="size-6" />
           </span>
           <p className="mt-4 text-base font-semibold text-foreground">Rien de modifié pour l&apos;instant</p>
@@ -179,7 +179,8 @@ function RecentTable({
                   <span className="sr-only"> de ton temps</span>
                 </p>
                 <div aria-hidden="true" className="mt-1.5 h-1 max-w-36 overflow-hidden rounded-full bg-border">
-                  <div className="h-full rounded-full bg-accent-text" style={{ width: `${percent}%` }} />
+                  {/* Petite barre neutre (R5) : la barre bleue est celle du temps de jeu */}
+                  <div className="h-full rounded-full bg-muted-foreground" style={{ width: `${percent}%` }} />
                 </div>
               </td>
               <td className={cell}>

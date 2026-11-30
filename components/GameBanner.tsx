@@ -15,7 +15,7 @@ import type { LibraryEntryDetail } from "@/lib/types";
 // - Date d'ajout de la ligne dans Ma bibliothèque (library_entries.created_at), à l'heure de Paris.
 // - Bloc de chiffres (FigureBlock) : temps de jeu, note, statut. En verre sur le bandeau (desktop),
 //   dans une carte sous le bandeau (mobile). Il montre les valeurs enregistrées.
-// Mobile : le bandeau touche les bords de l'écran et porte le bouton retour (pas d'en-tête de page).
+// Le bandeau touche les bords de la page (mobile et desktop, R5) ; sur mobile il porte le bouton retour.
 // Pas de « part de ton temps » (T8) ni de puce de couleur (Should).
 
 // Cœur Favori : une case à cocher reliée au formulaire de la fiche par l'attribut form.
@@ -53,7 +53,7 @@ export default function GameBanner({ entry, formId }: GameBannerProps) {
     <>
       <section
         aria-labelledby="game-title"
-        className="relative -mx-4 -mt-6 flex min-h-80 flex-col overflow-hidden border-b border-border shadow-cover md:-mx-8 md:-mt-8 lg:mx-0 lg:mt-0 lg:min-h-72 lg:rounded-lg lg:border"
+        className="relative -mx-4 -mt-6 flex min-h-80 flex-col overflow-hidden border-b border-border shadow-cover md:-mx-8 md:-mt-8 lg:mt-0 lg:min-h-96 lg:border-t"
       >
         <GameImage
           game={toImageSource(entry)}
@@ -73,7 +73,8 @@ export default function GameBanner({ entry, formId }: GameBannerProps) {
           className="absolute inset-y-0 left-0 w-3/4 bg-linear-to-r from-background/80 via-background/35 to-transparent"
         />
 
-        <div className="relative flex flex-1 flex-col justify-between gap-6 p-4 lg:p-6">
+        {/* Le bandeau touche les bords ; son contenu s'aligne sur la grille de la fiche (1360 px) */}
+        <div className="relative mx-auto flex w-full max-w-[calc(var(--container-page)+2rem)] flex-1 flex-col justify-between gap-6 p-4 md:max-w-[calc(var(--container-page)+4rem)] md:px-8 lg:py-6">
           <div className="flex items-start justify-between gap-3">
             {/* Mobile : retour rond sur le bandeau (sur desktop, il est dans l'en-tête de page) */}
             <Link
@@ -103,8 +104,16 @@ export default function GameBanner({ entry, formId }: GameBannerProps) {
                 aria-label="Mettre en favori"
                 className="sr-only"
               />
-              <HeartIcon className="size-5 group-has-[:checked]:hidden" />
-              <HeartIcon filled className="hidden size-5 group-has-[:checked]:block" />
+              {/* Les deux cœurs sont superposés : le changement se fait en fondu, avec un léger flou
+                  et une petite échelle (DESIGN.md, Animations), jamais d'un coup. Le cœur plein arrive
+                  avec ease-spring. Moins d'animations demandées : le changement reste, sans mouvement. */}
+              <span className="relative size-5">
+                <HeartIcon className="absolute inset-0 size-5 transition-[opacity,scale,filter] duration-(--duration-base) ease-out group-has-[:checked]:scale-80 group-has-[:checked]:opacity-0 group-has-[:checked]:blur-[3px]" />
+                <HeartIcon
+                  filled
+                  className="absolute inset-0 size-5 scale-80 opacity-0 blur-[3px] transition-[opacity,scale,filter] duration-(--duration-base) ease-spring group-has-[:checked]:scale-100 group-has-[:checked]:opacity-100 group-has-[:checked]:blur-none"
+                />
+              </span>
             </label>
             </div>
           </div>
@@ -112,7 +121,7 @@ export default function GameBanner({ entry, formId }: GameBannerProps) {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
             <div className="min-w-0">
               {/* Puces : au-dessus du nom sur mobile, en haut à gauche du bandeau sur desktop */}
-              <ul className="mb-3 flex flex-wrap gap-2 lg:absolute lg:top-6 lg:left-6 lg:mb-0">
+              <ul className="mb-3 flex flex-wrap gap-2 lg:absolute lg:top-6 lg:left-8 lg:mb-0">
                 <li className={`rounded-sm px-2.5 py-1 text-label font-medium text-foreground ${GLASS_CLASSES}`}>
                   {GENRE_LABELS[entry.genre]}
                 </li>
@@ -140,7 +149,7 @@ export default function GameBanner({ entry, formId }: GameBannerProps) {
         </div>
       </section>
 
-      <div className="mt-4 lg:hidden">
+      <div className="relative mt-4 lg:hidden">
         <FigureBlock figures={figures} variant="card" />
       </div>
     </>

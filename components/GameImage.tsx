@@ -133,7 +133,7 @@ function ImageLayer({
       }}
       data-loaded={loaded ? "" : undefined}
       className={`object-cover opacity-0 transition-opacity ease-out data-loaded:opacity-100 ${
-        slow ? "duration-300" : "duration-200"
+        slow ? "duration-(--duration-slow)" : "duration-(--duration-base)"
       }`}
     />
   );

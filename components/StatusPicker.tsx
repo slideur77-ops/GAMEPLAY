@@ -54,7 +54,7 @@ export default function StatusPicker({
               className="peer sr-only"
             />
             <span
-              className={`flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border bg-surface-2 px-3.5 text-sm font-medium text-muted-foreground transition-[color,background-color,border-color,scale] duration-150 hover:text-foreground motion-safe:active:scale-97 peer-checked:border-accent-text peer-checked:bg-accent/20 peer-checked:font-semibold peer-checked:text-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-accent-text ${
+              className={`flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border bg-surface-2 px-3.5 text-sm font-medium text-muted-foreground transition-[color,background-color,border-color,scale] hover:text-foreground motion-safe:active:scale-97 peer-checked:border-accent-text peer-checked:bg-accent/20 peer-checked:font-semibold peer-checked:text-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-accent-text ${
                 error ? "border-danger-text" : "border-border"
               }`}
             >

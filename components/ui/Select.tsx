@@ -11,7 +11,7 @@ import { FIELD_CLASSES, FieldMessage, LABEL_CLASSES } from "@/components/ui/Fiel
 // Pour les filtres de la bibliothèque (T7) :
 // - labelHidden : libellé lu par les lecteurs d'écran, caché à l'écran ;
 // - icon : petite icône décorative à gauche du choix (ex. le logo de la plateforme choisie) ;
-// - active : contour accent-text quand un filtre est appliqué (maquette etat-03).
+// - active : contour foreground quand un filtre est appliqué (R5 : neutre, pas bleu).
 
 type SelectOption = {
   value: string;
@@ -66,7 +66,7 @@ export default function Select({
           aria-invalid={error ? true : undefined}
           aria-describedby={message ? messageId : undefined}
           data-active={active ? "" : undefined}
-          className={`h-12 appearance-none pr-10 scheme-dark invalid:text-subtle-foreground data-active:border-accent-text ${icon ? "pl-10" : "pl-4"} ${FIELD_CLASSES} ${className}`}
+          className={`h-12 appearance-none pr-10 scheme-dark invalid:text-subtle-foreground data-active:border-foreground ${icon ? "pl-10" : "pl-4"} ${FIELD_CLASSES} ${className}`}
           {...props}
         >
           {placeholder !== undefined && (

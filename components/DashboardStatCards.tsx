@@ -16,15 +16,17 @@ import type { DashboardData } from "@/lib/types";
 // Tous les chiffres viennent de buildDashboard (lib/dashboard.ts). Barres et étoiles sont décoratives
 // (cachées aux lecteurs d'écran) : les nombres sont écrits à côté. La liste des plateformes reste lue.
 
-// Couleurs des parts de la barre des plateformes, de la plus fréquente à la plus rare
+// Couleurs des parts de la barre des plateformes, de la plus fréquente à la plus rare.
+// Des gris (R5, règle 60-30-10) : le bleu reste pour la barre principale du temps de jeu.
+// Les 4 premiers sont tous à 3,6:1 au moins sur surface ; les suivants sont des parts plus rares.
 const PLATFORM_SEGMENT_CLASSES = [
-  "bg-accent",
-  "bg-accent-text",
-  "bg-accent-text/60",
+  "bg-foreground",
   "bg-muted-foreground",
-  "bg-muted-foreground/70",
-  "bg-muted-foreground/50",
-  "bg-muted-foreground/30",
+  "bg-subtle-foreground",
+  "bg-border-input",
+  "bg-border-input/70",
+  "bg-border-input/50",
+  "bg-border-input/30",
 ];
 
 // Nombre de barres du mini-graphique « Temps de jeu » (les 6 jeux les plus joués)

@@ -9,7 +9,8 @@ import type { ActionState, Theme } from "@/lib/types";
 
 // Bouton qui ouvre la fenêtre de confirmation de suppression (maquette etat-07), sur la fiche.
 // Deux formes :
-// - "button" : « Supprimer » avec la poubelle, dans la carte « Supprimer ce jeu » (desktop) ;
+// - "link" : lien discret « Supprimer ce jeu » en danger-text, en bas de « Mon avancement » (desktop, R5 :
+//   il remplace la grande carte rouge) ; 44 px de haut pour le toucher ;
 // - "icon" : la poubelle seule, dans la barre d'action fixe en bas de la fiche (mobile).
 // Rien n'est envoyé tant que « Supprimer » n'est pas confirmé dans la fenêtre.
 // Une fois supprimé, l'action renvoie vers /library.
@@ -19,7 +20,7 @@ type DeleteGameButtonProps = {
   gameName: string;
   platformLabel: string;
   theme: Theme;
-  variant: "button" | "icon";
+  variant: "link" | "icon";
 };
 
 const initialState: ActionState = {};
@@ -47,10 +48,14 @@ export default function DeleteGameButton({
           <TrashIcon className="size-5" />
         </Button>
       ) : (
-        <Button variant="danger-ghost" onClick={() => setIsOpen(true)} className="shrink-0">
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="-ml-1 inline-flex min-h-11 items-center gap-2 rounded-md px-1 text-sm font-medium text-danger-text underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
+        >
           <TrashIcon className="size-4" />
-          Supprimer
-        </Button>
+          Supprimer ce jeu
+        </button>
       )}
 
       <ConfirmDialog

@@ -11,6 +11,8 @@ import {
   type ReactNode,
 } from "react";
 import AddGameImageField from "@/components/AddGameImageField";
+import AddGamePreview, { type AddGamePreviewValues } from "@/components/AddGamePreview";
+import GameImage from "@/components/GameImage";
 import { PlusIcon } from "@/components/icons";
 import PlatformPicker from "@/components/PlatformPicker";
 import StatusPicker from "@/components/StatusPicker";
@@ -18,21 +20,37 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import { addGame } from "@/lib/actions/library";
-import { GAME_NAME_MAX_LENGTH, GENRE_LABELS } from "@/lib/constants";
-import type { AddGameField, FieldErrors, FormState, Genre, Status } from "@/lib/types";
+import { DEFAULT_THEME, GAME_NAME_MAX_LENGTH, GENRE_LABELS } from "@/lib/constants";
+import type {
+  AddGameField,
+  FieldErrors,
+  FormState,
+  GameImageFields,
+  Genre,
+  Status,
+} from "@/lib/types";
 import {
   ADD_GAME_FIELDS,
   firstInvalidField,
+  isGenre,
+  isPlatform,
+  isStatus,
   parseAddGameForm,
   validateAddGame,
 } from "@/lib/validation";
 
-// Formulaire d'ajout d'un jeu (DESIGN.md, Ajouter un jeu ; maquettes desktop-04 et mobile-04) :
-// 3 étapes numérotées dans une carte : le jeu (nom, genre), où tu y joues (tuiles des plateformes),
-// ton avancement (pastilles de statut). Mêmes champs, mêmes règles et mêmes messages qu'avant.
-// Pas d'étape « Apparence » ni d'aperçu de la carte (Should) ; pas d'heures ni de note à l'ajout.
-// Mobile : le bouton reste fixé en bas de l'écran (la barre du bas est masquée sur l'ajout).
-// T6 : si le jeu est déjà dans ma bibliothèque, seule la plateforme est ajoutée (aide sous le nom).
+// Formulaire d'ajout d'un jeu (DESIGN.md, Ajouter un jeu ; maquettes desktop-04 et mobile-04 ;
+// refait en R5). Mêmes champs, mêmes règles et mêmes messages qu'avant.
+// - Deux colonnes à partir de 1024 px : à gauche la carte en 3 étapes (ton jeu avec le nom, le genre
+//   et l'image trouvée sur Steam ou un lien collé ; où tu y joues ; ton avancement), le bouton juste
+//   sous la dernière étape (loi de Fitts) ; à droite un aperçu vivant de la jaquette qui reste visible
+//   au défilement.
+// - Fond de la page : la jaquette choisie, très floutée et assombrie ; elle change en fondu croisé.
+//   Sans image : un halo discret.
+// - Mobile : une colonne, l'aperçu en petit en haut, le bouton fixé en bas de l'écran (zone du pouce ;
+//   la barre du bas est masquée sur l'ajout).
+// Pas d'heures ni de note à l'ajout. T6 : si le jeu est déjà dans ma bibliothèque, seule la plateforme
+// est ajoutée (aide sous le nom), et son image n'est remplacée que si j'en ai choisi une.
 // defaultName et defaultGenre préremplissent le nom et le genre, par exemple depuis
 // « Ajouter une plateforme » sur la fiche d'un jeu (/library/new?name=…&genre=…).
 
@@ -42,6 +60,7 @@ const initialState: FormState<AddGameField> = { fieldErrors: {} };
 // Plateforme et genre ne sont pas choisis au départ : on les choisit soi-même.
 const DEFAULT_STATUS: Status = "to_play";
 const CHOOSE = "Choisir…";
+const NO_IMAGE: GameImageFields = { steamAppId: null, imageUrl: null };
 
 // Les genres de lib/constants.ts, dans l'ordre de PROJECT.md, en choix de menu
 const GENRE_OPTIONS = Object.entries(GENRE_LABELS).map(([value, label]) => ({ value, label }));
@@ -63,7 +82,7 @@ function focusField(form: HTMLFormElement | null, name: string) {
   }
 }
 
-// Une étape numérotée : son titre (h2, lu « Étape 1 : Le jeu ») et ses champs.
+// Une étape numérotée : son titre (h2, lu « Étape 1 : Ton jeu ») et ses champs.
 // Sur desktop, les champs sont alignés sur le titre, à droite du numéro.
 function Step({
   number,
@@ -104,12 +123,34 @@ export default function AddGameForm({ defaultName = "", defaultGenre }: AddGameF
   const [clientErrors, setClientErrors] =
     useState<FieldErrors<AddGameField> | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  // Ce que montre l'aperçu, mis à jour à chaque saisie
+  const [preview, setPreview] = useState<AddGamePreviewValues>({
+    name: defaultName,
+    genre: defaultGenre ?? null,
+    platform: null,
+    status: DEFAULT_STATUS,
+    image: NO_IMAGE,
+  });
 
   // Si le serveur refuse un champ (ex. « Déjà dans ta bibliothèque »), le curseur y va
   useEffect(() => {
     const field = firstInvalidField(ADD_GAME_FIELDS, state.fieldErrors);
     if (field) focusField(formRef.current, field);
   }, [state]);
+
+  // Un champ a changé : l'aperçu suit (nom, genre, plateforme, statut)
+  function updatePreview() {
+    const form = formRef.current;
+    if (!form) return;
+    const values = parseAddGameForm(new FormData(form));
+    setPreview((current) => ({
+      ...current,
+      name: values.name,
+      genre: isGenre(values.genre) ? values.genre : null,
+      platform: isPlatform(values.platform) ? values.platform : null,
+      status: isStatus(values.status) ? values.status : current.status,
+    }));
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     // On envoie nous-mêmes le formulaire : ce que tu as saisi reste dans les champs en cas d'erreur
@@ -138,81 +179,116 @@ export default function AddGameForm({ defaultName = "", defaultGenre }: AddGameF
   // Pendant l'envoi, les anciennes erreurs du serveur sont cachées
   const errors = clientErrors ?? (pending ? {} : state.fieldErrors);
   const formError = clientErrors || pending ? undefined : state.formError;
+  const hasImage = preview.image.steamAppId !== null || preview.image.imageUrl !== null;
 
   return (
-    <form
-      ref={formRef}
-      noValidate
-      onSubmit={handleSubmit}
-      className="flex w-full max-w-4xl flex-col"
-    >
-      <div className="flex flex-col gap-8 rounded-lg border border-border bg-surface p-4 shadow-card lg:p-7">
-        <Step number={1} title="Le jeu">
-          {/* Nom et genre côte à côte sur desktop, comme sur la maquette */}
-          <div className="grid gap-5 lg:grid-cols-3">
-            <div className="lg:col-span-2">
-              <Input
-                name="name"
-                label="Nom du jeu"
-                placeholder="Ex. Hollow Knight"
-                autoComplete="off"
-                maxLength={GAME_NAME_MAX_LENGTH}
-                defaultValue={defaultName}
+    <>
+      {/* Fond de la page : la jaquette choisie, très floutée et assombrie (décoratif).
+          Sans image : un halo discret. Fixé derrière tout le contenu. */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        {hasImage ? (
+          <GameImage
+            game={{ name: preview.name, theme: DEFAULT_THEME, ...preview.image }}
+            decorative
+            crossfade
+            sizes="100vw"
+            className="absolute -inset-16 scale-110 blur-3xl"
+          />
+        ) : (
+          <div className="absolute inset-0 bg-radial-[at_70%_0%] from-accent-tint to-transparent to-60%" />
+        )}
+        <div className="absolute inset-0 bg-background/75" />
+      </div>
+
+      <form
+        ref={formRef}
+        noValidate
+        onSubmit={handleSubmit}
+        onChange={updatePreview}
+        className="grid w-full grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]"
+      >
+        {/* Mobile : l'aperçu en petit, en haut */}
+        <div className="lg:hidden">
+          <AddGamePreview values={preview} variant="compact" />
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-8 rounded-lg border border-border bg-surface/95 p-4 shadow-card lg:p-7">
+          <Step number={1} title="Ton jeu">
+            {/* Nom et genre côte à côte sur desktop, comme sur la maquette */}
+            <div className="grid gap-5 lg:grid-cols-3">
+              <div className="lg:col-span-2">
+                <Input
+                  name="name"
+                  label="Nom du jeu"
+                  placeholder="Ex. Hollow Knight"
+                  autoComplete="off"
+                  maxLength={GAME_NAME_MAX_LENGTH}
+                  defaultValue={defaultName}
+                  required
+                  hint="Si ce jeu est déjà dans ta bibliothèque, seule la plateforme est ajoutée."
+                  error={errors.name}
+                />
+              </div>
+              <Select
+                name="genre"
+                label="Genre"
+                options={GENRE_OPTIONS}
+                placeholder={CHOOSE}
+                defaultValue={defaultGenre ?? ""}
                 required
-                hint="Si ce jeu est déjà dans ta bibliothèque, seule la plateforme est ajoutée."
-                error={errors.name}
+                error={errors.genre}
               />
             </div>
-            <Select
-              name="genre"
-              label="Genre"
-              options={GENRE_OPTIONS}
-              placeholder={CHOOSE}
-              defaultValue={defaultGenre ?? ""}
-              required
-              error={errors.genre}
+            <div className="mt-5">
+              <AddGameImageField
+                getQuery={readName}
+                error={errors.image}
+                onChange={(image) => setPreview((current) => ({ ...current, image }))}
+              />
+            </div>
+          </Step>
+
+          <Step number={2} title="Où tu y joues">
+            <PlatformPicker name="platform" legend="Plateforme" legendHidden error={errors.platform} />
+          </Step>
+
+          <Step number={3} title="Ton avancement">
+            <StatusPicker
+              name="status"
+              legend="Statut"
+              legendHidden
+              defaultValue={DEFAULT_STATUS}
+              error={errors.status}
             />
-          </div>
-          <div className="mt-5">
-            <AddGameImageField getQuery={readName} error={errors.image} />
-          </div>
-        </Step>
+          </Step>
 
-        <Step number={2} title="Où tu y joues">
-          <PlatformPicker name="platform" legend="Plateforme" legendHidden error={errors.platform} />
-        </Step>
-
-        <Step number={3} title="Ton avancement">
-          <StatusPicker
-            name="status"
-            legend="Statut"
-            legendHidden
-            defaultValue={DEFAULT_STATUS}
-            error={errors.status}
-          />
-        </Step>
-
-        {/* Mobile : barre fixée en bas de l'écran. Desktop : en bas de la carte, avec « Annuler ». */}
-        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface/90 px-4 pt-3 pb-4 backdrop-blur-md lg:static lg:z-auto lg:bg-transparent lg:px-0 lg:pt-6 lg:pb-0 lg:backdrop-blur-none">
-          <div className="mx-auto flex max-w-form flex-col gap-3 lg:mx-0 lg:max-w-none lg:flex-row lg:items-center lg:gap-4">
-            {formError && (
-              <p role="alert" className="text-center text-sm text-danger-text lg:order-last lg:text-left">
-                {formError}
-              </p>
-            )}
-            <Button type="submit" disabled={pending} className="min-h-12 w-full lg:w-auto lg:px-6">
-              <PlusIcon className="size-4" />
-              {pending ? "Enregistrement…" : "Ajouter à ma bibliothèque"}
-            </Button>
-            <Link
-              href="/library"
-              className="hidden min-h-11 items-center rounded-md px-4 text-sm font-semibold text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent-text lg:inline-flex"
-            >
-              Annuler
-            </Link>
+          {/* Mobile : barre fixée en bas de l'écran. Desktop : juste sous la dernière étape, avec « Annuler ». */}
+          <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface/90 px-4 pt-3 pb-4 backdrop-blur-md lg:static lg:z-auto lg:-mt-2 lg:border-0 lg:bg-transparent lg:p-0 lg:pl-10 lg:backdrop-blur-none">
+            <div className="mx-auto flex max-w-form flex-col gap-3 lg:mx-0 lg:max-w-none lg:flex-row lg:items-center lg:gap-4">
+              {formError && (
+                <p role="alert" className="text-center text-sm text-danger-text lg:order-last lg:text-left">
+                  {formError}
+                </p>
+              )}
+              <Button type="submit" disabled={pending} className="min-h-12 w-full lg:w-auto lg:px-6">
+                <PlusIcon className="size-4" />
+                {pending ? "Enregistrement…" : "Ajouter à ma bibliothèque"}
+              </Button>
+              <Link
+                href="/library"
+                className="hidden min-h-11 items-center rounded-md px-4 text-sm font-semibold text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent-text lg:inline-flex"
+              >
+                Annuler
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
-    </form>
+
+        {/* Desktop : l'aperçu reste visible au défilement */}
+        <aside className="hidden lg:sticky lg:top-8 lg:block">
+          <AddGamePreview values={preview} variant="card" />
+        </aside>
+      </form>
+    </>
   );
 }

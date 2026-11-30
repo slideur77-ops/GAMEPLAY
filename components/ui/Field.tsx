@@ -11,7 +11,7 @@ export const LABEL_CLASSES = "text-label font-medium text-muted-foreground";
 // - Erreur (aria-invalid) : contour danger-text, et halo rouge quand le champ a le focus.
 // Le texte tapé reste en 16 px : en dessous, l'iPhone zoome sur le champ quand on le touche.
 export const FIELD_CLASSES =
-  "w-full rounded-md border border-border-input bg-surface-2 text-base text-foreground placeholder:text-subtle-foreground transition-[border-color,box-shadow] duration-150 focus-visible:border-accent-text focus-visible:ring-4 focus-visible:ring-accent/35 focus-visible:outline-hidden aria-invalid:border-danger-text aria-invalid:focus-visible:border-danger-text aria-invalid:focus-visible:ring-danger-text/25";
+  "w-full rounded-md border border-border-input bg-surface-2 text-base text-foreground placeholder:text-subtle-foreground transition-[border-color,box-shadow] focus-visible:border-accent-text focus-visible:ring-4 focus-visible:ring-accent/35 focus-visible:outline-hidden aria-invalid:border-danger-text aria-invalid:focus-visible:border-danger-text aria-invalid:focus-visible:ring-danger-text/25";
 
 type FieldMessageProps = {
   // Identifiant du message : le champ le cite dans aria-describedby

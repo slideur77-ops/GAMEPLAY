@@ -38,12 +38,12 @@ export default function GameLoading() {
         </div>
 
         <div aria-hidden="true">
-          {/* Bandeau : touche les bords de l'écran sur mobile, comme la fiche */}
-          <div className="skeleton -mx-4 -mt-6 min-h-80 md:-mx-8 md:-mt-8 lg:mx-0 lg:mt-0 lg:min-h-72 lg:rounded-lg" />
+          {/* Bandeau : touche les bords de la page, comme la fiche (R5) */}
+          <div className="skeleton -mx-4 -mt-6 min-h-80 md:-mx-8 md:-mt-8 lg:mt-0 lg:min-h-96 lg:mx-[calc(-1*max(2rem,(100vw_-_94rem)/2_+_2rem))]" />
           {/* Bloc de chiffres sous le bandeau (mobile) */}
           <div className="skeleton mt-4 h-18 rounded-lg lg:hidden" />
 
-          <div className="mt-4 grid items-start gap-4 lg:grid-cols-3">
+          <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-3 lg:gap-6">
             {/* Mon avancement : titre, pastilles de statut, heures et note, avis */}
             <div className="flex flex-col gap-6 rounded-lg border border-border bg-surface p-4 lg:col-span-2 lg:p-6">
               <div className="flex h-7 items-center">
@@ -73,7 +73,7 @@ export default function GameLoading() {
               </div>
             </div>
 
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4 lg:gap-6">
               {/* Mes plateformes : titre et nombre, une plateforme, « Ajouter une plateforme » */}
               <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5">
                 <div className="flex h-6 items-center justify-between">
@@ -84,8 +84,13 @@ export default function GameLoading() {
                 <div className="skeleton h-11 w-full rounded-md" />
               </div>
 
-              {/* Supprimer ce jeu (desktop) */}
-              <div className="hidden h-24 rounded-lg border border-border bg-surface lg:block" />
+              {/* Infos : remplit le reste de la colonne */}
+              <div className="flex flex-1 flex-col gap-3 rounded-lg border border-border bg-surface p-5">
+                <span className={`h-4 w-16 ${BAR}`} />
+                {["w-24", "w-20", "w-28", "w-28"].map((width, index) => (
+                  <span key={index} className={`h-3.5 ${width} ${BAR}`} />
+                ))}
+              </div>
             </div>
           </div>
         </div>

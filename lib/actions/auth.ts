@@ -19,9 +19,9 @@ const GENERIC_ERROR = "Une erreur est survenue. Réessaie dans un instant.";
 const RATE_LIMIT_ERROR = "Trop de tentatives. Réessaie dans quelques minutes.";
 
 // Fin d'inscription, la même réponse que l'email soit nouveau ou déjà inscrit (audit de sécurité) :
-// l'écran ne doit jamais révéler si une adresse a un compte.
-const SIGN_UP_DONE =
-  "Presque fini : ouvre l'email de confirmation envoyé à cette adresse, puis connecte-toi. Si tu as déjà un compte, connecte-toi directement.";
+// l'écran ne doit jamais révéler si une adresse a un compte. Depuis R5, ce n'est plus un message
+// (qui s'affichait en rouge comme une erreur) : le formulaire ouvre la fenêtre « Vérifie ta boîte mail ».
+const SIGN_UP_DONE: FormState<SignUpField> = { fieldErrors: {}, emailSent: true };
 
 // Message renvoyé par Supabase quand le déclencheur refuse de créer le profil
 // (voir supabase/migrations/20261125210555_auth_profiles.sql). Les champs ont déjà été vérifiés
@@ -47,7 +47,7 @@ function signUpErrorState(error: AuthError): FormState<SignUpField> {
   }
   // Email déjà inscrit : même message qu'une inscription réussie, pour ne pas le révéler
   if (error.code === "user_already_exists" || error.code === "email_exists") {
-    return { fieldErrors: {}, formError: SIGN_UP_DONE };
+    return SIGN_UP_DONE;
   }
   if (error.code === "email_address_invalid") {
     return { fieldErrors: { email: "Cet email n'est pas valide" } };
@@ -100,7 +100,7 @@ export async function signUp(
   // Sans session : la confirmation d'email est active dans Supabase. Avec la confirmation active,
   // Supabase répond aussi sans session (et sans erreur) quand l'email est déjà inscrit : même message.
   if (!data.session) {
-    return { fieldErrors: {}, formError: SIGN_UP_DONE };
+    return SIGN_UP_DONE;
   }
 
   // En dehors de tout try/catch : redirect() fonctionne en lançant une erreur spéciale

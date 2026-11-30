@@ -5,7 +5,7 @@ import { FIELD_CLASSES } from "@/components/ui/Field";
 // Champ de recherche (DESIGN.md, barre de recherche : rayon md) : loupe à gauche, croix pour effacer à droite.
 // Utilisé par la barre de l'en-tête (« Rechercher un jeu… ») et par la bibliothèque (« Filtrer par nom… »).
 // - Le libellé est lu par les lecteurs d'écran mais caché à l'écran : la loupe et le texte d'exemple suffisent.
-// - active : contour accent-text quand une recherche est en cours (maquette etat-03).
+// - active : contour foreground quand une recherche est en cours (R5 : neutre, le bleu reste au statut choisi).
 // - onClear : affiche la croix « Effacer la recherche » quand le champ n'est pas vide (champ contrôlé, value).
 // 48 px de haut, comme les autres champs (Select à côté dans la bibliothèque). La croix native du
 // navigateur est masquée.
@@ -43,7 +43,7 @@ export default function SearchInput({
         value={value}
         autoComplete="off"
         data-active={active ? "" : undefined}
-        className={`h-12 pr-12 pl-10 ${FIELD_CLASSES} data-active:border-accent-text [&::-webkit-search-cancel-button]:appearance-none`}
+        className={`h-12 pr-12 pl-10 ${FIELD_CLASSES} data-active:border-foreground [&::-webkit-search-cancel-button]:appearance-none`}
         {...props}
       />
       {showClear && (

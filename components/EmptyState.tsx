@@ -2,8 +2,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { buttonClassName } from "@/components/ui/Button";
 
-// EmptyState de DESIGN.md (États, Vide ; maquettes etat-02 et etat-03) : l'icône dans un carré bleu,
-// un titre, une phrase et un bouton d'action, dans un panneau bordé avec un léger halo bleu.
+// EmptyState de DESIGN.md (États, Vide ; maquettes etat-02 et etat-03) : l'icône dans un carré neutre,
+// un titre, une phrase et un bouton d'action, dans un panneau bordé. Pas de halo ni de carré bleu (R5,
+// règle 60-30-10) : le bouton principal est le seul élément bleu.
 // Il prend toute la hauteur libre de la page et se centre dedans.
 // Le bouton est un lien, puisqu'il change de page. L'icône (environ 28 px) vient du parent.
 // T7 (« Aucun jeu pour ce filtre ») : un bouton secondaire facultatif avant le bouton principal
@@ -31,11 +32,7 @@ export default function EmptyState({
 }: EmptyStateProps) {
   return (
     <section className="relative isolate flex flex-1 flex-col items-center justify-center overflow-hidden rounded-lg border border-border px-6 py-16 text-center">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-radial from-accent/15 to-transparent to-60%"
-      />
-      <span className="flex size-16 items-center justify-center rounded-lg border border-accent/60 bg-accent-tint text-accent-text shadow-nav-active">
+      <span className="flex size-16 items-center justify-center rounded-lg border border-border bg-surface-2 text-foreground">
         {icon}
       </span>
       <div role="status">

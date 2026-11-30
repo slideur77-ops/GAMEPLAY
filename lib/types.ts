@@ -195,6 +195,8 @@ export type FieldErrors<Field extends string> = Partial<Record<Field, string>>;
 export type FormState<Field extends string> = {
   fieldErrors: FieldErrors<Field>;
   formError?: string;
+  // Inscription terminée, email de confirmation envoyé (R5) : la fenêtre « Vérifie ta boîte mail » s'ouvre
+  emailSent?: boolean;
 };
 
 // Réponse d'une Server Action sans champ à remplir (ex. la suppression) : une erreur générale seulement

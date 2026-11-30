@@ -2,6 +2,7 @@ import type { ComponentProps } from "react";
 
 // Button de DESIGN.md, avec ses cinq variantes :
 // - primary : l'action principale de l'écran (fond accent, léger halo accent sous le bouton) ;
+//   plus sombre au survol (accent-hover) et pressé (accent-active), jamais plus clair (R5) ;
 // - secondary : une action secondaire (fond surface-2, contour border) ;
 // - ghost : une petite action sans fond, en accent-text (ex. « Effacer » la note) ;
 // - destructive : confirmer une suppression (fond danger, texte on-danger) ;
@@ -9,7 +10,7 @@ import type { ComponentProps } from "react";
 type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive" | "danger-ghost";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: "bg-accent text-on-accent shadow-button hover:bg-accent/90",
+  primary: "bg-accent text-on-accent shadow-button hover:bg-accent-hover active:bg-accent-active",
   secondary:
     "border border-border bg-surface-2 text-foreground hover:border-border-input",
   ghost: "text-accent-text hover:bg-surface-2",
@@ -24,7 +25,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 // - au clic, léger enfoncement (scale 0,97), seulement si le système accepte les animations ;
 // - focus clavier : contour de 2 px en accent-text, décalé de 3 px (DESIGN.md, Accessibilité).
 export function buttonClassName(variant: ButtonVariant = "primary", className = "") {
-  return `inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-3 text-sm font-semibold transition-[color,background-color,border-color,transform] duration-150 motion-safe:active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent-text disabled:cursor-not-allowed disabled:opacity-60 ${VARIANT_CLASSES[variant]} ${className}`;
+  return `inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-3 text-sm font-semibold transition-[color,background-color,border-color,transform] motion-safe:active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent-text disabled:cursor-not-allowed disabled:opacity-60 ${VARIANT_CLASSES[variant]} ${className}`;
 }
 
 // ComponentProps<"button"> : tous les attributs d'un bouton, et aussi ref

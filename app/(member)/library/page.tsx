@@ -56,7 +56,7 @@ function LibraryContent({ games }: { games: LibraryGame[] | null }) {
     );
   }
 
-  // Succès : tuiles de statut, recherche, filtre plateforme et jaquettes (T7).
+  // Succès : barre de filtres (recherche, pastilles de statut, menu des plateformes) et jaquettes (T7, R5).
   // Les critères sont lus dans l'adresse (/library?q=…&status=…&platform=…) par LibraryBrowser.
   return <LibraryBrowser games={games} />;
 }

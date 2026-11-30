@@ -1,5 +1,10 @@
-import { GAME_NAME_MAX_LENGTH, LIBRARY_SEARCH_PARAMS, STATUS_LABELS } from "@/lib/constants";
-import type { LibraryFilters, LibraryGame, Status } from "@/lib/types";
+import {
+  GAME_NAME_MAX_LENGTH,
+  LIBRARY_SEARCH_PARAMS,
+  PLATFORM_LABELS,
+  STATUS_LABELS,
+} from "@/lib/constants";
+import type { LibraryFilters, LibraryGame, Platform, Status } from "@/lib/types";
 import { isPlatform, isStatus } from "@/lib/validation";
 
 // Recherche et filtres de la bibliothèque (T7, US-05 et US-06).
@@ -74,6 +79,21 @@ export function filterLibraryGames(games: LibraryGame[], filters: LibraryFilters
 // Nombre de jeux par statut (tuiles de la bibliothèque et carte « Statuts » du tableau de bord) :
 // chaque jeu compte une fois, avec le statut de sa plateforme principale.
 // Calculé une seule fois ici, pour que les chiffres concordent partout (DESIGN.md).
+// Nombre de jeux par plateforme, pour le menu des plateformes de la bibliothèque (R5).
+// Un jeu sur 2 plateformes compte dans les 2, comme le filtre (une de ses plateformes suffit).
+export function countByPlatform(games: { platforms: Platform[] }[]): Record<Platform, number> {
+  const counts = Object.fromEntries(
+    Object.keys(PLATFORM_LABELS).map((platform) => [platform, 0]),
+  ) as Record<Platform, number>;
+
+  for (const game of games) {
+    for (const platform of game.platforms) {
+      counts[platform] += 1;
+    }
+  }
+  return counts;
+}
+
 export function countByStatus(entries: { status: Status }[]): Record<Status, number> {
   const counts = Object.fromEntries(
     Object.keys(STATUS_LABELS).map((status) => [status, 0]),

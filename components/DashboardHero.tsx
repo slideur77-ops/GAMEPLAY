@@ -83,7 +83,8 @@ export default function DashboardHero({ gameCount, mostPlayed, className = "" }:
   );
 }
 
-// Bandeau sans jeu à montrer : carte pleine avec un halo bleu, un texte à gauche et,
+// Bandeau sans jeu à montrer : carte pleine neutre (R5 : ni halo ni carré bleu, le seul bleu est le bouton),
+// un texte à gauche et,
 // à partir de 768 px, un grand visuel décoratif à droite (le symbole GAMEPLAY ou une horloge)
 function HeroMessage({
   className,
@@ -107,13 +108,9 @@ function HeroMessage({
       aria-labelledby={TITLE_ID}
       className={`relative isolate flex min-h-72 items-center overflow-hidden rounded-lg border border-border bg-surface shadow-card ${className}`}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-radial-[at_85%_40%] from-accent/25 to-transparent to-60%"
-      />
       <div className="flex flex-1 items-center justify-between gap-8 p-6 lg:px-10">
         <div className="max-w-xl">
-          <p className="inline-flex rounded-sm border border-accent/60 bg-accent-tint px-2.5 py-1 text-label font-medium text-foreground">
+          <p className="inline-flex rounded-sm border border-border bg-surface-2 px-2.5 py-1 text-label font-medium text-foreground">
             {badge}
           </p>
           <h2 id={TITLE_ID} className="mt-4 text-display font-extrabold text-foreground">
@@ -128,7 +125,7 @@ function HeroMessage({
 
         <div
           aria-hidden="true"
-          className="mr-2 hidden size-44 shrink-0 rotate-6 items-center justify-center rounded-lg border border-accent/60 bg-accent-tint text-accent-text shadow-nav-active md:flex lg:size-52"
+          className="mr-2 hidden size-44 shrink-0 rotate-6 items-center justify-center rounded-lg border border-border bg-surface-2 text-foreground md:flex lg:size-52"
         >
           {visual}
         </div>
