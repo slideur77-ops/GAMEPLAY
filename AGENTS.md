@@ -1,7 +1,7 @@
 # AGENTS.md — GAMEPLAY
 
 ## Contexte à lire
-Lis PROJECT.md (ce qu'on construit, jusqu'où) et DESIGN.md (à quoi ça ressemble) avant toute tâche. Avant tout ticket qui touche aux données, lis data-model.md (tableaux, liens, règles d'accès). Suis l'ordre des tickets de BUILD-PLAN.md. Lis aussi le fichier de la tâche en cours dans le dossier `taches/` quand il y en a un. Lis les 3 dernières entrées d'AI-LOG.md pour savoir où en est le projet : les décisions durables sont déjà dans PROJECT.md, DESIGN.md et data-model.md.
+Lis PROJECT.md (ce qu'on construit, jusqu'où) avant toute tâche. Dans DESIGN.md (à quoi ça ressemble), lis « Principes » et « Tokens », puis seulement les sections citées par la tâche. Avant tout ticket qui touche aux données, lis data-model.md (tableaux, liens, règles d'accès). Suis l'ordre des tickets de BUILD-PLAN.md. Lis aussi le fichier de la tâche en cours dans le dossier `taches/` quand il y en a un. Lis seulement la fin d'AI-LOG.md (les 60 dernières lignes : les entrées récentes sont en bas) pour savoir où en est le projet : les décisions durables sont déjà dans PROJECT.md, DESIGN.md et data-model.md.
 
 Le code est en anglais (fichiers, composants, variables, tables). Tout ce qui s'affiche à l'écran est en français. Tes réponses, plans et explications sont en français.
 
@@ -46,7 +46,7 @@ Le code est en anglais (fichiers, composants, variables, tables). Tout ce qui s'
 2. Travailler sur une branche `feature/...` ou `fix/...` : une story par branche (`git switch -c`).
 3. Proposer un plan numéroté (fichiers créés ou modifiés, rôle de chacun) et attendre mon « ok » avant de coder.
 4. Faire uniquement le plan validé. Si quelque chose doit changer, s'arrêter et me demander.
-5. Lancer `npm run lint` puis `npm run build` et me montrer le résultat.
+5. Lancer `npm run lint` puis `npm run build` et me montrer le résultat. Pour une sortie longue, garder seulement la fin (`2>&1 | tail -30`) ; recopier les erreurs en entier.
 6. Lister les fichiers modifiés et vérifier chaque critère de fin ou d'acceptation.
 7. M'expliquer simplement ce qui a été fait et pourquoi.
 8. Me proposer l'entrée AI-LOG.md et un message de commit court (`feat: …`, `fix: …`, `docs: …`, `style: …`, `refactor: …`).

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>Confirme ton email · GAMEPLAY</title>
+</head>
+<body style="margin:0; padding:0; background-color:#05060A;">
+<!-- Texte d'aperçu dans la boîte de réception -->
+<div style="display:none; max-height:0; overflow:hidden; mso-hide:all;">Un clic pour activer ton compte GAMEPLAY et retrouver tous tes jeux dans une seule liste.</div>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#05060A;">
+  <tr>
+    <td align="center" style="padding:40px 16px;">
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
+
+        <!-- Logo (texte, les SVG ne s'affichent pas dans Gmail) -->
+        <tr>
+          <td align="left" style="padding:0 4px 24px; font-family:Arial, Helvetica, sans-serif; font-size:18px; font-weight:800; letter-spacing:4px; color:#F4F6FB;">
+            <span style="color:#60A5FA;">&#9654;</span>&nbsp;GAMEPLAY
+          </td>
+        </tr>
+
+        <!-- Carte -->
+        <tr>
+          <td style="background-color:#0E1119; border:1px solid #1F2430; border-radius:14px; padding:36px 32px;">
+
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td style="padding-bottom:20px;">
+                  <div style="width:52px; height:52px; line-height:52px; text-align:center; border-radius:12px; background-color:#0B1A3A; border:1px solid #1D3A70; font-size:24px;">&#9993;</div>
+                </td>
+              </tr>
+              <tr>
+                <td style="font-family:Arial, Helvetica, sans-serif; font-size:24px; line-height:30px; font-weight:700; color:#F4F6FB; padding-bottom:12px;">
+                  Confirme ton email
+                </td>
+              </tr>
+              <tr>
+                <td style="font-family:Arial, Helvetica, sans-serif; font-size:15px; line-height:24px; color:#9AA3B5; padding-bottom:28px;">
+                  Bienvenue sur GAMEPLAY&nbsp;! Clique sur le bouton pour activer ton compte, puis connecte-toi pour retrouver tous tes jeux, toutes plateformes, dans une seule liste.
+                </td>
+              </tr>
+
+              <!-- Bouton -->
+              <tr>
+                <td align="left" style="padding-bottom:28px;">
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td align="center" bgcolor="#2563EB" style="border-radius:10px;">
+                        <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block; padding:14px 28px; font-family:Arial, Helvetica, sans-serif; font-size:15px; font-weight:700; color:#FFFFFF; text-decoration:none; border-radius:10px;">
+                          Confirmer mon email
+                        </a>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <tr>
+                <td style="border-top:1px solid #1F2430; padding-top:20px; font-family:Arial, Helvetica, sans-serif; font-size:13px; line-height:20px; color:#808A9D;">
+                  Le bouton ne marche pas&nbsp;? Copie ce lien dans ton navigateur&nbsp;:<br>
+                  <a href="{{ .ConfirmationURL }}" target="_blank" style="color:#60A5FA; word-break:break-all;">{{ .ConfirmationURL }}</a>
+                </td>
+              </tr>
+            </table>
+
+          </td>
+        </tr>
+
+        <!-- Pied -->
+        <tr>
+          <td style="padding:20px 4px 0; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:18px; color:#808A9D;">
+            Tu n'as pas créé de compte GAMEPLAY&nbsp;? Ignore cet email&nbsp;: rien ne sera activé.<br>
+            © 2026 GAMEPLAY · projet B2 NoCode &amp; IA
+          </td>
+        </tr>
+
+      </table>
+
+    </td>
+  </tr>
+</table>
+</body>
+</html>
