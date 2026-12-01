@@ -33,15 +33,22 @@ Les joueurs qui ont des jeux sur plusieurs plateformes ne savent plus ce qu'ils 
 - C : recherche dans la base RAWG pour remplir le genre tout seul et trouver les images des jeux absents de Steam (API externe avec clé, bonus)
 - C : trier la bibliothèque par date d'ajout, par note ou par heures
 
+Ajouts après le MVP (décembre 2026, inspirés d'une appli de collection de jeux) :
+- S : page **Découvrir** : nouveautés, jeux populaires et sorties à venir, tirés du catalogue public de Steam (sans clé). Chaque jeu montre sa jaquette, son nom et sa date de sortie, avec « Ajouter » (la page d'ajout est pré-remplie avec le nom et l'image) ou « Dans ta bibliothèque ». Une ligne « Tu y as peut-être joué » reprend les jeux populaires que je n'ai pas encore, pour me rappeler ceux auxquels j'ai joué.
+- S : **recherche dans le catalogue Steam** depuis Découvrir, et une page pour chaque jeu du catalogue (jaquette, bannière, description courte, date de sortie, genres, plateformes Steam, avis Steam).
+- S : **avis Steam** : sur la page d'un jeu du catalogue et sur ma fiche (si le jeu a un identifiant Steam), la note globale Steam (« Très positives, 87 % ») et 3 avis en français, avec un lien vers Steam. Ce sont les avis publics de Steam, pas ceux des membres de GAMEPLAY.
+- S : **stats Faceit sur CS2** : je relie mon pseudo Faceit, et la fiche de CS2 montre mon niveau, mon ELO, mon K/D, mon pourcentage de victoires et mes 5 derniers matchs (lecture seule, API officielle de Faceit avec une clé gardée côté serveur).
+
 ## Won't have (pas cette fois)
 - Amis et profils publics
 - Messagerie entre joueurs
 - Import automatique depuis Steam, Epic ou PlayStation (importer la liste de mes jeux et mes heures ; chercher l'image d'un jeu que j'ai ajouté moi-même est le Should « vraies images des jeux »)
 - Suivi automatique du temps de jeu
-- Rangs et classements en jeu
+- Rangs et classements en jeu (seule exception : l'affichage en lecture seule de mes stats Faceit sur CS2, voir Should)
+- Avis et notes des autres membres de GAMEPLAY (il faudrait des profils publics et de la modération) : les avis affichés sont ceux de Steam
 
 ## Hors périmètre
-- Pas de prix, d'alertes promo ni d'achat de jeux
+- Pas de prix, d'alertes promo ni d'achat de jeux (même si les données de Steam contiennent des prix, ils ne sont jamais affichés)
 - Pas de compte administrateur ni de modération
 - Pas d'appli mobile à installer : le site responsive suffit
 - Rien de ce qui est listé dans « Won't have »
@@ -180,14 +187,16 @@ flowchart TD
 - Une carte par jeu : à l'écran, Minecraft sur PC et sur Switch reste un seul jeu (une carte, compté une fois partout). Ses heures sont le total de ses plateformes ; son statut et sa note sont ceux de sa plateforme principale (celle qui a le plus d'heures). Le détail de chaque plateforme se règle sur la fiche (« Mes plateformes »). Règles complètes dans DESIGN.md, « Un jeu, plusieurs plateformes ».
 - Note en étoiles, avec des demi-étoiles. Heures tapées à la main.
 - Hypothèse à vérifier avec trois joueurs : le filtre par plateforme sert plus que la recherche par nom.
-- Chacun son catalogue : pas de catalogue de jeux partagé. Chaque joueur crée et modifie ses propres jeux. Les règles de sécurité sont plus simples (chacun ne touche qu'à ses données), et personne ne peut changer le jeu d'un autre. Le même jeu peut donc exister une fois par joueur.
+- Chacun son catalogue : pas de catalogue de jeux partagé. Chaque joueur crée et modifie ses propres jeux. Les règles de sécurité sont plus simples (chacun ne touche qu'à ses données), et personne ne peut changer le jeu d'un autre. Le même jeu peut donc exister une fois par joueur. Découvrir et la page d'un jeu du catalogue (Should) affichent le catalogue public de **Steam** en lecture seule : ce n'est pas un catalogue GAMEPLAY partagé, rien n'est enregistré en base, et un jeu n'entre dans `games` que quand je l'ajoute moi-même.
 - Pseudo obligatoire et unique, demandé à l'inscription.
 - Images des jeux (Should) : gardées sur le jeu (`games`), qui appartient au joueur : soit l'identifiant Steam du jeu (`steam_app_id`, d'où l'appli tire la jaquette et la bannière), soit un lien collé (`image_url`, qui doit commencer par `https://`). La recherche passe par le catalogue public de Steam, appelé depuis le serveur, sans clé : rien de secret à protéger. Sans image, ou si l'image ne charge pas, la carte garde le dégradé aux couleurs du jeu. Sur l'accueil et les pages de connexion, quelques jaquettes officielles de jeux connus servent d'illustration (projet d'école, non commercial). RAWG reste un bonus (Could).
+- Découvrir, page du catalogue et avis Steam (Should) : mêmes règles que les images. Adresses publiques de Steam, appelées depuis le serveur, sans clé, avec un cache ; les prix ne sont jamais lus ni affichés.
+- Stats Faceit (Should) : c'est la **seule API avec une clé**. La clé est gardée côté serveur (variable `FACEIT_API_KEY`, jamais `NEXT_PUBLIC_`, jamais dans le code). L'appli lit seulement mes propres stats publiques, en lecture seule ; c'est l'exception à « Rangs et classements en jeu » (Won't have), qui reste exclu pour tout le reste (aucun classement entre joueurs, aucun rang calculé par l'appli).
 
 ## Après le MVP : idées à garder
 Rien de cette partie n'entre dans le MVP noté. Ces idées restent pour après la livraison.
 - Amis : ajouter un ami avec son pseudo et voir sa collection, sans pouvoir la modifier. Il faudra une table des amitiés, des demandes à accepter et de nouvelles règles d'accès pour lire les jeux d'un ami. « Amis et profils publics » reste dans « Won't have » pour le MVP.
-- Suggestions : une page qui propose des jeux qui pourraient me plaire, d'après les genres et les notes de ma bibliothèque. Il faudra une base de jeux externe (RAWG ou SteamGridDB), car l'appli ne connaît que mes jeux.
+- Suggestions : une page qui propose des jeux qui pourraient me plaire, d'après les genres et les notes de ma bibliothèque. Il faudra une base de jeux externe (RAWG ou SteamGridDB), car l'appli ne connaît que mes jeux. La page Découvrir (Should) en est la première étape : nouveautés, populaires et à venir, sans personnalisation.
 
 ## Après le cours : la v2 en application `.exe`
 Le cours note une application web en ligne (Vercel). La v2 transformera la même appli en logiciel Windows, une fois le MVP livré. Rien de cette partie n'entre dans le MVP noté.

@@ -50,3 +50,9 @@ Ensuite (Should, une fois le MVP fini) : couleur de thème par jeu, image du jeu
 - Amis et suggestions de jeux : voir « Après le MVP : idées à garder » dans PROJECT.md
 - [x] R6 — Thème tiré de l'image, pleine largeur et menus faits maison (taches/08-theme-et-pleine-largeur.md) — terminé quand la fiche de CS2 est orange et celle de Red Dead Redemption 2 rouge sans réglage, qu'il n'y a plus de `<select>` ni de bande vide à 1920 px, et que les miniatures montrent toute la jaquette
 - La v2 `.exe` : voir « Après le cours » dans PROJECT.md
+
+## Ajouts de décembre (après la fusion de R4, R5 et R6 dans main)
+- [ ] R7 — Fondu des bords des images et recherche de la bibliothèque (taches/09-fondu-des-images.md) — terminé quand on ne voit plus le rectangle de la bannière sur la fiche et le tableau de bord, et que « Filtrer par nom… » n'est plus coupé
+- [ ] R8 — Page Découvrir et recherche dans le catalogue Steam (taches/10-decouvrir.md) — terminé quand Découvrir montre Nouveautés, Populaires, À venir et « Tu y as peut-être joué ? », que la recherche trouve CS2 et que « Ajouter » pré-remplit l'ajout
+- [ ] R9 — Page d'un jeu du catalogue et avis Steam (taches/11-page-catalogue-et-avis.md) — terminé quand la page de CS2 dans le catalogue et ma fiche CS2 affichent la note Steam et 3 avis en français, sans aucun prix
+- [ ] R10 — Stats Faceit sur CS2 (taches/12-stats-faceit.md) — terminé quand je relie mon pseudo Faceit et que la fiche CS2 affiche mon niveau, mon ELO, mon K/D et mes 5 derniers matchs, avec la clé Faceit seulement côté serveur
