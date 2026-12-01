@@ -277,6 +277,25 @@ export function LinkIcon({ className }: IconProps) {
   );
 }
 
+// Pouce en haut et pouce en bas : avis Steam positif ou négatif (R9). Toujours avec un texte à côté
+// ou un libellé : jamais la couleur ni l'icône seules.
+export function ThumbUpIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z" />
+      <path d="M7 10l4-7a2.5 2.5 0 0 1 2.5 2.5V9h5.3a2 2 0 0 1 2 2.3l-1.2 8A2 2 0 0 1 17.6 21H7" />
+    </IconBase>
+  );
+}
+export function ThumbDownIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <path d="M17 14V3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1z" />
+      <path d="M17 14l-4 7a2.5 2.5 0 0 1-2.5-2.5V15H5.2a2 2 0 0 1-2-2.3l1.2-8A2 2 0 0 1 6.4 3H17" />
+    </IconBase>
+  );
+}
+
 // Flèche qui sort d'un carré : lien qui s'ouvre dans un nouvel onglet (Steam, Faceit)
 export function ExternalLinkIcon({ className }: IconProps) {
   return (

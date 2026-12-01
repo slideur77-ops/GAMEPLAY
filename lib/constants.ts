@@ -128,6 +128,19 @@ export const DISCOVER_ROW_MAX = 12;
 // Appels à appdetails en même temps : 5 au plus (pour ne pas surcharger Steam)
 export const STEAM_DETAILS_CONCURRENCY = 5;
 
+// Page d'un jeu du catalogue et avis Steam (R9 ; DESIGN.md, Carte « Avis Steam »). Adresses fixes,
+// sans clé ; seul l'identifiant du jeu (entier vérifié) change.
+// - appreviews : la note globale et 3 avis en français ;
+// - appreviewhistogram : le total des avis positifs et négatifs, en secours si appreviews ne répond pas
+//   (Steam redirige appreviews vers sa page d'accueil depuis certaines adresses, constaté le 01/12/2026).
+// - page du jeu sur Steam : liens « Voir sur Steam » et « Lire la suite sur Steam » (nouvel onglet).
+export const STEAM_REVIEWS_URL = "https://store.steampowered.com/appreviews";
+export const STEAM_REVIEW_HISTOGRAM_URL = "https://store.steampowered.com/appreviewhistogram";
+export const STEAM_STORE_APP_URL = "https://store.steampowered.com/app";
+export const STEAM_REVIEWS_SHOWN = 3;
+// Texte d'un avis : coupé à 300 caractères, au mot près
+export const STEAM_REVIEW_MAX_LENGTH = 300;
+
 // Lien d'image collé (data-model.md) : commence par https://, 500 caractères au plus
 export const IMAGE_URL_MAX_LENGTH = 500;
 

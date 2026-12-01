@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import DeleteGameButton from "@/components/DeleteGameButton";
 import EditGameForm from "@/components/EditGameForm";
 import ErrorState from "@/components/ErrorState";
@@ -7,6 +8,7 @@ import GameBanner from "@/components/GameBanner";
 import GameInfo from "@/components/GameInfo";
 import GamePlatforms from "@/components/GamePlatforms";
 import PageHeader from "@/components/PageHeader";
+import SteamReviewsCard, { SteamReviewsSkeleton } from "@/components/SteamReviewsCard";
 import { requireUser } from "@/lib/auth";
 import { PLATFORM_LABELS } from "@/lib/constants";
 import { getLibraryEntry } from "@/lib/library";
@@ -113,6 +115,14 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
             <GameInfo entry={entry} className="flex-1" />
           </div>
         </div>
+
+        {/* R9 : avis publics de Steam sous la grille, si le jeu a un identifiant Steam. Chargés à part
+            (Suspense) : la fiche s'affiche sans les attendre, et reste utilisable si Steam ne répond pas. */}
+        {entry.steamAppId !== null && (
+          <Suspense fallback={<SteamReviewsSkeleton className="mt-4 lg:mt-6" />}>
+            <SteamReviewsCard steamAppId={entry.steamAppId} className="mt-4 lg:mt-6" />
+          </Suspense>
+        )}
       </div>
     </main>
   );

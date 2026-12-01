@@ -9,8 +9,7 @@ import type { CatalogGame } from "@/lib/types";
 // Un jeu du catalogue Steam dans Découvrir (R8 ; DESIGN.md, Découvrir) : jaquette verticale, nom,
 // date de sortie ; en bas, « Ajouter » (bouton secondaire, ouvre l'ajout pré-rempli) ou la pastille
 // « Dans ta bibliothèque » (mène à ma fiche). Aucun prix.
-// La jaquette mène à la page du jeu dans le catalogue (/discover/[steamAppId], R9). Tant que cette
-// page n'existe pas, elle mène au même endroit que le bouton du bas (ajout ou ma fiche).
+// La jaquette mène à la page du jeu dans le catalogue (/discover/[steamAppId], R9).
 // Le nom est sur une ligne, coupé avec « … », nom complet dans l'infobulle.
 // Sans « use client » : la carte suit le composant qui l'affiche (rangée ou résultats de recherche).
 
@@ -26,8 +25,8 @@ type CatalogCardProps = {
 export default function CatalogCard({ game, ownedEntryId }: CatalogCardProps) {
   const addHref = catalogAddHref(game);
   const ownedHref = ownedEntryId ? `/library/${ownedEntryId}` : null;
-  const coverHref = ownedHref ?? addHref;
-  const coverLabel = ownedHref ? `Ouvrir ma fiche de ${game.name}` : `Ajouter ${game.name} à ma bibliothèque`;
+  const coverHref = `/discover/${game.steamAppId}`;
+  const coverLabel = `Voir ${game.name} dans le catalogue`;
 
   return (
     <article className="flex h-full flex-col gap-2">

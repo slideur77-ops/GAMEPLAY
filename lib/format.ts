@@ -55,3 +55,26 @@ export function formatTimeAgo(date: string, now: Date): string {
   const years = Math.floor(elapsed / YEAR);
   return ago(years, years > 1 ? "ans" : "an");
 }
+
+// Texte d'un avis Steam (R9) en texte simple, coupé au mot près (DESIGN.md, Carte « Avis Steam »).
+// - Les balises de mise en forme de Steam (BBCode : [b], [/i], [url=…], [spoiler], [h1], [*]…) sont
+//   retirées ; les retours à la ligne et les espaces en trop deviennent une seule espace.
+// - Au-delà de maxLength caractères, le texte est coupé à la fin du dernier mot entier, puis « … ».
+// Le résultat est toujours affiché comme du texte (jamais dangerouslySetInnerHTML).
+export function toPlainReviewText(
+  raw: string,
+  maxLength: number,
+): { text: string; isTruncated: boolean } {
+  const plain = raw
+    .replace(/\[\/?[a-z0-9*]+(?:=[^\]]*)?\]/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const characters = Array.from(plain);
+  if (characters.length <= maxLength) return { text: plain, isTruncated: false };
+
+  // 299 caractères au plus, puis « … » : 300 en tout
+  const cut = characters.slice(0, maxLength - 1).join("");
+  const lastSpace = cut.lastIndexOf(" ");
+  const words = lastSpace > maxLength / 2 ? cut.slice(0, lastSpace) : cut;
+  return { text: `${words.replace(/[\s.,;:!?…-]+$/, "")}…`, isTruncated: true };
+}

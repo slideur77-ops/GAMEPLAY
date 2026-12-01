@@ -10,8 +10,19 @@ import {
   STEAM_SEARCH_URL,
   STEAM_TIMEOUT_MS,
   IMAGE_URL_MAX_LENGTH,
+  STEAM_REVIEW_HISTOGRAM_URL,
+  STEAM_REVIEW_MAX_LENGTH,
+  STEAM_REVIEWS_SHOWN,
+  STEAM_REVIEWS_URL,
 } from "@/lib/constants";
-import type { CatalogGame, SteamSearchResult } from "@/lib/types";
+import type {
+  CatalogGame,
+  SteamAppDetails,
+  SteamReview,
+  SteamReviews,
+  SteamSearchResult,
+} from "@/lib/types";
+import { toPlainReviewText } from "@/lib/format";
 import { isSteamAppId } from "@/lib/validation";
 
 // Tout ce fichier tourne sur le serveur seulement (import "server-only" : le build échoue s'il est
@@ -136,15 +147,6 @@ export async function getMostPlayedSteamIds(): Promise<number[]> {
   return ids;
 }
 
-// Ce qu'on garde de appdetails pour un jeu : son type (« game », « dlc », « demo », « hardware »…),
-// son nom, sa date de sortie et l'adresse de son image d'en-tête (header_image)
-export type SteamAppSummary = {
-  type: string;
-  name: string;
-  releaseDate: string | null;
-  headerImageUrl: string | null;
-};
-
 // Domaines du CDN public de Steam dont on accepte une image
 const STEAM_IMAGE_HOSTS = [
   "shared.steamstatic.com",
@@ -183,10 +185,50 @@ function readReleaseDate(value: unknown): string | null {
   return date === "" ? null : date;
 }
 
-// Infos d'un jeu (appdetails), en français, gardées une heure. null : Steam ne connaît pas ce jeu
-// (success: false), ce qui est une vraie réponse et peut rester en cache.
-// steamAppId est vérifié (entier positif) avant l'appel : l'adresse ne contient rien d'autre.
-export async function getSteamAppSummary(steamAppId: number): Promise<SteamAppSummary | null> {
+// Une liste de textes (développeurs) : seulement les textes non vides, 5 au plus
+function readTextList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((item): item is string => typeof item === "string" && item.trim() !== "")
+    .map((item) => item.trim())
+    .slice(0, 5);
+}
+
+// Genres Steam : [{ id, description }] → les descriptions (« Action », « Aventure »), 5 au plus
+function readGenres(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return readTextList(value.map((genre) => (isRecord(genre) ? genre.description : null)));
+}
+
+// Description courte : du texte simple. Steam y laisse parfois des balises ou des entités HTML
+// (&amp;, &quot;) : les balises sont retirées et les entités courantes remplacées. Le résultat est
+// toujours affiché comme du texte, jamais interprété comme du HTML.
+const HTML_ENTITIES: Record<string, string> = {
+  "&amp;": "&",
+  "&quot;": '"',
+  "&#39;": "'",
+  "&apos;": "'",
+  "&lt;": "<",
+  "&gt;": ">",
+  "&nbsp;": " ",
+};
+function readPlainText(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const text = value
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&(amp|quot|#39|apos|lt|gt|nbsp);/g, (entity) => HTML_ENTITIES[entity] ?? entity)
+    .replace(/\s+/g, " ")
+    .trim();
+  return text === "" ? null : text;
+}
+
+// Infos d'un jeu (appdetails), en français, gardées une heure : type, nom, date de sortie, développeurs,
+// genres, plateformes (Windows, macOS, Linux), description courte et image d'en-tête. Jamais le prix,
+// ni les liens d'achat (packages), ni le HTML de la description longue : ces champs ne sont pas lus.
+// null : Steam ne connaît pas ce jeu (success: false), ce qui est une vraie réponse et peut rester
+// en cache. steamAppId est vérifié (entier positif) avant l'appel : l'adresse ne contient rien d'autre.
+// Utilisée par les rangées de Découvrir (R8) et par la page d'un jeu du catalogue (R9).
+export async function getSteamAppDetails(steamAppId: number): Promise<SteamAppDetails | null> {
   "use cache";
   cacheLife("hours");
 
@@ -198,13 +240,25 @@ export async function getSteamAppSummary(steamAppId: number): Promise<SteamAppSu
   if (!isRecord(entry)) throw new Error("Réponse de Steam inattendue (appdetails)");
   if (entry.success !== true || !isRecord(entry.data)) return null;
 
-  const { type, name, release_date: releaseDate, header_image: headerImage } = entry.data;
-  if (typeof type !== "string" || typeof name !== "string" || name.trim() === "") return null;
+  const data = entry.data;
+  if (typeof data.type !== "string" || typeof data.name !== "string" || data.name.trim() === "") {
+    return null;
+  }
+  const platforms = isRecord(data.platforms) ? data.platforms : {};
   return {
-    type,
-    name: name.trim(),
-    releaseDate: readReleaseDate(releaseDate),
-    headerImageUrl: readHeaderImageUrl(headerImage, steamAppId),
+    steamAppId,
+    type: data.type,
+    name: data.name.trim(),
+    releaseDate: readReleaseDate(data.release_date),
+    developers: readTextList(data.developers),
+    genres: readGenres(data.genres),
+    platforms: {
+      windows: platforms.windows === true,
+      mac: platforms.mac === true,
+      linux: platforms.linux === true,
+    },
+    shortDescription: readPlainText(data.short_description),
+    headerImageUrl: readHeaderImageUrl(data.header_image, steamAppId),
   };
 }
 
@@ -241,7 +295,7 @@ async function mapWithLimit<T, R>(
 export async function getCatalogRows(rows: number[][], max: number): Promise<CatalogGame[][]> {
   const candidateRows = rows.map((ids) => ids.slice(0, max + Math.ceil(max / 2)));
   const uniqueIds = [...new Set(candidateRows.flat())];
-  const summaries = await mapWithLimit(uniqueIds, STEAM_DETAILS_CONCURRENCY, getSteamAppSummary);
+  const summaries = await mapWithLimit(uniqueIds, STEAM_DETAILS_CONCURRENCY, getSteamAppDetails);
   const summaryById = new Map(uniqueIds.map((id, index) => [id, summaries[index]]));
 
   return candidateRows.map((ids) => {
@@ -259,4 +313,113 @@ export async function getCatalogRows(rows: number[][], max: number): Promise<Cat
     }
     return games;
   });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Avis Steam (R9 ; DESIGN.md, Carte « Avis Steam »). Ce sont les avis publics de Steam, pas ceux
+// des membres de GAMEPLAY. Mêmes règles : adresses fixes, sans clé, 5 secondes au plus, réponses
+// vérifiées champ par champ, erreurs jamais mises en cache. Cache de 30 minutes.
+// On garde la note globale et, pour chaque avis : pouce, texte, heures de jeu de l'auteur, date.
+// Jamais le nom, l'identifiant ni l'avatar de l'auteur.
+
+// 30 minutes avant de redemander à Steam ; gardé 1 heure au plus
+const REVIEWS_CACHE_LIFE = { stale: 300, revalidate: 1800, expire: 3600 };
+
+function readCount(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : null;
+}
+
+// Un avis de la réponse de appreviews, ou null s'il est mal formé
+function readReview(value: unknown): SteamReview | null {
+  if (!isRecord(value) || typeof value.voted_up !== "boolean" || typeof value.review !== "string") {
+    return null;
+  }
+  const created = readCount(value.timestamp_created);
+  if (created === null) return null;
+  const { text, isTruncated } = toPlainReviewText(value.review, STEAM_REVIEW_MAX_LENGTH);
+  if (text === "") return null;
+  // Heures de jeu de l'auteur : author.playtime_forever, en minutes
+  const minutes = isRecord(value.author) ? readCount(value.author.playtime_forever) : null;
+  return {
+    votedUp: value.voted_up,
+    text,
+    isTruncated,
+    hoursPlayed: minutes === null ? 0 : Math.floor(minutes / 60),
+    createdAt: new Date(created * 1000).toISOString(),
+  };
+}
+
+// La note globale et 3 avis en français (appreviews). Steam renvoie parfois une redirection vers sa
+// page d'accueil au lieu du JSON : redirect "manual" la voit comme une erreur, sans la suivre.
+async function getSteamReviewSummary(steamAppId: number): Promise<SteamReviews> {
+  "use cache";
+  cacheLife(REVIEWS_CACHE_LIFE);
+
+  const params = new URLSearchParams({
+    json: "1",
+    language: "french",
+    num_per_page: String(STEAM_REVIEWS_SHOWN),
+    purchase_type: "all",
+  });
+  const response = await fetch(`${STEAM_REVIEWS_URL}/${steamAppId}?${params.toString()}`, {
+    signal: AbortSignal.timeout(STEAM_TIMEOUT_MS),
+    headers: { Accept: "application/json" },
+    redirect: "manual",
+  });
+  if (response.status !== 200) throw new Error(`Steam a répondu ${response.status} (appreviews)`);
+
+  const body: unknown = await response.json();
+  if (!isRecord(body) || body.success !== 1 || !isRecord(body.query_summary)) {
+    throw new Error("Réponse de Steam inattendue (appreviews)");
+  }
+  const summary = body.query_summary;
+  const positive = readCount(summary.total_positive);
+  const total = readCount(summary.total_reviews);
+  if (positive === null || total === null || positive > total) {
+    throw new Error("Réponse de Steam inattendue (appreviews)");
+  }
+  const label =
+    typeof summary.review_score_desc === "string" && summary.review_score_desc.trim() !== ""
+      ? summary.review_score_desc.trim()
+      : null;
+  const reviews = (Array.isArray(body.reviews) ? body.reviews : [])
+    .map(readReview)
+    .filter((review): review is SteamReview => review !== null)
+    .slice(0, STEAM_REVIEWS_SHOWN);
+
+  return { source: "reviews", scoreLabel: label, positive, total, reviews };
+}
+
+// En secours : le total des avis positifs et négatifs, mois par mois (appreviewhistogram), additionné.
+async function getSteamReviewHistogram(steamAppId: number): Promise<SteamReviews> {
+  "use cache";
+  cacheLife(REVIEWS_CACHE_LIFE);
+
+  const params = new URLSearchParams({ l: "french", review_score_preference: "0" });
+  const body = await fetchSteamJson(`${STEAM_REVIEW_HISTOGRAM_URL}/${steamAppId}?${params.toString()}`);
+  if (!isRecord(body) || body.success !== 1 || !isRecord(body.results) || !Array.isArray(body.results.rollups)) {
+    throw new Error("Réponse de Steam inattendue (appreviewhistogram)");
+  }
+  let positive = 0;
+  let negative = 0;
+  for (const rollup of body.results.rollups) {
+    if (!isRecord(rollup)) continue;
+    positive += readCount(rollup.recommendations_up) ?? 0;
+    negative += readCount(rollup.recommendations_down) ?? 0;
+  }
+  return { source: "histogram", scoreLabel: null, positive, total: positive + negative, reviews: [] };
+}
+
+// Les avis Steam d'un jeu : appreviews d'abord, l'histogramme si appreviews ne répond pas.
+// Lance une erreur si les deux échouent (la carte affiche alors un message court).
+export async function getSteamReviews(steamAppId: number): Promise<SteamReviews> {
+  if (!isSteamAppId(steamAppId)) throw new Error("Identifiant Steam non valable");
+  try {
+    return await getSteamReviewSummary(steamAppId);
+  } catch (error) {
+    // Cas prévu (secours) : un avertissement, pas une erreur
+    console.warn("Avis Steam : appreviews indisponible, histogramme à la place :",
+      error instanceof Error ? error.message : error);
+    return getSteamReviewHistogram(steamAppId);
+  }
 }

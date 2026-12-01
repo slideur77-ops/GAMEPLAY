@@ -52,6 +52,47 @@ export type CatalogGame = {
   fallbackImageUrl: string | null;
 };
 
+// Les infos d'un jeu du catalogue Steam (appdetails), vérifiées champ par champ (R8 et R9).
+// Jamais le prix, ni les liens d'achat, ni le HTML de la description longue.
+export type SteamAppDetails = {
+  steamAppId: number;
+  // « game », « dlc », « demo », « hardware »…
+  type: string;
+  name: string;
+  releaseDate: string | null;
+  developers: string[];
+  genres: string[];
+  platforms: { windows: boolean; mac: boolean; linux: boolean };
+  // Description courte, en texte simple
+  shortDescription: string | null;
+  // Image d'en-tête (image de secours de la jaquette et de la bannière), vérifiée
+  headerImageUrl: string | null;
+};
+
+// Un avis public de Steam (R9), sans le nom ni l'avatar de son auteur
+export type SteamReview = {
+  votedUp: boolean;
+  // Texte simple, balises de Steam retirées, coupé à 300 caractères au mot près
+  text: string;
+  isTruncated: boolean;
+  // Heures de jeu de l'auteur sur ce jeu
+  hoursPlayed: number;
+  // Date de l'avis (texte ISO)
+  createdAt: string;
+};
+
+// La carte « Avis Steam » (R9). source « reviews » : la note et 3 avis en français (appreviews) ;
+// « histogram » : seulement le total des avis positifs et négatifs (appreviewhistogram, toutes
+// langues), quand appreviews ne répond pas.
+export type SteamReviews = {
+  source: "reviews" | "histogram";
+  // Libellé de Steam (« Très positives »), null s'il n'est pas connu
+  scoreLabel: string | null;
+  positive: number;
+  total: number;
+  reviews: SteamReview[];
+};
+
 // Les rangées de Découvrir (R8), dans l'ordre de DESIGN.md
 export type DiscoverRowId = "new_releases" | "popular" | "coming_soon" | "maybe_played";
 export type DiscoverRow = {
