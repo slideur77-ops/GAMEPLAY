@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import DeleteGameButton from "@/components/DeleteGameButton";
 import EditGameForm from "@/components/EditGameForm";
+import FaceitCard, { FaceitCardSkeleton } from "@/components/FaceitCard";
 import ErrorState from "@/components/ErrorState";
 import GameBanner from "@/components/GameBanner";
 import GameInfo from "@/components/GameInfo";
@@ -11,6 +12,7 @@ import PageHeader from "@/components/PageHeader";
 import SteamReviewsCard, { SteamReviewsSkeleton } from "@/components/SteamReviewsCard";
 import { requireUser } from "@/lib/auth";
 import { PLATFORM_LABELS } from "@/lib/constants";
+import { isCounterStrike } from "@/lib/games";
 import { getLibraryEntry } from "@/lib/library";
 import { isUuid } from "@/lib/validation";
 
@@ -66,6 +68,9 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
     );
   }
 
+  const showFaceit = isCounterStrike(entry);
+  const reviewsSpan = showFaceit ? "lg:col-span-2" : "lg:col-span-3";
+
   const deleteProps = {
     entryId: entry.id,
     gameName: entry.name,
@@ -116,12 +121,23 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
           </div>
         </div>
 
-        {/* R9 : avis publics de Steam sous la grille, si le jeu a un identifiant Steam. Chargés à part
-            (Suspense) : la fiche s'affiche sans les attendre, et reste utilisable si Steam ne répond pas. */}
-        {entry.steamAppId !== null && (
-          <Suspense fallback={<SteamReviewsSkeleton className="mt-4 lg:mt-6" />}>
-            <SteamReviewsCard steamAppId={entry.steamAppId} className="mt-4 lg:mt-6" />
-          </Suspense>
+        {/* Sous la grille, chargées à part (Suspense) : la fiche s'affiche sans les attendre, et reste
+            utilisable si Steam ou Faceit ne répondent pas.
+            - R10 : « Mes stats Faceit », sur la fiche de CS2 seulement (1 colonne sur desktop) ;
+            - R9 : avis publics de Steam, si le jeu a un identifiant Steam (le reste de la largeur). */}
+        {(showFaceit || entry.steamAppId !== null) && (
+          <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-3 lg:items-start lg:gap-6">
+            {showFaceit && (
+              <Suspense fallback={<FaceitCardSkeleton />}>
+                <FaceitCard />
+              </Suspense>
+            )}
+            {entry.steamAppId !== null && (
+              <Suspense fallback={<SteamReviewsSkeleton className={reviewsSpan} />}>
+                <SteamReviewsCard steamAppId={entry.steamAppId} className={reviewsSpan} />
+              </Suspense>
+            )}
+          </div>
         )}
       </div>
     </main>

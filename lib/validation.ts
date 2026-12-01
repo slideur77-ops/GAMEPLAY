@@ -1,4 +1,7 @@
 import {
+  FACEIT_NICKNAME_MAX_LENGTH,
+  FACEIT_NICKNAME_MIN_LENGTH,
+  FACEIT_NICKNAME_PATTERN,
   GAME_NAME_MAX_LENGTH,
   GENRE_LABELS,
   HOURS_PLAYED_MAX,
@@ -164,6 +167,20 @@ export function parseSteamAppId(value: unknown): number | null {
   if (typeof value !== "string" || !/^\d{1,10}$/.test(value)) return null;
   const id = Number(value);
   return isSteamAppId(id) ? id : null;
+}
+
+// Pseudo Faceit (R10 ; data-model.md) : 2 à 32 caractères, seulement lettres, chiffres, _ et -.
+// Renvoie le message d'erreur, ou undefined si le pseudo est bon. Mêmes règles que la base.
+export function validateFaceitNickname(nickname: string): string | undefined {
+  if (nickname === "") return "Tape ton pseudo Faceit";
+  const length = countCharacters(nickname);
+  if (length < FACEIT_NICKNAME_MIN_LENGTH || length > FACEIT_NICKNAME_MAX_LENGTH) {
+    return `Ton pseudo Faceit doit faire ${FACEIT_NICKNAME_MIN_LENGTH} à ${FACEIT_NICKNAME_MAX_LENGTH} caractères`;
+  }
+  if (!FACEIT_NICKNAME_PATTERN.test(nickname)) {
+    return "Seulement des lettres, des chiffres, _ et -";
+  }
+  return undefined;
 }
 
 // Lien d'image collé : commence par https://, 500 caractères au plus, et c'est bien une adresse.

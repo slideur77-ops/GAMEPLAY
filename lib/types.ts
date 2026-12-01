@@ -93,6 +93,32 @@ export type SteamReviews = {
   reviews: SteamReview[];
 };
 
+// Mes stats Faceit sur CS2 (R10), vérifiées champ par champ (lib/faceit.ts)
+export type FaceitStats = {
+  // Pseudo tel que Faceit l'écrit
+  nickname: string;
+  // Avatar du CDN de Faceit, en https, ou null
+  avatarUrl: string | null;
+  // Profil public (lien construit par l'appli, jamais celui de la réponse)
+  profileUrl: string;
+  // Niveau de 1 à 10 et ELO sur CS2
+  level: number;
+  elo: number;
+  // K/D moyen (« 1,45 »), % de victoires, nombre de matchs
+  kdRatio: number;
+  winRate: number;
+  matches: number;
+  // Les 5 derniers matchs, du plus récent au plus ancien
+  recentResults: ("win" | "loss")[];
+};
+
+// Ce que la carte « Mes stats Faceit » peut afficher
+export type FaceitResult =
+  | { status: "ok"; stats: FaceitStats }
+  | { status: "not_found" }
+  | { status: "unavailable" }
+  | { status: "not_configured" };
+
 // Les rangées de Découvrir (R8), dans l'ordre de DESIGN.md
 export type DiscoverRowId = "new_releases" | "popular" | "coming_soon" | "maybe_played";
 export type DiscoverRow = {

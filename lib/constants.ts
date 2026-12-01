@@ -141,6 +141,24 @@ export const STEAM_REVIEWS_SHOWN = 3;
 // Texte d'un avis : coupé à 300 caractères, au mot près
 export const STEAM_REVIEW_MAX_LENGTH = 300;
 
+// Stats Faceit sur la fiche de CS2 (R10 ; DESIGN.md, Carte « Mes stats Faceit » ; PROJECT.md, Should).
+// API officielle de Faceit, adresse fixe, appelée par le serveur seulement avec la clé FACEIT_API_KEY
+// (variable d'environnement, jamais dans le code ni côté navigateur : lib/faceit.ts).
+export const FACEIT_API_BASE_URL = "https://open.faceit.com/data/v4";
+// Profil public d'un joueur sur Faceit (lien « Voir sur Faceit », nouvel onglet)
+export const FACEIT_PROFILE_BASE_URL = "https://www.faceit.com/fr/players";
+export const FACEIT_TIMEOUT_MS = 5000;
+// Pseudo Faceit (data-model.md) : 2 à 32 caractères, lettres, chiffres, _ et -
+export const FACEIT_NICKNAME_MIN_LENGTH = 2;
+export const FACEIT_NICKNAME_MAX_LENGTH = 32;
+export const FACEIT_NICKNAME_PATTERN = /^[A-Za-z0-9_-]+$/;
+// 5 derniers résultats affichés
+export const FACEIT_RECENT_RESULTS = 5;
+// La carte n'apparaît que sur la fiche de CS2 : identifiant Steam 730, ou un de ces noms
+// (majuscules ignorées)
+export const CS2_STEAM_APP_ID = 730;
+export const CS2_NAMES = ["counter-strike 2", "cs2", "csgo"];
+
 // Lien d'image collé (data-model.md) : commence par https://, 500 caractères au plus
 export const IMAGE_URL_MAX_LENGTH = 500;
 

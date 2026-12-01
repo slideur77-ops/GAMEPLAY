@@ -1,4 +1,4 @@
-import { PLATFORM_LABELS } from "@/lib/constants";
+import { CS2_NAMES, CS2_STEAM_APP_ID, PLATFORM_LABELS } from "@/lib/constants";
 import type { LibraryGame, LibraryRow, OwnedGames, Platform } from "@/lib/types";
 
 // Une carte par jeu : à l'écran, un jeu est UNE seule carte, même s'il est sur plusieurs plateformes.
@@ -113,4 +113,10 @@ export function findOwnedEntryId(
 export function catalogAddHref(game: { steamAppId: number; name: string }): string {
   const params = new URLSearchParams({ name: game.name, steam_app_id: String(game.steamAppId) });
   return `/library/new?${params.toString()}`;
+}
+
+// La fiche est-elle celle de CS2 ? (R10 : carte « Mes stats Faceit ») Identifiant Steam 730, ou nom
+// « Counter-Strike 2 », « CS2 » ou « CSGO » (majuscules ignorées)
+export function isCounterStrike(game: { steamAppId: number | null; name: string }): boolean {
+  return game.steamAppId === CS2_STEAM_APP_ID || CS2_NAMES.includes(toNameKey(game.name));
 }
