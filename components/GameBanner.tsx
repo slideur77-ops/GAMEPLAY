@@ -19,6 +19,10 @@ import type { LibraryEntryDetail } from "@/lib/types";
 // R6 : la bannière est calée à droite ; les dégradés sous le texte vont de accent-tint (la couleur sombre
 // du thème) vers transparent, jamais du gris : en haut, en bas et à gauche, le bandeau se fond dans le
 // fond teinté de la page (un seul bloc de couleur avec l'en-tête). Plus de bordure grise.
+// R7 : fondu des bords (DESIGN.md, Images des jeux) : la bannière a ses bords fondus (GameImage fade),
+// posée sur une couche accent-tint elle-même fondue : on ne voit plus le rectangle de l'image, ni aucun
+// trait. Sans image, le dégradé du thème reste comme avant. Pas de halo sous le bandeau (il dessinait
+// un rectangle).
 // Pas de « part de ton temps » (T8) ni de puce de couleur (Should).
 
 // Cœur Favori : une case à cocher reliée au formulaire de la fiche par l'attribut form.
@@ -56,13 +60,16 @@ export default function GameBanner({ entry, formId }: GameBannerProps) {
     <>
       <section
         aria-labelledby="game-title"
-        className="relative -mx-4 -mt-6 flex min-h-80 flex-col overflow-hidden shadow-cover md:-mx-7 md:-mt-8 lg:mt-0 lg:min-h-96 3xl:-mx-10"
+        className="relative -mx-4 -mt-6 flex min-h-80 flex-col overflow-hidden md:-mx-7 md:-mt-8 lg:mt-0 lg:min-h-96 3xl:-mx-10"
       >
+        {/* Fond derrière l'image : la couleur sombre du thème, aux bords fondus elle aussi */}
+        <div aria-hidden="true" className="image-fade absolute inset-0 bg-accent-tint" />
         <GameImage
           game={toImageSource(entry)}
           variant="banner"
           decorative
           crossfade
+          fade
           align="right"
           sizes="100vw"
           className="absolute inset-0"

@@ -134,7 +134,12 @@ function HeroMessage({
   );
 }
 
-// Bandeau du jeu le plus joué. Il prend le thème du jeu (data-theme) : visuel et halo sous le bandeau.
+// Bandeau du jeu le plus joué. Il prend le thème du jeu (data-theme).
+// R7 (DESIGN.md, Images des jeux, « Fondu des bords ») : plus de carte (ni bordure, ni coins, ni halo).
+// Derrière l'image, la couleur sombre du thème (accent-tint) ; l'image et ce fond ont leurs bords fondus
+// (image-fade) : on ne voit aucun rectangle, le bandeau se fond dans le fond de la page. Les dégradés
+// sous le texte vont vers background, la couleur de la page tout autour. Sans image, le dégradé du
+// thème garde son rendu (carte aux coins arrondis).
 function MostPlayedHero({
   game,
   percent,
@@ -145,6 +150,7 @@ function MostPlayedHero({
   className: string;
 }) {
   const href = `/library/${game.mainEntryId}`;
+  const hasImage = game.steamAppId !== null || game.imageUrl !== null;
   const figures = [
     hoursFigure(game.totalHours),
     percentFigure(percent, "de ton temps"),
@@ -156,9 +162,19 @@ function MostPlayedHero({
     <section
       data-theme={game.theme}
       aria-labelledby={TITLE_ID}
-      className={`relative flex min-h-72 flex-col overflow-hidden rounded-lg border border-border shadow-cover ${className}`}
+      className={`relative flex min-h-72 flex-col overflow-hidden ${
+        hasImage ? "" : "rounded-lg border border-border shadow-cover"
+      } ${className}`}
     >
-      <GameImage game={toImageSource(game)} variant="banner" decorative sizes="(min-width: 1024px) 70vw, 100vw" className="absolute inset-0" />
+      {hasImage && <div aria-hidden="true" className="image-fade absolute inset-0 bg-accent-tint" />}
+      <GameImage
+        game={toImageSource(game)}
+        variant="banner"
+        decorative
+        fade
+        sizes="(min-width: 1024px) 70vw, 100vw"
+        className="absolute inset-0"
+      />
       <div
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-background/85 to-transparent"

@@ -224,8 +224,15 @@ export default function LibraryBrowser({ games }: { games: LibraryGame[] }) {
   return (
     <>
       {/* Une seule barre de filtres : recherche, pastilles de statut, menu des plateformes.
-          Mobile : les unes sous les autres (les pastilles défilent de côté) ; desktop : sur une ligne. */}
-      <div role="search" className="mb-6 flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-3">
+          Mobile : les unes sous les autres (les pastilles défilent de côté).
+          De 1024 à 1599 px (R7) : deux lignes, pour que « Filtrer par nom… » ne soit jamais coupé :
+          la recherche (384 px au plus), puis les pastilles et le menu des plateformes.
+          À partir de 1600 px : une seule ligne, recherche de 288 px.
+          L'ordre à l'écran reste celui du clavier (recherche, pastilles, plateformes). */}
+      <div
+        role="search"
+        className="mb-6 flex flex-col gap-2 lg:grid lg:grid-cols-[minmax(0,1fr)_--spacing(44)] lg:items-center lg:gap-3 3xl:grid-cols-[--spacing(72)_minmax(0,1fr)_--spacing(44)]"
+      >
         <SearchInput
           id={SEARCH_INPUT_ID}
           inputRef={searchRef}
@@ -235,12 +242,12 @@ export default function LibraryBrowser({ games }: { games: LibraryGame[] }) {
           onChange={(event) => changeQuery(event.target.value)}
           onClear={clearQuery}
           active={query !== ""}
-          className="lg:w-48 lg:shrink-0 3xl:w-64"
+          className="lg:col-span-2 lg:max-w-sm 3xl:col-span-1 3xl:max-w-none"
         />
 
         {/* Les pastilles défilent de côté si elles ne tiennent pas ; un fondu à droite le montre
             (jusqu'à 1280 px : au-delà, les 7 pastilles tiennent sur la ligne) */}
-        <div className="relative -mx-4 md:-mx-7 lg:mx-0 lg:min-w-0 lg:flex-1">
+        <div className="relative -mx-4 md:-mx-7 lg:mx-0 lg:min-w-0">
         <div
           role="group"
           aria-label="Filtrer par statut"
@@ -270,7 +277,7 @@ export default function LibraryBrowser({ games }: { games: LibraryGame[] }) {
           />
         </div>
 
-        <div className="lg:w-44 lg:shrink-0">
+        <div className="min-w-0">
           <PlatformMenu
             value={filters.platform}
             counts={platformCounts}

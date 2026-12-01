@@ -20,6 +20,10 @@ import type { GameImageSource } from "@/lib/types";
 //   nouvelle charge, puis la nouvelle apparaît en fondu croisé (300 ms).
 // - align="right" (R6) : l'image est calée sur la droite de son cadre (bandeau de la fiche : les
 //   personnages sont à droite), au lieu d'être centrée.
+// - fade (R7) : les bords de l'image se fondent dans ce qu'il y a derrière (utilité image-fade de
+//   app/globals.css) : on ne voit jamais son rectangle. Le masque est posé sur l'image seule. Une fois
+//   l'image chargée, le dégradé de secours du dessous s'efface, pour ne pas réapparaître dans les bords
+//   fondus. Sans image, ou si aucune ne charge, le dégradé reste tel quel (pas de fondu).
 // La taille vient du parent (className), par exemple « absolute inset-0 » ou « aspect-3/4 w-full ».
 // Tout est coupé si le système demande moins d'animations (app/globals.css).
 
@@ -32,6 +36,7 @@ type GameImageProps = {
   sizes?: string;
   crossfade?: boolean;
   align?: "center" | "right";
+  fade?: boolean;
 };
 
 const POSITION_PATTERN = /(^|\s)(absolute|fixed|relative|sticky)(\s|$)/;
@@ -52,10 +57,13 @@ export default function GameImage({
   sizes = "(min-width: 1024px) 240px, 50vw",
   crossfade = false,
   align = "center",
+  fade = false,
 }: GameImageProps) {
   const urls = getGameImageUrls(game, variant);
   const key = urls.join(" ");
   const [layers, setLayers] = useState<Layer[]>([{ key, urls }]);
+  // Une image est affichée (avec fade, le dégradé de secours s'efface alors)
+  const [hasImage, setHasImage] = useState(false);
 
   // L'image a changé : nouvelle couche. Avec crossfade, la précédente reste dessous le temps du fondu.
   // (Mise à jour pendant l'affichage, comme le recommande React, plutôt que dans un useEffect.)
@@ -78,7 +86,12 @@ export default function GameImage({
 
   return (
     <div className={`${position} overflow-hidden ${className}`}>
-      <GameCover theme={game.theme} className="absolute inset-0" />
+      <GameCover
+        theme={game.theme}
+        className={`absolute inset-0 transition-opacity duration-(--duration-base) ${
+          fade && hasImage ? "opacity-0" : ""
+        }`}
+      />
       {layers.map((layer) => (
         <ImageLayer
           key={layer.key}
@@ -87,6 +100,8 @@ export default function GameImage({
           sizes={sizes}
           slow={crossfade}
           alignRight={align === "right"}
+          fade={fade}
+          onShown={setHasImage}
           onSettled={() => dropPreviousLayers(layer.key)}
         />
       ))}
@@ -95,12 +110,15 @@ export default function GameImage({
 }
 
 // Une image et ses images de secours. onSettled : fondu terminé, ou plus aucune image à essayer.
+// onShown : true quand une image a chargé, false quand il n'y a plus d'image à essayer.
 function ImageLayer({
   urls,
   alt,
   sizes,
   slow,
   alignRight,
+  fade,
+  onShown,
   onSettled,
 }: {
   urls: string[];
@@ -108,6 +126,8 @@ function ImageLayer({
   sizes: string;
   slow: boolean;
   alignRight: boolean;
+  fade: boolean;
+  onShown: (shown: boolean) => void;
   onSettled: () => void;
 }) {
   const [index, setIndex] = useState(0);
@@ -116,7 +136,7 @@ function ImageLayer({
 
   if (src === undefined) {
     // Aucune image (ou aucune n'a chargé) : le dégradé du dessous reste visible
-    return <SettleNow onSettled={onSettled} />;
+    return <SettleNow onSettled={onSettled} onShown={onShown} />;
   }
 
   return (
@@ -131,6 +151,7 @@ function ImageLayer({
       draggable={false}
       onLoad={() => {
         setLoaded(true);
+        onShown(true);
         // Fondu terminé (ou coupé si le système demande moins d'animations) : l'ancienne couche part
         window.setTimeout(onSettled, SETTLE_DELAY_MS);
       }}
@@ -139,7 +160,7 @@ function ImageLayer({
         setIndex((current) => current + 1);
       }}
       data-loaded={loaded ? "" : undefined}
-      className={`object-cover ${alignRight ? "object-right" : ""} opacity-0 transition-opacity ease-out data-loaded:opacity-100 ${
+      className={`object-cover ${alignRight ? "object-right" : ""} ${fade ? "image-fade" : ""} opacity-0 transition-opacity ease-out data-loaded:opacity-100 ${
         slow ? "duration-(--duration-slow)" : "duration-(--duration-base)"
       }`}
     />
@@ -148,9 +169,16 @@ function ImageLayer({
 
 // Prévient le parent, juste après l'affichage, qu'il n'y a pas d'image à montrer.
 // Sans effet s'il n'y a plus de couche à retirer (dropPreviousLayers renvoie le même état).
-function SettleNow({ onSettled }: { onSettled: () => void }) {
+function SettleNow({
+  onSettled,
+  onShown,
+}: {
+  onSettled: () => void;
+  onShown: (shown: boolean) => void;
+}) {
   useEffect(() => {
+    onShown(false);
     onSettled();
-  }, [onSettled]);
+  }, [onSettled, onShown]);
   return null;
 }

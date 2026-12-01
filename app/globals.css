@@ -49,6 +49,9 @@
   --card-sheen: rgba(255, 255, 255, 0.04);
   --card-lift-shadow: rgba(0, 0, 0, 0.55);
   --skeleton-sheen: rgba(255, 255, 255, 0.05);
+
+  /* Masque du fondu des bords (R7, utilité image-fade) : seule son opacité compte, jamais affiché */
+  --mask-solid: #000;
 }
 
 /* Thèmes de jeu (DESIGN.md) : bleu par défaut pour toute l'appli.
@@ -329,6 +332,29 @@
     /* Indicateur de chargement : garde sa boucle de 1,6 s (DESIGN.md) */
     animation: skeleton-sheen 1.6s ease-in-out infinite;
   }
+}
+
+/* Fondu des bords d'une grande image (R7 ; DESIGN.md, Images des jeux, « Fondu des bords ») :
+   on ne voit jamais le rectangle de l'image. Deux dégradés de masque croisés (intersection) :
+   bord gauche sur 35 % de la largeur, haut et bas sur 20 % de la hauteur, bord droit sur 8 %
+   (48 px au moins : sur un écran de 375 px, 8 % ne suffisent pas à fondre une image claire).
+   Le masque ne lit que l'opacité : --mask-solid est opaque, transparent laisse voir le fond derrière
+   (accent-tint sur la fiche, fond du thème sur le tableau de bord). À poser sur l'image seule, jamais
+   sur le texte. Utilisé par GameImage (option fade), et par les en-têtes de Découvrir (R8) et de la
+   page d'un jeu du catalogue (R9). Les jaquettes en carte n'en ont pas. */
+@utility image-fade {
+  /* Dans une variable : écrit en clair dans le dégradé, le compilateur CSS réduisait max(8%, 3rem) à 8 % */
+  --fade-right: max(8%, 3rem);
+  --fade-x: linear-gradient(to right, transparent 0%, var(--mask-solid) 35%, var(--mask-solid) calc(100% - var(--fade-right)), transparent 100%);
+  --fade-y: linear-gradient(to bottom, transparent 0%, var(--mask-solid) 20%, var(--mask-solid) 80%, transparent 100%);
+  -webkit-mask-image: var(--fade-x), var(--fade-y);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--fade-x), var(--fade-y);
+  mask-composite: intersect;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
 }
 
 /* Visuel d'un jeu sans image (DESIGN.md), utilisé par components/GameCover.tsx.
