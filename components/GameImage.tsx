@@ -24,6 +24,8 @@ import type { GameImageSource } from "@/lib/types";
 //   app/globals.css) : on ne voit jamais son rectangle. Le masque est posé sur l'image seule. Une fois
 //   l'image chargée, le dégradé de secours du dessous s'efface, pour ne pas réapparaître dans les bords
 //   fondus. Sans image, ou si aucune ne charge, le dégradé reste tel quel (pas de fondu).
+// - fallbackUrl (R8) : une dernière image à essayer avant le dégradé (image d'en-tête d'un jeu récent
+//   du catalogue Steam, dont la jaquette n'existe pas à l'adresse habituelle).
 // La taille vient du parent (className), par exemple « absolute inset-0 » ou « aspect-3/4 w-full ».
 // Tout est coupé si le système demande moins d'animations (app/globals.css).
 
@@ -37,6 +39,7 @@ type GameImageProps = {
   crossfade?: boolean;
   align?: "center" | "right";
   fade?: boolean;
+  fallbackUrl?: string | null;
 };
 
 const POSITION_PATTERN = /(^|\s)(absolute|fixed|relative|sticky)(\s|$)/;
@@ -58,8 +61,10 @@ export default function GameImage({
   crossfade = false,
   align = "center",
   fade = false,
+  fallbackUrl = null,
 }: GameImageProps) {
-  const urls = getGameImageUrls(game, variant);
+  const imageUrls = getGameImageUrls(game, variant);
+  const urls = fallbackUrl ? [...imageUrls, fallbackUrl] : imageUrls;
   const key = urls.join(" ");
   const [layers, setLayers] = useState<Layer[]>([{ key, urls }]);
   // Une image est affichée (avec fade, le dégradé de secours s'efface alors)

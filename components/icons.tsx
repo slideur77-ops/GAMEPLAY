@@ -78,6 +78,25 @@ export function ChevronLeftIcon({ className }: IconProps) {
   );
 }
 
+// Chevron vers la droite : rangée suivante (Découvrir, R8)
+export function ChevronRightIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <path d="m9 18 6-6-6-6" />
+    </IconBase>
+  );
+}
+
+// Boussole : Découvrir (R8 ; DESIGN.md, navigations)
+export function CompassIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m15.5 8.5-2 5-5 2 2-5z" />
+    </IconBase>
+  );
+}
+
 // Cœur : favori. Vide quand le jeu n'est pas en favori, plein quand il l'est.
 export function HeartIcon({ className, filled = false }: IconProps & { filled?: boolean }) {
   return (
@@ -254,6 +273,16 @@ export function LinkIcon({ className }: IconProps) {
     <IconBase className={className}>
       <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
       <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+    </IconBase>
+  );
+}
+
+// Flèche qui sort d'un carré : lien qui s'ouvre dans un nouvel onglet (Steam, Faceit)
+export function ExternalLinkIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <path d="M14 4h6v6M20 4l-9 9" />
+      <path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
     </IconBase>
   );
 }

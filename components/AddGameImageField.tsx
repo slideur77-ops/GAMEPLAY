@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import GameImage from "@/components/GameImage";
 import { ImageIcon } from "@/components/icons";
 import ImagePicker from "@/components/ImagePicker";
@@ -19,17 +19,25 @@ import type { GameImageFields, ImageChoice, Theme } from "@/lib/types";
 // onChange : prévient le formulaire (aperçu de la jaquette et sa couleur).
 // R6 : une image choisie est lue par le navigateur (lib/image-theme.ts) ; le thème trouvé part dans
 // le champ caché theme et sera enregistré avec l'image. Rien de lu : le champ reste vide.
+// R8 : defaultImage (« Ajouter » de Découvrir) est choisie d'avance ; son thème est lu à l'arrivée sur
+// la page, exactement comme pour une image choisie dans le sélecteur.
 
 const NO_IMAGE: GameImageFields = { steamAppId: null, imageUrl: null };
 
 type AddGameImageFieldProps = {
+  defaultImage?: GameImageFields;
   getQuery: () => string;
   error?: string;
   onChange?: (image: GameImageFields, theme: Theme | null) => void;
 };
 
-export default function AddGameImageField({ getQuery, error, onChange }: AddGameImageFieldProps) {
-  const [image, setImage] = useState<GameImageFields>(NO_IMAGE);
+export default function AddGameImageField({
+  defaultImage = NO_IMAGE,
+  getQuery,
+  error,
+  onChange,
+}: AddGameImageFieldProps) {
+  const [image, setImage] = useState<GameImageFields>(defaultImage);
   // Thème tiré de l'image (R6) : null tant qu'aucune couleur n'a été lue
   const [theme, setTheme] = useState<Theme | null>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -37,6 +45,24 @@ export default function AddGameImageField({ getQuery, error, onChange }: AddGame
   const [openCount, setOpenCount] = useState(0);
   // Numéro du dernier choix : une lecture de couleurs plus ancienne, arrivée en retard, est ignorée
   const choiceCount = useRef(0);
+  // L'image du départ et le dernier onChange, lus par l'effet d'arrivée sur la page (R8)
+  const initialImage = useRef(defaultImage);
+  const latestOnChange = useRef(onChange);
+  useEffect(() => {
+    latestOnChange.current = onChange;
+  });
+
+  // Image choisie d'avance (R8) : ses couleurs sont lues une fois, à l'arrivée. Si une autre image a
+  // été choisie entre-temps (choiceCount n'est plus à 0), cette lecture est ignorée.
+  useEffect(() => {
+    const start = initialImage.current;
+    if (start.steamAppId === null && start.imageUrl === null) return;
+    void detectImageTheme(start).then((detected) => {
+      if (choiceCount.current !== 0 || detected === null) return;
+      setTheme(detected);
+      latestOnChange.current?.(start, detected);
+    });
+  }, []);
 
   const hasImage = image.steamAppId !== null || image.imageUrl !== null;
 

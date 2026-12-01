@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 // Pages réservées aux membres, et pages réservées aux visiteurs non connectés.
 // L'accueil (/) est aussi pour les visiteurs : un membre connecté part sur /dashboard
 // (parcours de PROJECT.md).
-const MEMBER_ROUTES = ["/dashboard", "/library"];
+const MEMBER_ROUTES = ["/dashboard", "/discover", "/library"];
 const GUEST_ROUTES = ["/login", "/signup"];
 
 function matchesRoute(pathname: string, routes: string[]) {

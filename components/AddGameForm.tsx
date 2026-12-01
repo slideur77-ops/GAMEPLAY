@@ -54,6 +54,8 @@ import {
 // est ajoutée (aide sous le nom), et son image n'est remplacée que si j'en ai choisi une.
 // defaultName et defaultGenre préremplissent le nom et le genre, par exemple depuis
 // « Ajouter une plateforme » sur la fiche d'un jeu (/library/new?name=…&genre=…).
+// R8 : defaultSteamAppId préremplit l'image Steam (« Ajouter » de Découvrir) ; l'aperçu la montre tout
+// de suite, et son thème est lu par AddGameImageField comme pour un choix d'image normal.
 
 const initialState: FormState<AddGameField> = { fieldErrors: {} };
 
@@ -119,9 +121,16 @@ function Step({
 type AddGameFormProps = {
   defaultName?: string;
   defaultGenre?: Genre;
+  defaultSteamAppId?: number | null;
 };
 
-export default function AddGameForm({ defaultName = "", defaultGenre }: AddGameFormProps) {
+export default function AddGameForm({
+  defaultName = "",
+  defaultGenre,
+  defaultSteamAppId = null,
+}: AddGameFormProps) {
+  const defaultImage: GameImageFields =
+    defaultSteamAppId === null ? NO_IMAGE : { steamAppId: defaultSteamAppId, imageUrl: null };
   const [state, formAction, pending] = useActionState(addGame, initialState);
   // Erreurs trouvées dans le navigateur, avant l'envoi au serveur
   const [clientErrors, setClientErrors] =
@@ -133,7 +142,7 @@ export default function AddGameForm({ defaultName = "", defaultGenre }: AddGameF
     genre: defaultGenre ?? null,
     platform: null,
     status: DEFAULT_STATUS,
-    image: NO_IMAGE,
+    image: defaultImage,
     theme: null,
   });
 
@@ -230,6 +239,7 @@ export default function AddGameForm({ defaultName = "", defaultGenre }: AddGameF
             </div>
             <div className="mt-5">
               <AddGameImageField
+                defaultImage={defaultImage}
                 getQuery={readName}
                 error={errors.image}
                 onChange={(image, theme) => setPreview((current) => ({ ...current, image, theme }))}

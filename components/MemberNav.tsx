@@ -3,14 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentType, ReactNode } from "react";
-import { HomeIcon, LibraryIcon, PlusIcon } from "@/components/icons";
+import { CompassIcon, HomeIcon, LibraryIcon, PlusIcon, SearchIcon } from "@/components/icons";
 import { LogoSymbol } from "@/components/Logo";
 
 // Navigation des pages réservées (DESIGN.md, maquettes desktop-01 et mobile-01) :
-// - mobile et tablette (moins de 1024 px) : barre fixe en bas, fond flouté : Accueil,
-//   bouton + bleu surélevé au centre, Bibliothèque ;
+// - mobile et tablette (moins de 1024 px) : barre fixe en bas, fond flouté : Accueil, Découvrir,
+//   bouton + bleu surélevé au centre, Bibliothèque, Rechercher (R8 : ouvre Découvrir avec le curseur
+//   dans la recherche du catalogue Steam, /discover?focus=search) ;
 // - desktop (1024 px et plus) : barre d'icônes de 80 px à gauche : symbole GAMEPLAY,
-//   Tableau de bord, Bibliothèque, puis en bas le + (contour en pointillés) et l'avatar.
+//   Tableau de bord, Découvrir (boussole, R8), Bibliothèque, puis en bas le + (contour en pointillés)
+//   et l'avatar.
 // Élément actif : fond accent à 25 %, contour et icône accent-text, halo bleu discret,
 // plus un petit trait bleu sur le bord gauche de la barre d'icônes.
 // Règle 60-30-10 (R5) : le bleu est réservé à l'élément actif. Le carré du logo, le + de la barre
@@ -40,6 +42,19 @@ const LIBRARY: NavLink = {
   label: "Bibliothèque",
   sideLabel: "Bibliothèque",
   Icon: LibraryIcon,
+};
+const DISCOVER: NavLink = {
+  href: "/discover",
+  label: "Découvrir",
+  sideLabel: "Découvrir",
+  Icon: CompassIcon,
+};
+// Barre du bas seulement : Découvrir, curseur dans la recherche du catalogue
+const SEARCH: NavLink = {
+  href: "/discover?focus=search",
+  label: "Rechercher",
+  sideLabel: "Rechercher",
+  Icon: SearchIcon,
 };
 const ADD_GAME_HREF = "/library/new";
 const ADD_GAME_LABEL = "Ajouter un jeu";
@@ -175,6 +190,8 @@ type MemberNavBarsProps = {
 export function MemberNavBars({ currentPath, account }: MemberNavBarsProps) {
   const isAddGameActive = isOnPage(currentPath, ADD_GAME_HREF);
   const isHomeActive = isOnPage(currentPath, HOME.href);
+  // Découvrir et la page d'un jeu du catalogue (/discover/[steamAppId], R9)
+  const isDiscoverActive = isOnPage(currentPath, DISCOVER.href);
   // La bibliothèque et les fiches de jeu, mais pas le formulaire d'ajout
   const isLibraryActive = isOnPage(currentPath, LIBRARY.href) && !isAddGameActive;
   // Fiche d'un jeu (/library/[id]) : toute adresse sous /library/, sauf l'ajout
@@ -192,15 +209,23 @@ export function MemberNavBars({ currentPath, account }: MemberNavBarsProps) {
           aria-label="Navigation principale"
           className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface/90 backdrop-blur-md lg:hidden"
         >
-          <ul className="mx-auto grid h-20 max-w-form grid-cols-3 items-center px-4">
+          {/* 5 cases (R8) : Accueil, Découvrir, +, Bibliothèque, Rechercher. « Rechercher » n'est jamais
+              actif : c'est Découvrir qui l'est, sur la même page. */}
+          <ul className="mx-auto grid h-20 max-w-form grid-cols-5 items-center px-2">
             <li>
               <BottomBarLink link={HOME} isActive={isHomeActive} />
+            </li>
+            <li>
+              <BottomBarLink link={DISCOVER} isActive={isDiscoverActive} />
             </li>
             <li className="flex justify-center">
               <BottomBarAddLink isActive={isAddGameActive} />
             </li>
             <li>
               <BottomBarLink link={LIBRARY} isActive={isLibraryActive} />
+            </li>
+            <li>
+              <BottomBarLink link={SEARCH} isActive={false} />
             </li>
           </ul>
         </nav>
@@ -218,6 +243,9 @@ export function MemberNavBars({ currentPath, account }: MemberNavBarsProps) {
         <ul className="mt-8 flex flex-col items-center gap-3">
           <SideBarItem isActive={isHomeActive}>
             <SideBarLink link={HOME} isActive={isHomeActive} />
+          </SideBarItem>
+          <SideBarItem isActive={isDiscoverActive}>
+            <SideBarLink link={DISCOVER} isActive={isDiscoverActive} />
           </SideBarItem>
           <SideBarItem isActive={isLibraryActive}>
             <SideBarLink link={LIBRARY} isActive={isLibraryActive} />

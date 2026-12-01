@@ -110,6 +110,24 @@ export const STEAM_SEARCH_MAX_LENGTH = 100;
 export const STEAM_SEARCH_MAX_RESULTS = 12;
 export const STEAM_SEARCH_TIMEOUT_MS = 5000;
 
+// Découvrir (R8 ; DESIGN.md, Découvrir) : adresses publiques de Steam, fixes, appelées par le serveur
+// sans clé (lib/steam.ts). Seul l'identifiant d'un jeu (entier vérifié) change dans appdetails.
+// - featuredcategories : Nouveautés (new_releases) et À venir (coming_soon), en français pour la France ;
+// - GetMostPlayedGames : les jeux les plus joués sur Steam, pour Populaires (aucun rang ni nombre de
+//   joueurs n'est affiché) ;
+// - appdetails : nom, type (jeu, DLC, démo, matériel) et date de sortie de chaque jeu affiché.
+// Les prix de ces réponses ne sont jamais lus (PROJECT.md, Hors périmètre).
+export const STEAM_FEATURED_URL = "https://store.steampowered.com/api/featuredcategories";
+export const STEAM_MOST_PLAYED_URL =
+  "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/";
+export const STEAM_APP_DETAILS_URL = "https://store.steampowered.com/api/appdetails";
+// Délai de chaque appel à Steam : 5 secondes, puis abandon
+export const STEAM_TIMEOUT_MS = 5000;
+// 12 jeux au plus par rangée ; « Tu y as peut-être joué ? » aussi
+export const DISCOVER_ROW_MAX = 12;
+// Appels à appdetails en même temps : 5 au plus (pour ne pas surcharger Steam)
+export const STEAM_DETAILS_CONCURRENCY = 5;
+
 // Lien d'image collé (data-model.md) : commence par https://, 500 caractères au plus
 export const IMAGE_URL_MAX_LENGTH = 500;
 

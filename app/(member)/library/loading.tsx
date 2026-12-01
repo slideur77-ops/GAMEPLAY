@@ -31,17 +31,18 @@ export default function LibraryLoading() {
         />
 
         <div aria-hidden="true">
-          {/* Barre de filtres : mêmes marges et mêmes hauteurs que LibraryBrowser */}
-          <div className="mb-6 flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-3">
-            <span className="skeleton h-12 rounded-md lg:w-48 lg:shrink-0" />
-            <div className="-mx-4 flex gap-2 overflow-hidden px-4 md:-mx-7 md:px-7 lg:mx-0 lg:flex-1 lg:px-1">
+          {/* Barre de filtres : mêmes marges, mêmes hauteurs et même grille que LibraryBrowser (R7 :
+              deux lignes de 1024 à 1599 px, une seule à partir de 1600 px) */}
+          <div className="mb-6 flex flex-col gap-2 lg:grid lg:grid-cols-[minmax(0,1fr)_--spacing(44)] lg:items-center lg:gap-3 3xl:grid-cols-[--spacing(72)_minmax(0,1fr)_--spacing(44)]">
+            <span className="skeleton h-12 rounded-md lg:col-span-2 lg:max-w-sm 3xl:col-span-1 3xl:max-w-none" />
+            <div className="-mx-4 flex gap-2 overflow-hidden px-4 md:-mx-7 md:px-7 lg:mx-0 lg:px-1">
               {CHIP_WIDTHS.map((width, index) => (
                 <span key={index} className="flex min-h-11 shrink-0 items-center">
                   <span className={`skeleton h-9 rounded-md ${width}`} />
                 </span>
               ))}
             </div>
-            <span className="skeleton h-12 rounded-md lg:w-44 lg:shrink-0" />
+            <span className="skeleton h-12 rounded-md" />
           </div>
         </div>
 

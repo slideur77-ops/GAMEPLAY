@@ -158,6 +158,14 @@ export function isSteamAppId(value: unknown): value is number {
   );
 }
 
+// Identifiant Steam lu dans une adresse (R8 : ?steam_app_id= de l'ajout pré-rempli ; R9 : /discover/[id]) :
+// seulement des chiffres, puis un entier positif valable ; sinon null
+export function parseSteamAppId(value: unknown): number | null {
+  if (typeof value !== "string" || !/^\d{1,10}$/.test(value)) return null;
+  const id = Number(value);
+  return isSteamAppId(id) ? id : null;
+}
+
 // Lien d'image collé : commence par https://, 500 caractères au plus, et c'est bien une adresse.
 // Renvoie le message d'erreur, ou undefined si le lien est bon. Le lien n'est jamais chargé
 // par le serveur : il est seulement affiché dans le navigateur.

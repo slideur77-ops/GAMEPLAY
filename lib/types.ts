@@ -40,6 +40,33 @@ export type SteamSearchResult = {
   name: string;
 };
 
+// Un jeu du catalogue Steam affiché dans Découvrir (R8), vérifié champ par champ (lib/steam.ts).
+// releaseDate : la date de sortie telle que Steam l'écrit en français (« 21 aout 2012 »), ou « Bientôt »
+// pour un jeu à venir sans date précise ; null si Steam n'en donne pas (résultats de recherche).
+// fallbackImageUrl : l'image d'en-tête du jeu donnée par Steam (header_image, vérifiée), essayée si la
+// jaquette construite à partir de l'identifiant n'existe pas (jeux récents) ; null sinon.
+export type CatalogGame = {
+  steamAppId: number;
+  name: string;
+  releaseDate: string | null;
+  fallbackImageUrl: string | null;
+};
+
+// Les rangées de Découvrir (R8), dans l'ordre de DESIGN.md
+export type DiscoverRowId = "new_releases" | "popular" | "coming_soon" | "maybe_played";
+export type DiscoverRow = {
+  id: DiscoverRowId;
+  title: string;
+  games: CatalogGame[];
+};
+
+// Mes jeux, pour savoir si un jeu du catalogue est « Dans ta bibliothèque » (R8) :
+// identifiant Steam → ma fiche, et nom en minuscules → ma fiche (fiche de la plateforme principale)
+export type OwnedGames = {
+  bySteamAppId: Record<number, string>;
+  byName: Record<string, string>;
+};
+
 // Réponse de la recherche d'images : les résultats, ou un message en français
 export type SteamSearchState =
   | { ok: true; results: SteamSearchResult[] }

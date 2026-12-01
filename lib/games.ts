@@ -1,5 +1,5 @@
 import { PLATFORM_LABELS } from "@/lib/constants";
-import type { LibraryGame, LibraryRow, Platform } from "@/lib/types";
+import type { LibraryGame, LibraryRow, OwnedGames, Platform } from "@/lib/types";
 
 // Une carte par jeu : à l'écran, un jeu est UNE seule carte, même s'il est sur plusieurs plateformes.
 // Mes lignes de Ma bibliothèque (une par plateforme) sont regroupées en jeux ici, et seulement ici.
@@ -77,4 +77,40 @@ export function groupEntriesByGame(rows: LibraryRow[]): LibraryGame[] {
   }
 
   return games.sort((a, b) => Date.parse(b.addedAt) - Date.parse(a.addedAt));
+}
+
+// ---------------------------------------------------------------------------------------------
+// « Dans ta bibliothèque » (R8, Découvrir) : un jeu du catalogue Steam est-il déjà dans mes jeux ?
+
+// Nom d'un jeu pour le comparer : sans espaces autour, en minuscules (majuscules ignorées)
+export function toNameKey(name: string): string {
+  return name.trim().toLocaleLowerCase("fr-FR");
+}
+
+// Mes jeux, indexés par identifiant Steam et par nom. Chaque jeu mène à la fiche de sa plateforme
+// principale, comme sa jaquette dans la bibliothèque.
+export function buildOwnedGames(games: LibraryGame[]): OwnedGames {
+  const owned: OwnedGames = { bySteamAppId: {}, byName: {} };
+  for (const game of games) {
+    if (game.steamAppId !== null) owned.bySteamAppId[game.steamAppId] = game.mainEntryId;
+    owned.byName[toNameKey(game.name)] = game.mainEntryId;
+  }
+  return owned;
+}
+
+// La fiche de ce jeu du catalogue dans ma bibliothèque (identifiant Steam d'abord, puis nom),
+// ou null si je ne l'ai pas
+export function findOwnedEntryId(
+  game: { steamAppId: number; name: string },
+  owned: OwnedGames,
+): string | null {
+  return owned.bySteamAppId[game.steamAppId] ?? owned.byName[toNameKey(game.name)] ?? null;
+}
+
+// Ajouter un jeu du catalogue Steam (R8) : la page d'ajout, pré-remplie avec son nom et son
+// identifiant Steam (l'image). Le thème est lu sur l'image à l'arrivée, comme pour un choix d'image
+// normal. Rien n'est ajouté sans « Ajouter à ma bibliothèque ».
+export function catalogAddHref(game: { steamAppId: number; name: string }): string {
+  const params = new URLSearchParams({ name: game.name, steam_app_id: String(game.steamAppId) });
+  return `/library/new?${params.toString()}`;
 }
