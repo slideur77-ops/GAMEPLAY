@@ -7,6 +7,7 @@ import FigureBlock, {
   statusFigure,
 } from "@/components/FigureBlock";
 import GameImage from "@/components/GameImage";
+import GameLogo from "@/components/GameLogo";
 import { ArrowRightIcon, ClockIcon, HeartIcon, LibraryIcon, PlusIcon } from "@/components/icons";
 import { LogoSymbol } from "@/components/Logo";
 import PlatformLogos from "@/components/PlatformLogos";
@@ -127,12 +128,16 @@ function HeroMessage({
   );
 }
 
-// Bandeau du jeu le plus joué. Il prend le thème du jeu (data-theme).
-// R7 (DESIGN.md, Images des jeux, « Fondu des bords ») : plus de carte (ni bordure, ni coins, ni halo).
-// Derrière l'image, la couleur sombre du thème (accent-tint) ; l'image et ce fond ont leurs bords fondus
-// (image-fade) : on ne voit aucun rectangle, le bandeau se fond dans le fond de la page. Les dégradés
-// sous le texte vont vers background, la couleur de la page tout autour. Sans image, le dégradé du
-// thème garde son rendu (carte aux coins arrondis).
+// Bandeau du jeu le plus joué. Il prend le thème du jeu (data-theme), avec son intensité (R16).
+// R16 (DESIGN.md, « Bandeau d'un jeu (R16) ») : même construction que la fiche, dans une carte aux coins
+// arrondis posée dans la grille du tableau de bord.
+// - Image entière et nette (library_hero.jpg), calée à droite, jamais agrandie : bande de 200 px sur
+//   mobile, largeur ÷ 3,1 sur desktop (288 à 560 px). Pas de fondu des bords (plus d'image-fade), pas de
+//   voile : un dégradé accent-tint à gauche (desktop, 45 %) et un court en bas (96 px) vers le fond de la
+//   carte, à la couleur sombre du jeu.
+// - Titre : le logo officiel du jeu (GameLogo, h2), ou son nom en texte sans logo lisible.
+// - Mobile : puces et cœur sur l'image ; le logo, la flèche et les chiffres dessous, sur la couleur du jeu.
+// Sans image, le dégradé du thème (GameCover) remplit la place de l'image.
 function MostPlayedHero({
   game,
   percent,
@@ -143,7 +148,6 @@ function MostPlayedHero({
   className: string;
 }) {
   const href = `/library/${game.mainEntryId}`;
-  const hasImage = game.steamAppId !== null || game.imageUrl !== null;
   const figures = [
     // R14 (F11) : « sur ce jeu », pour ne pas confondre avec le temps de jeu total de la carte dessous
     hoursFigure(game.totalHours, "sur ce jeu"),
@@ -154,32 +158,27 @@ function MostPlayedHero({
 
   return (
     <section
-      {...themeScopeProps(game.theme, game.themeHue)}
+      {...themeScopeProps(game.theme, game.themeHue, game.themeIntensity)}
       aria-labelledby={TITLE_ID}
-      className={`relative flex min-h-72 flex-col overflow-hidden ${
-        hasImage ? "" : "rounded-lg border border-border shadow-cover"
-      } ${className}`}
+      className={`relative isolate grid grid-cols-1 overflow-hidden rounded-lg bg-accent-tint shadow-card ${className}`}
     >
-      {hasImage && <div aria-hidden="true" className="image-fade absolute inset-0 bg-accent-tint" />}
-      <GameImage
-        game={toImageSource(game)}
-        variant="banner"
-        decorative
-        fade
-        sizes="(min-width: 1024px) 70vw, 100vw"
-        className="absolute inset-0"
-      />
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-background/85 to-transparent"
-      />
-      {/* Sur une vraie image (R4) : fondu sombre à gauche, sous le nom, pour garder le contraste */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-y-0 left-0 w-3/4 bg-linear-to-r from-background/80 via-background/35 to-transparent"
-      />
+        className="relative col-start-1 row-start-1 h-50 self-start overflow-hidden lg:aspect-[3.1] lg:h-auto lg:max-h-140 lg:min-h-72"
+      >
+        <GameImage
+          game={toImageSource(game)}
+          variant="banner"
+          decorative
+          align="right"
+          sizes="(min-width: 1024px) 70vw, 100vw"
+          className="absolute inset-0"
+        />
+        <div className="absolute inset-y-0 left-0 hidden w-[45%] bg-linear-to-r from-accent-tint via-accent-tint/70 to-transparent lg:block" />
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-accent-tint to-transparent" />
+      </div>
 
-      <div className="relative flex flex-1 flex-col justify-between gap-6 p-4 lg:p-6">
+      <div className="relative col-start-1 row-start-1 flex min-w-0 flex-col justify-between gap-6 p-4 lg:p-6">
         <div className="flex items-start justify-between gap-3">
           {/* R14 : pas de badge « Ton jeu le plus joué » au-dessus du nom ; « N % de ton temps » dit pourquoi ce jeu est là */}
           <ul className="flex flex-wrap gap-2">
@@ -204,15 +203,17 @@ function MostPlayedHero({
           )}
         </div>
 
-        <div className="flex flex-col gap-4">
+        {/* Mobile : sous la bande d'image (200 px - 16 px de marge - 40 px de puces - 24 px d'écart) */}
+        <div className="mt-30 flex flex-col gap-4 lg:mt-0">
           <div className="flex items-end justify-between gap-3">
-            <h2
+            <GameLogo
               id={TITLE_ID}
-              title={game.name}
-              className="line-clamp-2 min-w-0 text-hero-sm leading-12 font-extrabold wrap-break-word text-foreground lg:text-hero lg:leading-22"
-            >
-              {game.name}
-            </h2>
+              name={game.name}
+              steamAppId={game.steamAppId}
+              as="h2"
+              size="card"
+              textClassName="line-clamp-2 min-w-0 text-hero-sm leading-12 font-extrabold wrap-break-word text-foreground lg:text-hero lg:leading-22"
+            />
             {/* Mobile : bouton rond blanc avec la flèche */}
             <Link
               href={href}

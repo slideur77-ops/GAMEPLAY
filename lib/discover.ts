@@ -2,13 +2,16 @@ import "server-only";
 import { DISCOVER_ROW_MAX } from "@/lib/constants";
 import { findOwnedEntryId } from "@/lib/games";
 import { getCatalogRows, getFeaturedSteamIds, getMostPlayedSteamIds } from "@/lib/steam";
-import type { CatalogGame, DiscoverRow, OwnedGames } from "@/lib/types";
+import type { CatalogGame, DiscoverRow, DiscoverSections, OwnedGames } from "@/lib/types";
 
 // Page Découvrir (R8 ; DESIGN.md, Découvrir ; PROJECT.md, Should « page Découvrir »).
 // Le catalogue public de Steam, en lecture seule : rien n'est enregistré en base.
 
 // « Tu y as peut-être joué ? » est masquée s'il lui reste moins de jeux que ça (R15, F38)
 const MAYBE_PLAYED_MIN = 4;
+
+// « À la une » (R16) : nombre de jeux populaires que je n'ai pas, en haut de la page
+const FEATURED_COUNT = 3;
 
 // Identifiants regardés par getCatalogRows pour une rangée (max, plus de quoi remplacer les retirés) :
 // les suivants n'ont jamais été affichés plus haut
@@ -51,20 +54,29 @@ export function formatUpcomingDate(text: string | null, now: Date): string {
   return isToday ? TODAY_LABEL : (text ?? SOON_LABEL);
 }
 
-// Les rangées de Découvrir, dans l'ordre de DESIGN.md : Nouveautés, Populaires (les jeux les plus
-// joués sur Steam), À venir, puis « Tu y as peut-être joué ? ».
+// Le contenu de Découvrir, dans l'ordre de DESIGN.md. R16 : d'abord « À la une », les 3 premiers
+// populaires que je n'ai pas (la rangée Populaires commence après eux : pas de doublon). Puis les
+// rangées : Nouveautés, Populaires (les jeux les plus joués sur Steam), À venir, « Tu y as peut-être joué ? ».
 // R15 (F38) : « Tu y as peut-être joué ? » prend les populaires et les nouveautés suivants (jamais
 // affichés plus haut), que je n'ai pas encore, 12 au plus ; elle est retirée s'il en reste moins de 4.
 // Lance une erreur si Steam ne répond pas ; une autre rangée peut être vide.
-export async function getDiscoverRows(owned: OwnedGames): Promise<DiscoverRow[]> {
+export async function getDiscoverSections(owned: OwnedGames): Promise<DiscoverSections> {
   const [featured, mostPlayed] = await Promise.all([getFeaturedSteamIds(), getMostPlayedSteamIds()]);
   const nextIds = [...mostPlayed.slice(ROW_CANDIDATES), ...featured.newReleases.slice(ROW_CANDIDATES)];
-  const [newReleases, popular, comingSoon, nextGames] = await getCatalogRows(
+  const [newReleases, mostPlayedGames, comingSoon, nextGames] = await getCatalogRows(
     [featured.newReleases, mostPlayed, featured.comingSoon, nextIds],
     DISCOVER_ROW_MAX,
   );
 
-  const shownIds = new Set([...newReleases, ...popular, ...comingSoon].map((game) => game.steamAppId));
+  const featuredGames = mostPlayedGames
+    .filter((game) => findOwnedEntryId(game, owned) === null)
+    .slice(0, FEATURED_COUNT);
+  const featuredIds = new Set(featuredGames.map((game) => game.steamAppId));
+  const popular = mostPlayedGames.filter((game) => !featuredIds.has(game.steamAppId));
+
+  const shownIds = new Set(
+    [...featuredGames, ...newReleases, ...popular, ...comingSoon].map((game) => game.steamAppId),
+  );
   const maybePlayed: CatalogGame[] = [];
   for (const game of nextGames) {
     if (maybePlayed.length === DISCOVER_ROW_MAX) break;
@@ -86,5 +98,5 @@ export async function getDiscoverRows(owned: OwnedGames): Promise<DiscoverRow[]>
   if (maybePlayed.length >= MAYBE_PLAYED_MIN) {
     rows.push({ id: "maybe_played", title: "Tu y as peut-être joué ?", games: maybePlayed });
   }
-  return rows;
+  return { featured: featuredGames, rows };
 }

@@ -74,7 +74,7 @@ function ResumeItem({ game }: { game: LibraryGame }) {
     // le nom ; à partir de 768 px, une ligne (miniature à gauche, arrondi concentrique : lg − 4 − 8 px).
     <Link
       href={`/library/${game.mainEntryId}`}
-      {...themeScopeProps(game.theme, game.themeHue)}
+      {...themeScopeProps(game.theme, game.themeHue, game.themeIntensity)}
       className={`card-frame ${game.status === "dropped" ? "card-frame-dropped" : ""} ${FOCUS_RING}`}
     >
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-3 md:p-2">

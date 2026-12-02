@@ -28,7 +28,7 @@ export default function GameLoading() {
           Chargement du jeu…
         </p>
 
-        <div className="hidden lg:block">
+        <div className="relative z-10 hidden lg:block">
           <PageHeader
             backLink={{ href: "/library", label: "Revenir à la bibliothèque" }}
             title="Fiche du jeu"
@@ -39,7 +39,7 @@ export default function GameLoading() {
 
         <div aria-hidden="true">
           {/* Bandeau : touche les bords de la page, comme la fiche (R5) */}
-          <div className="skeleton -mx-4 -mt-6 min-h-80 md:-mx-7 md:-mt-8 3xl:-mx-10 lg:mt-0 lg:min-h-96" />
+          <div className="skeleton -mx-4 -mt-6 min-h-80 md:-mx-7 md:-mt-8 3xl:-mx-10 lg:-mt-27 lg:aspect-[3.1] lg:max-h-140" />
           {/* Bloc de chiffres sous le bandeau (mobile) */}
           <div className="skeleton mt-4 h-18 rounded-lg lg:hidden" />
 

@@ -306,7 +306,7 @@ export default function AddGameForm({
         <aside className="relative hidden lg:sticky lg:top-8 lg:block">
           <div
             aria-hidden="true"
-            {...(preview.colors ? themeScopeProps(preview.colors.theme, preview.colors.hue) : {})}
+            {...(preview.colors ? themeScopeProps(preview.colors.theme, preview.colors.hue, preview.colors.intensity) : {})}
             className={`pointer-events-none absolute -inset-6 -z-10 rounded-full bg-accent/25 blur-3xl transition-opacity duration-(--duration-slow) ${
               preview.colors ? "opacity-100" : "opacity-0"
             }`}

@@ -5,7 +5,7 @@ import CatalogGameBanner from "@/components/CatalogGameBanner";
 import CatalogGameInfo from "@/components/CatalogGameInfo";
 import DetectedThemeScope from "@/components/DetectedThemeScope";
 import ErrorState from "@/components/ErrorState";
-import { HERO_OVERLAP_CLASSES } from "@/components/HeroBanner";
+import { HERO_HEADER_CLASSES, HERO_OVERLAP_CLASSES } from "@/components/HeroBanner";
 import PageHeader from "@/components/PageHeader";
 import SteamReviewsCard, { SteamReviewsSkeleton } from "@/components/SteamReviewsCard";
 import ThemeBackdrop from "@/components/ThemeBackdrop";
@@ -68,7 +68,7 @@ export default async function CatalogGamePage({ params }: PageProps<"/discover/[
       <ThemeBackdrop />
       {/* Desktop seulement, comme la fiche (sur mobile, le retour est sur le bandeau).
           « Jeu du catalogue » n'est pas le h1 : c'est le nom du jeu, dans le bandeau */}
-      <div className="relative hidden w-full lg:block">
+      <div className={HERO_HEADER_CLASSES}>
         {/* R15 (F42) : pas de recherche de ma bibliothèque sur une page du catalogue Steam */}
         <PageHeader backLink={BACK_LINK} title="Jeu du catalogue" titleAs="p" showAddGame={false} showSearch={false} />
       </div>

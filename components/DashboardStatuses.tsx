@@ -10,7 +10,7 @@ import {
   RefreshIcon,
 } from "@/components/icons";
 import { STATUS_COLOR_CLASSES, STATUS_LABELS } from "@/lib/constants";
-import { formatGameCount, formatPercent } from "@/lib/format";
+import { formatNumber, formatPercent } from "@/lib/format";
 import type { DashboardStatusRow, Status } from "@/lib/types";
 
 // Carte « Statuts » du tableau de bord (T8, US-07 ; maquettes desktop-01, mobile-01 et etat-01) :
@@ -51,6 +51,17 @@ type DashboardStatusesProps = {
   className?: string;
 };
 
+// « 7 jeux » : le nombre en Geist Mono, le mot en Archivo (R16 : Geist Mono seulement pour les nombres)
+function GameCount({ count }: { count: number }) {
+  return (
+    <>
+      <span className="font-mono">{formatNumber(count)}</span>
+      {" "}
+      {count > 1 ? "jeux" : "jeu"}
+    </>
+  );
+}
+
 export default function DashboardStatuses({ statuses, gameCount, className = "" }: DashboardStatusesProps) {
   const filled = statuses.filter((row) => row.count > 0);
 
@@ -63,7 +74,9 @@ export default function DashboardStatuses({ statuses, gameCount, className = "" 
         <h2 id="dashboard-statuses-title" className="text-lg font-semibold text-foreground">
           Statuts
         </h2>
-        <p className="shrink-0 font-mono text-xs text-subtle-foreground">{formatGameCount(gameCount)}</p>
+        <p className="shrink-0 text-xs text-subtle-foreground">
+          <GameCount count={gameCount} />
+        </p>
       </div>
 
       {/* Barre de répartition ; grise et vide si la bibliothèque est vide */}
@@ -112,8 +125,8 @@ function StatusRow({ row }: { row: DashboardStatusRow }) {
         <p className={`truncate text-sm font-semibold ${hasGames ? "text-foreground" : "text-muted-foreground"}`}>
           {STATUS_LABELS[row.status]}
         </p>
-        <p className="mt-0.5 font-mono text-xs text-subtle-foreground">
-          {formatGameCount(row.count)} · {formatPercent(row.percent)}
+        <p className="mt-0.5 text-xs text-subtle-foreground">
+          <GameCount count={row.count} /> · <span className="font-mono">{formatPercent(row.percent)}</span>
         </p>
       </div>
 

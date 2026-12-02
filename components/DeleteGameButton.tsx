@@ -22,6 +22,8 @@ type DeleteGameButtonProps = {
   theme: Theme;
   // Teinte exacte du jeu (R12), ou null
   themeHue?: number | null;
+  // Intensité de la teinte (R16), ou null
+  themeIntensity?: number | null;
   variant: "link" | "icon";
 };
 
@@ -33,6 +35,7 @@ export default function DeleteGameButton({
   platformLabel,
   theme,
   themeHue = null,
+  themeIntensity = null,
   variant,
 }: DeleteGameButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -65,6 +68,7 @@ export default function DeleteGameButton({
         open={isOpen}
         theme={theme}
         themeHue={themeHue}
+        themeIntensity={themeIntensity}
         onCancel={() => setIsOpen(false)}
         title={`Supprimer ${gameName} ?`}
         // La plateforme est précisée : avec T6, seul ce jeu sur cette plateforme est supprimé

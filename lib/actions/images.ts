@@ -5,7 +5,15 @@ import { toImageColumns } from "@/lib/game-images";
 import { getSteamAppDetails, searchSteamCatalog } from "@/lib/steam";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState, SteamSearchState, Theme } from "@/lib/types";
-import { checkImageChoice, isSteamAppId, isTheme, isThemeHue, isUuid, validateSteamSearchTerm } from "@/lib/validation";
+import {
+  checkImageChoice,
+  isSteamAppId,
+  isTheme,
+  isThemeHue,
+  isThemeIntensity,
+  isUuid,
+  validateSteamSearchTerm,
+} from "@/lib/validation";
 
 // Server Actions des images des jeux (R4) : chercher une jaquette sur Steam, changer l'image d'un jeu.
 // Elles tournent sur le serveur et sont appelées par le sélecteur d'image (components/ImagePicker.tsx).
@@ -87,14 +95,17 @@ export async function updateGameImage(
   choice: unknown,
   theme: unknown = null,
   hue: unknown = null,
+  intensity: unknown = null,
 ): Promise<ActionState> {
   if (!isUuid(gameId)) return { formError: GAME_NOT_FOUND };
   const check = checkImageChoice(choice);
   if (!check.ok) return { formError: check.error };
   if (theme !== null && !isTheme(theme)) return { formError: THEME_ERROR };
   if (hue !== null && !isThemeHue(hue)) return { formError: THEME_ERROR };
+  if (intensity !== null && !isThemeIntensity(intensity)) return { formError: THEME_ERROR };
 
-  // R12 : la teinte exacte lue dans l'image est enregistrée avec elle (et avec son thème nommé).
+  // R12 : la teinte exacte lue dans l'image est enregistrée avec elle (et avec son thème nommé) ;
+  // R16 : avec son intensité.
   // Rien de lu (image grise, illisible, ou « Retirer l'image ») : thème et teinte ne changent pas.
   const columns = toImageColumns(check.choice);
   return updateMyGame(
@@ -102,29 +113,30 @@ export async function updateGameImage(
     {
       ...columns,
       ...(theme === null ? {} : { theme }),
-      ...(hue === null ? {} : { theme_hue: hue }),
+      ...(hue === null ? {} : { theme_hue: hue, theme_intensity: intensity }),
     },
     SAVE_ERROR,
   );
 }
 
 // « Couleur de la fiche » (R6) : le thème d'un de mes jeux, une des 8 valeurs de THEMES.
-// R12 : une pastille remet la teinte exacte à vide (le thème nommé s'applique de nouveau).
+// R12 : une pastille remet la teinte exacte à vide (le thème nommé s'applique de nouveau) ; R16 : et l'intensité.
 export async function updateGameTheme(gameId: unknown, theme: unknown): Promise<ActionState> {
   if (!isUuid(gameId)) return { formError: GAME_NOT_FOUND };
   if (!isTheme(theme)) return { formError: THEME_ERROR };
-  return updateMyGame(gameId, { theme, theme_hue: null }, THEME_SAVE_ERROR);
+  return updateMyGame(gameId, { theme, theme_hue: null, theme_intensity: null }, THEME_SAVE_ERROR);
 }
 
-// Curseur « Teinte » et « Couleur de l'image » (R12) : seulement la teinte exacte d'un de mes jeux,
-// un entier de 0 à 359. Le thème nommé ne change pas.
-export async function updateGameHue(gameId: unknown, hue: unknown): Promise<ActionState> {
+// Curseurs « Teinte » et « Intensité », et « Couleur de l'image » (R12, R16) : la teinte exacte d'un de
+// mes jeux (entier de 0 à 359) et son intensité (entier de 25 à 100, ou null : 100). Le thème nommé ne change pas.
+export async function updateGameHue(gameId: unknown, hue: unknown, intensity: unknown = null): Promise<ActionState> {
   if (!isUuid(gameId)) return { formError: GAME_NOT_FOUND };
   if (!isThemeHue(hue)) return { formError: THEME_ERROR };
-  return updateMyGame(gameId, { theme_hue: hue }, THEME_SAVE_ERROR);
+  if (intensity !== null && !isThemeIntensity(intensity)) return { formError: THEME_ERROR };
+  return updateMyGame(gameId, { theme_hue: hue, theme_intensity: intensity }, THEME_SAVE_ERROR);
 }
 
-// Modifie des colonnes de games (image_url, steam_app_id, theme, theme_hue : les seules modifiables)
+// Modifie des colonnes de games (image_url, steam_app_id, theme, theme_hue, theme_intensity : les seules modifiables)
 // sur un jeu à moi. La RLS l'impose ; le filtre sur user_id est un deuxième verrou.
 async function updateMyGame(
   gameId: string,
@@ -133,6 +145,7 @@ async function updateMyGame(
     image_url?: string | null;
     theme?: Theme;
     theme_hue?: number | null;
+    theme_intensity?: number | null;
   },
   saveError: string,
 ): Promise<ActionState> {

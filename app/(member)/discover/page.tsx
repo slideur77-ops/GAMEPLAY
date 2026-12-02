@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
-import DiscoverBrowser from "@/components/DiscoverBrowser";
+import DiscoverBrowser, { DiscoverSearchField, DiscoverSearchProvider } from "@/components/DiscoverBrowser";
+import DiscoverFeatured from "@/components/DiscoverFeatured";
 import DiscoverRow from "@/components/DiscoverRow";
 import EmptyState from "@/components/EmptyState";
 import ErrorState from "@/components/ErrorState";
 import { CompassIcon } from "@/components/icons";
 import PageHeader from "@/components/PageHeader";
 import { requireUser } from "@/lib/auth";
-import { getDiscoverRows } from "@/lib/discover";
+import { getDiscoverSections } from "@/lib/discover";
 import { buildOwnedGames } from "@/lib/games";
 import { getLibraryGames } from "@/lib/library";
-import type { DiscoverRow as DiscoverRowData, OwnedGames } from "@/lib/types";
+import type { DiscoverSections, OwnedGames } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Découvrir",
@@ -17,7 +18,9 @@ export const metadata: Metadata = {
 
 // Page Découvrir (R8 ; DESIGN.md, Découvrir ; PROJECT.md, Should « page Découvrir » et « recherche dans
 // le catalogue Steam »). Réservée aux membres, comme les autres pages membres.
-// - En haut : bandeau en fondu avec un jeu populaire et la recherche dans le catalogue Steam.
+// - R16 : plus de grand bandeau. En haut, une seule ligne : le titre « Découvrir » et la recherche dans
+//   le catalogue Steam (DiscoverSearchField, dans l'en-tête). Puis « À la une » (DiscoverFeatured :
+//   3 jeux populaires que je n'ai pas, en grandes images larges).
 // - Dessous : Nouveautés, Populaires, À venir, puis « Tu y as peut-être joué ? » (les populaires et les
 //   nouveautés que je n'ai pas encore), en rangées horizontales.
 // - Chaque jeu : « Ajouter » (ajout pré-rempli, rien n'est enregistré tout seul) ou « Dans ta
@@ -27,7 +30,7 @@ export const metadata: Metadata = {
 // Les données de Steam sont lues par le serveur (lib/steam.ts) et gardées en cache une heure ; rien
 // n'est enregistré en base. Aucun prix nulle part. En bas de page, en petit : « Données : Steam ».
 
-type DiscoverData = { ok: true; rows: DiscoverRowData[]; owned: OwnedGames } | { ok: false };
+type DiscoverData = ({ ok: true; owned: OwnedGames } & DiscoverSections) | { ok: false };
 
 async function loadDiscover(): Promise<DiscoverData> {
   const { supabase, user } = await requireUser();
@@ -36,7 +39,7 @@ async function loadDiscover(): Promise<DiscoverData> {
   if (games === null) return { ok: false };
   const owned = buildOwnedGames(games);
   try {
-    return { ok: true, rows: await getDiscoverRows(owned), owned };
+    return { ok: true, ...(await getDiscoverSections(owned)), owned };
   } catch (error) {
     // Visible seulement dans le terminal du serveur
     console.error("Découvrir indisponible :", error instanceof Error ? error.message : error);
@@ -54,8 +57,8 @@ function DiscoverContent({ data }: { data: DiscoverData }) {
     );
   }
 
-  const { rows, owned } = data;
-  if (rows.every((row) => row.games.length === 0)) {
+  const { featured, rows, owned } = data;
+  if (featured.length === 0 && rows.every((row) => row.games.length === 0)) {
     return (
       <EmptyState
         icon={<CompassIcon className="size-7" />}
@@ -66,12 +69,9 @@ function DiscoverContent({ data }: { data: DiscoverData }) {
     );
   }
 
-  // Le bandeau montre le premier des Populaires (sinon la première nouveauté)
-  const heroGame =
-    rows.find((row) => row.id === "popular")?.games[0] ?? rows.find((row) => row.games.length > 0)?.games[0] ?? null;
-
   return (
-    <DiscoverBrowser heroGame={heroGame} owned={owned}>
+    <DiscoverBrowser owned={owned}>
+      <DiscoverFeatured games={featured} />
       {rows.map((row) => (
         <DiscoverRow key={row.id} row={row} owned={owned} />
       ))}
@@ -85,9 +85,12 @@ export default async function DiscoverPage() {
   return (
     <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-7 md:py-8 3xl:px-10">
       <div className="flex w-full flex-1 flex-col">
-        {/* La recherche de l'en-tête (ma bibliothèque) laisse la place à celle du catalogue Steam */}
-        <PageHeader title="Découvrir" showSearch={false} />
-        <DiscoverContent data={data} />
+        {/* La recherche de l'en-tête (ma bibliothèque) laisse la place à celle du catalogue Steam, sur la
+            ligne du titre (R16). Sans données (erreur), pas de recherche : ses résultats n'auraient pas de place */}
+        <DiscoverSearchProvider>
+          <PageHeader title="Découvrir" showSearch={false} besideTitle={data.ok ? <DiscoverSearchField /> : undefined} />
+          <DiscoverContent data={data} />
+        </DiscoverSearchProvider>
         <p className="mt-10 text-xs text-subtle-foreground">Données : Steam</p>
       </div>
     </main>

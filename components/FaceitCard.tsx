@@ -48,10 +48,11 @@ type FaceitCardProps = {
   // Couleur de la fiche, pour la fenêtre « Retirer ce pseudo »
   theme: Theme;
   themeHue: number | null;
+  themeIntensity: number | null;
   className?: string;
 };
 
-export default async function FaceitCard({ theme, themeHue, className = "" }: FaceitCardProps) {
+export default async function FaceitCard({ theme, themeHue, themeIntensity, className = "" }: FaceitCardProps) {
   if (!isFaceitConfigured()) {
     return <FaceitCardView nickname={null} result={{ status: "not_configured" }} className={className} />;
   }
@@ -69,7 +70,7 @@ export default async function FaceitCard({ theme, themeHue, className = "" }: Fa
     <FaceitCardView
       nickname={nickname}
       result={await getFaceitStats(nickname)}
-      cover={{ theme, themeHue }}
+      cover={{ theme, themeHue, themeIntensity }}
       className={className}
     />
   );
@@ -86,7 +87,7 @@ export function FaceitCardView({
   nickname: string | null;
   result: FaceitResult | null;
   // Couleur de la fiche (fenêtre « Retirer ce pseudo ») ; sans elle, le thème bleu
-  cover?: { theme: Theme; themeHue: number | null };
+  cover?: { theme: Theme; themeHue: number | null; themeIntensity: number | null };
   className?: string;
 }) {
   if (result?.status === "not_configured") {

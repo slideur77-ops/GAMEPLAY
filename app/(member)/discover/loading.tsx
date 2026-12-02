@@ -1,9 +1,9 @@
 import PageHeader from "@/components/PageHeader";
 
 // Chargement de Découvrir (R8 ; DESIGN.md, États) : affiché pendant que le serveur vérifie qui est
-// connecté, lit mes jeux et demande les rangées à Steam. Même en-tête que la page, le bandeau avec
-// la recherche, puis les rangées en gris (Skeleton, avec le reflet qui passe), aux mêmes tailles que
-// les vraies jaquettes : rien ne saute à l'arrivée.
+// connecté, lit mes jeux et demande les rangées à Steam. Même en-tête que la page (R16 : le titre et la
+// recherche sur la même ligne), « À la une » puis les rangées en gris (Skeleton, avec le reflet qui
+// passe), aux mêmes tailles que les vraies images : rien ne saute à l'arrivée.
 
 const ROW_TITLE_WIDTHS = ["w-28", "w-24", "w-20", "w-52"];
 const CARDS_PER_ROW = 8;
@@ -18,17 +18,24 @@ export default function DiscoverLoading() {
         title="Découvrir"
         showSearch={false}
         loading
+        besideTitle={<span aria-hidden="true" className="skeleton block h-12 w-full rounded-md" />}
       />
 
       <div aria-hidden="true">
-        {/* Bandeau : titre et recherche, à la même place que les vrais */}
-        <div className="flex min-h-64 flex-col justify-end gap-4 py-6 lg:min-h-80 lg:py-10">
-          <span className="skeleton h-4 w-56 rounded-sm" />
-          <span className="skeleton h-9 w-72 max-w-full rounded-sm" />
-          <span className="skeleton h-12 w-full max-w-xl rounded-md" />
-        </div>
+        <div className="flex flex-col gap-10">
+          {/* À la une : 3 grandes images larges (2 sur tablette, 1 sur mobile) */}
+          <div>
+            <span className="skeleton mb-3 block h-7 w-28 rounded-sm" />
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {[0, 1, 2].map((index) => (
+                <div key={index} className={`flex max-w-154 flex-col gap-3 ${index === 2 ? "md:hidden lg:flex" : ""}`}>
+                  <span className="skeleton aspect-616/353 w-full rounded-lg" />
+                  <span className="skeleton h-11 w-full rounded-md" />
+                </div>
+              ))}
+            </div>
+          </div>
 
-        <div className="mt-8 flex flex-col gap-10">
           {ROW_TITLE_WIDTHS.map((width, rowIndex) => (
             <div key={rowIndex}>
               <span className={`skeleton mb-3 block h-7 rounded-sm ${width}`} />

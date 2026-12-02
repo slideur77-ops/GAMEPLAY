@@ -1,26 +1,35 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import CatalogCard from "@/components/CatalogCard";
-import GameImage from "@/components/GameImage";
 import { MinusIcon, SearchIcon } from "@/components/icons";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import { searchSteamImages } from "@/lib/actions/images";
-import { DEFAULT_THEME, STEAM_SEARCH_MIN_LENGTH } from "@/lib/constants";
+import { STEAM_SEARCH_MIN_LENGTH } from "@/lib/constants";
 import { findOwnedEntryId } from "@/lib/games";
 import { revealDelay } from "@/lib/motion";
 import type { CatalogGame, OwnedGames } from "@/lib/types";
 
-// En-tête et recherche de Découvrir (R8 ; DESIGN.md, Découvrir).
-// - En haut, un bandeau avec la bannière d'un jeu populaire, bords en fondu (image-fade, R7), et une
-//   grande recherche dans le catalogue Steam (« Chercher dans le catalogue Steam… »).
+// Recherche dans le catalogue Steam de Découvrir (R8, revue en R16 ; DESIGN.md, Découvrir).
+// - R16 : plus de grand bandeau. La recherche (DiscoverSearchField, environ 480 px) est sur la même
+//   ligne que le titre « Découvrir », dans l'en-tête de la page (PageHeader, besideTitle). Le champ et
+//   les résultats (DiscoverBrowser) partagent la recherche par DiscoverSearchProvider.
 // - La recherche passe par la Server Action de R4 (searchSteamImages) : réservée aux membres connectés,
 //   2 à 100 caractères, revérifiée au serveur, résultats en cache. Elle part 400 ms après la dernière
 //   frappe, ou tout de suite avec Entrée.
-// - Pendant une recherche, les résultats remplacent les rangées (children), en grille ; « Effacer »
-//   revient aux rangées et remet le curseur dans la recherche.
+// - Pendant une recherche, les résultats remplacent « À la une » et les rangées (children), en grille ;
+//   « Effacer » revient aux rangées et remet le curseur dans la recherche.
 // - ?focus=search (ancien bouton « Rechercher » de la barre du bas, retiré en R15 ; l'adresse marche toujours) : le curseur arrive directement
 //   dans la recherche.
 // "use client" : la saisie et les résultats vivent dans le navigateur.
@@ -34,15 +43,26 @@ type SearchState =
   | { status: "done"; results: CatalogGame[] }
   | { status: "error"; message: string };
 
-type DiscoverBrowserProps = {
-  // Le jeu de la bannière (le premier des Populaires), ou null
-  heroGame: CatalogGame | null;
-  owned: OwnedGames;
-  // Les rangées, préparées par le serveur
-  children: ReactNode;
+type DiscoverSearchValue = {
+  query: string;
+  term: string;
+  isSearching: boolean;
+  search: SearchState;
+  inputRef: RefObject<HTMLInputElement | null>;
+  changeQuery: (value: string) => void;
+  submit: (event: FormEvent<HTMLFormElement>) => void;
+  clearSearch: () => void;
 };
 
-export default function DiscoverBrowser({ heroGame, owned, children }: DiscoverBrowserProps) {
+const DiscoverSearchContext = createContext<DiscoverSearchValue | null>(null);
+
+function useDiscoverSearch(): DiscoverSearchValue {
+  const value = useContext(DiscoverSearchContext);
+  if (!value) throw new Error("useDiscoverSearch doit être utilisé dans DiscoverSearchProvider");
+  return value;
+}
+
+export function DiscoverSearchProvider({ children }: { children: ReactNode }) {
   const searchParams = useSearchParams();
   const focusSearch = searchParams.get("focus") === "search";
   const [query, setQuery] = useState("");
@@ -52,7 +72,7 @@ export default function DiscoverBrowser({ heroGame, owned, children }: DiscoverB
   // Numéro de la dernière recherche : une réponse plus ancienne, arrivée en retard, est ignorée
   const requestCount = useRef(0);
 
-  // « Rechercher » (mobile) : le curseur arrive dans la recherche
+  // ?focus=search : le curseur arrive dans la recherche
   useEffect(() => {
     if (focusSearch) inputRef.current?.focus();
   }, [focusSearch]);
@@ -110,77 +130,50 @@ export default function DiscoverBrowser({ heroGame, owned, children }: DiscoverB
   }
 
   return (
-    <>
-      {/* Bandeau : bannière en fondu (sans cadre ni rectangle visible), puis la recherche par-dessus */}
-      <section
-        aria-labelledby="discover-hero-title"
-        className="relative isolate flex min-h-64 flex-col justify-end overflow-hidden lg:min-h-80"
-      >
-        <div aria-hidden="true" className="image-fade absolute inset-0 -z-10 bg-accent-tint" />
-        {heroGame && (
-          <GameImage
-            game={{ name: heroGame.name, theme: DEFAULT_THEME, steamAppId: heroGame.steamAppId, imageUrl: null }}
-            variant="banner"
-            decorative
-            fade
-            fallbackUrl={heroGame.fallbackImageUrl}
-            align="right"
-            sizes="100vw"
-            className="absolute inset-0 -z-10"
-          />
-        )}
-        {/* Dégradé sombre à gauche et en bas, sous le texte, vers le fond de la page */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-linear-to-r from-background via-background/70 to-transparent"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-linear-to-t from-background to-transparent"
-        />
+    <DiscoverSearchContext.Provider
+      value={{ query, term, isSearching, search, inputRef, changeQuery, submit, clearSearch }}
+    >
+      {children}
+    </DiscoverSearchContext.Provider>
+  );
+}
 
-        <div className="flex max-w-xl flex-col gap-4 py-6 lg:py-10">
-          <div>
-            {heroGame && (
-              <p className="text-label font-medium text-muted-foreground">
-                Populaire en ce moment : <span className="text-foreground">{heroGame.name}</span>
-              </p>
-            )}
-            <h2 id="discover-hero-title" className="mt-1 text-display font-extrabold text-foreground">
-              Trouve ton prochain jeu
-            </h2>
-          </div>
-          <form role="search" onSubmit={submit}>
-            <SearchInput
-              id={SEARCH_INPUT_ID}
-              shortcut
-              inputRef={inputRef}
-              label="Chercher un jeu dans le catalogue Steam"
-              placeholder="Chercher dans le catalogue Steam…"
-              value={query}
-              onChange={(event) => changeQuery(event.target.value)}
-              onClear={clearSearch}
-              active={isSearching}
-              maxLength={100}
-              enterKeyHint="search"
-            />
-          </form>
-        </div>
-      </section>
+// Le champ de recherche, à côté du titre « Découvrir » (en-tête de la page)
+export function DiscoverSearchField() {
+  const { query, isSearching, inputRef, changeQuery, submit, clearSearch } = useDiscoverSearch();
 
-      <div className="mt-8 flex flex-col gap-10">
-        {isSearching ? (
-          <SearchResults
-            term={term}
-            search={search}
-            owned={owned}
-            onClear={clearSearch}
-          />
-        ) : (
-          children
-        )}
-      </div>
-    </>
+  return (
+    <form role="search" onSubmit={submit}>
+      <SearchInput
+        id={SEARCH_INPUT_ID}
+        shortcut
+        inputRef={inputRef}
+        label="Chercher un jeu dans le catalogue Steam"
+        placeholder="Chercher dans le catalogue Steam…"
+        value={query}
+        onChange={(event) => changeQuery(event.target.value)}
+        onClear={clearSearch}
+        active={isSearching}
+        maxLength={100}
+        enterKeyHint="search"
+      />
+    </form>
+  );
+}
+
+// Le contenu de la page : « À la une » et les rangées (children, préparés par le serveur), ou les
+// résultats de la recherche
+export default function DiscoverBrowser({ owned, children }: { owned: OwnedGames; children: ReactNode }) {
+  const { term, isSearching, search, clearSearch } = useDiscoverSearch();
+
+  return (
+    <div className="flex flex-col gap-10">
+      {isSearching ? (
+        <SearchResults term={term} search={search} owned={owned} onClear={clearSearch} />
+      ) : (
+        children
+      )}
+    </div>
   );
 }
 

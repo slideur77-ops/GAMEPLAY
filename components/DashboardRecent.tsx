@@ -42,7 +42,7 @@ export default function DashboardRecent({ games, totalHours, now, className = ""
   return (
     <section
       aria-labelledby="dashboard-recent-title"
-      className={`flex min-w-0 flex-col rounded-lg border border-border bg-surface p-4 shadow-card lg:p-5 ${className}`}
+      className={`flex min-w-0 flex-col self-start rounded-lg border border-border bg-surface p-4 shadow-card lg:p-5 ${className}`}
     >
       <div className="mb-2 flex min-h-11 items-center justify-between gap-3">
         <h2 id="dashboard-recent-title" className="text-lg font-semibold text-foreground">
@@ -86,7 +86,7 @@ function FramedThumbnail({ game, sizes, className }: { game: LibraryGame; sizes:
   const dropped = game.status === "dropped";
   return (
     <span
-      {...themeScopeProps(game.theme, game.themeHue)}
+      {...themeScopeProps(game.theme, game.themeHue, game.themeIntensity)}
       className={`block shrink-0 rounded-md border p-px ${dropped ? "border-border-input bg-surface" : "border-frame bg-frame-tint"} ${className}`}
     >
       <GameImage
@@ -127,7 +127,7 @@ function RecentList({ games, now }: { games: LibraryGame[]; now: Date }) {
                     </span>
                     <PlatformLogos platforms={game.platforms} className="text-muted-foreground" />
                   </p>
-                  <time dateTime={game.updatedAt} className="shrink-0 font-mono text-subtle-foreground">
+                  <time dateTime={game.updatedAt} className="shrink-0 text-subtle-foreground">
                     {formatTimeAgo(game.updatedAt, now)}
                   </time>
                 </div>
@@ -154,7 +154,7 @@ function RecentTable({
   const headerCell = "px-2 pb-2 text-xs font-normal text-subtle-foreground";
 
   return (
-    <table className="hidden w-full flex-1 table-fixed border-separate border-spacing-0 text-left lg:table">
+    <table className="hidden w-full table-fixed border-separate border-spacing-0 text-left lg:table">
       <thead>
         <tr>
           <th scope="col" className={`w-1/3 ${headerCell}`}>
@@ -214,7 +214,7 @@ function RecentTable({
               <td className={`${cell} rounded-r-md text-right`}>
                 <time
                   dateTime={game.updatedAt}
-                  className="font-mono text-xs whitespace-nowrap text-subtle-foreground"
+                  className="text-xs whitespace-nowrap text-subtle-foreground"
                 >
                   {formatTimeAgo(game.updatedAt, now)}
                 </time>

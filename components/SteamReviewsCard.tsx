@@ -204,7 +204,9 @@ function ReviewItem({ review, steamAppId }: { review: SteamReview; steamAppId: n
           {review.votedUp ? <ThumbUpIcon className="size-4" /> : <ThumbDownIcon className="size-4" />}
           {review.votedUp ? "Recommandé" : "Pas recommandé"}
         </span>
-        <span className="font-mono text-muted-foreground">{formatHours(review.hoursPlayed)} de jeu</span>
+        <span className="text-muted-foreground">
+          <span className="font-mono">{formatHours(review.hoursPlayed)}</span> de jeu
+        </span>
         <span className="text-subtle-foreground">{dateFormatter.format(new Date(review.createdAt))}</span>
       </div>
       {/* Texte simple : React l'échappe, rien venu de Steam n'est interprété comme du HTML */}

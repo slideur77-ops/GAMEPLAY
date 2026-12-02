@@ -24,7 +24,7 @@ const initialState: ActionState = {};
 type FaceitLinkFormProps = {
   nickname: string | null;
   // Couleur de la fiche, pour la bande de la fenêtre de confirmation
-  cover?: { theme: Theme; themeHue: number | null };
+  cover?: { theme: Theme; themeHue: number | null; themeIntensity: number | null };
 };
 
 export default function FaceitLinkForm({ nickname, cover }: FaceitLinkFormProps) {
@@ -48,6 +48,7 @@ export default function FaceitLinkForm({ nickname, cover }: FaceitLinkFormProps)
           open={isConfirming}
           theme={cover?.theme ?? DEFAULT_THEME}
           themeHue={cover?.themeHue ?? null}
+          themeIntensity={cover?.themeIntensity ?? null}
           onCancel={() => setIsConfirming(false)}
           title="Retirer ce pseudo ?"
           description={`Tes stats Faceit (${nickname}) ne s'afficheront plus sur cette fiche. Tu pourras relier un pseudo à nouveau.`}

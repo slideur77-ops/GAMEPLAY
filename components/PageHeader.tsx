@@ -22,6 +22,8 @@ import { buttonClassName } from "@/components/ui/Button";
 // pas quand la ligne meta apparaît.
 // titleAs="p" : le grand titre n'est pas le titre principal de la page (h1). Sur la fiche,
 // « Fiche du jeu » est un simple texte : le h1 est le nom du jeu, dans le bandeau.
+// besideTitle (R16) : un élément sur la même ligne que le titre, à sa droite (la recherche dans le
+// catalogue Steam de Découvrir, environ 480 px). Sous 1024 px, il passe sous le titre, sur toute la largeur.
 
 type PageHeaderProps = {
   meta?: ReactNode;
@@ -32,6 +34,7 @@ type PageHeaderProps = {
   showSearch?: boolean;
   loading?: boolean;
   titlePlaceholder?: boolean;
+  besideTitle?: ReactNode;
 };
 
 export default function PageHeader({
@@ -43,10 +46,13 @@ export default function PageHeader({
   showSearch = true,
   loading = false,
   titlePlaceholder = false,
+  besideTitle,
 }: PageHeaderProps) {
   return (
     // relative : le panneau de recherche mobile s'ouvre juste sous l'en-tête
-    <header className="relative mb-6 flex min-h-13 items-center justify-between gap-4">
+    <header
+      className={`relative mb-6 flex min-h-13 items-center justify-between gap-4 ${besideTitle ? "flex-wrap gap-y-3" : ""}`}
+    >
       <div className="flex min-w-0 items-center gap-3">
         {backLink && (
           <Link
@@ -69,6 +75,8 @@ export default function PageHeader({
           {meta && <p className="mt-0.5 truncate text-label text-muted-foreground">{meta}</p>}
         </div>
       </div>
+
+      {besideTitle && <div className="order-last w-full lg:order-none lg:mr-auto lg:ml-4 lg:w-120">{besideTitle}</div>}
 
       <div className="flex shrink-0 items-center gap-2 lg:gap-3">
         {showSearch && <HeaderSearch />}

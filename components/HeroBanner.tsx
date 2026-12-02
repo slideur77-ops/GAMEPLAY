@@ -1,30 +1,42 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import GameImage from "@/components/GameImage";
+import GameLogo from "@/components/GameLogo";
 import { ArrowLeftIcon } from "@/components/icons";
 import type { GameImageSource } from "@/lib/types";
 
-// Bandeau commun de la fiche d'un jeu et de la page d'un jeu du catalogue (R11 ; DESIGN.md, Images des
-// jeux, « Bandeau de la fiche », « Netteté », et Écrans, Fiche et Page d'un jeu du catalogue).
-// Les deux pages ont exactement la même construction : même hauteur, mêmes fondus, même long dégradé
-// vers la grille. Seul le contenu change (GameBanner pour la fiche, CatalogGameBanner pour le catalogue).
-// - Visuel : couche accent-tint (la couleur sombre du thème, unie : aucun bord contre la barre de
-//   navigation), puis la bannière du jeu (GameImage, bords fondus, calée à droite, jamais agrandie
-//   au-delà de sa taille réelle), puis les dégradés accent-tint sous le texte (jamais du gris).
-// - Bas : tout le visuel s'efface sur les 160 derniers px (utilité hero-fade-bottom) : le bandeau n'a
-//   plus de bord opaque et se fond dans le fond teinté de la page (ThemeBackdrop), sans ligne. Sur
-//   desktop, la grille de la page chevauche le bas du bandeau (HERO_OVERLAP_CLASSES) : le contenu du
-//   bandeau garde une marge en bas pour ne pas passer dessous.
-// - Contenu : retour rond (mobile ; sur desktop il est dans l'en-tête de page), actions en haut à droite,
-//   puces (au-dessus du nom sur mobile, en haut à gauche sur desktop), nom en grand sur 2 lignes au plus,
-//   sous-titre, pied (boutons du catalogue) et bloc de droite (chiffres de la fiche, desktop).
+// Bandeau commun de la fiche d'un jeu et de la page d'un jeu du catalogue (R11, refait en R16 ; DESIGN.md,
+// Images des jeux, « Bandeau d'un jeu (R16) » et « Netteté », et Écrans, Fiche et Page d'un jeu du
+// catalogue). Style « Bibliothèque Steam », choisi sur maquettes en R16. Seul le contenu change d'une page
+// à l'autre (GameBanner pour la fiche, CatalogGameBanner pour le catalogue).
+// - Image : la bannière du jeu (library_hero.jpg) entière et nette, calée à droite, jamais agrandie
+//   au-delà de sa taille réelle (GameImage). Pas de fondu en haut ni à droite, pas de voile, pas de flou.
+//   Dessous, la couleur sombre du jeu (accent-tint) : visible autour d'une image plus petite (header.jpg).
+// - Desktop (à partir de 1024 px) : le bandeau commence tout en haut de la page, sous l'en-tête de page
+//   transparent (BANNER_UNDER_HEADER_CLASSES) ; hauteur = largeur ÷ 3,1, entre 320 et 560 px. Un seul
+//   dégradé à gauche (accent-tint vers transparent, 45 % de la largeur) sous le texte, et un dégradé
+//   court en bas (96 px) vers le fond teinté de la page (ThemeBackdrop) : aucune ligne avec la grille,
+//   qui chevauche le bas du bandeau (HERO_OVERLAP_CLASSES). Si le contenu est plus haut que l'image (petit
+//   écran large), il continue sur le fond teinté, sans bord.
+// - Mobile : une bande d'image de 220 px (retour rond et actions posés dessus, en verre), puis le reste
+//   dessous, sur le fond teinté de la page : un logo sur l'image ne se lirait pas à 375 px.
+// - Titre : le logo officiel du jeu (GameLogo, h1 dont le texte alternatif est le nom), ou le nom en
+//   texte s'il n'y a pas de logo lisible. Puis le sous-titre, le pied (boutons du catalogue) et, sur
+//   desktop, le bloc de droite (chiffres de la fiche).
 
 // À poser sur la grille qui suit le bandeau : elle chevauche le bas du bandeau sur desktop
 export const HERO_OVERLAP_CLASSES = "mt-4 lg:-mt-10";
 
+// À poser sur l'en-tête de page (desktop) qui précède le bandeau : il passe au-dessus de l'image
+export const HERO_HEADER_CLASSES = "relative z-10 hidden w-full lg:block";
+
 const GLASS_CLASSES = "border border-glass-border bg-glass backdrop-blur-md";
 const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent-text";
+
+// Nom écrit en texte, quand il n'y a pas de logo lisible
+const TITLE_TEXT_CLASSES =
+  "line-clamp-2 text-hero-sm leading-12 font-extrabold stretch-card wrap-break-word text-foreground lg:text-hero lg:leading-22";
 
 // Puce posée sur le visuel (genre, plateforme, genres Steam)
 export function HeroChip({ children }: { children: ReactNode }) {
@@ -64,33 +76,36 @@ export default function HeroBanner({
   aside,
 }: HeroBannerProps) {
   return (
+    // -mt : le bandeau remonte jusqu'en haut de la page (mobile : sous la marge ; desktop : sous l'en-tête,
+    // 32 px de marge + 52 px d'en-tête + 24 px d'espace = 108 px). -mx : il touche les bords.
     <section
       aria-labelledby={titleId}
-      className="relative -mx-4 -mt-6 flex min-h-80 flex-col md:-mx-7 md:-mt-8 lg:mt-0 lg:min-h-96 3xl:-mx-10"
+      className="relative -mx-4 -mt-6 grid grid-cols-1 md:-mx-7 md:-mt-8 lg:-mt-27 3xl:-mx-10"
     >
-      {/* Visuel décoratif, effacé en bas (hero-fade-bottom) : aucune ligne avec la grille */}
-      <div aria-hidden="true" className="hero-fade-bottom absolute inset-0 overflow-hidden">
-        <div className="absolute inset-0 bg-accent-tint" />
+      {/* Image, décorative : bande de 220 px sur mobile, largeur ÷ 3,1 sur desktop (320 à 560 px) */}
+      <div
+        aria-hidden="true"
+        className="relative col-start-1 row-start-1 h-55 self-start overflow-hidden bg-accent-tint lg:aspect-[3.1] lg:h-auto lg:max-h-140 lg:min-h-80"
+      >
         <GameImage
           game={image}
           variant="banner"
           decorative
           crossfade
-          fade
           fallbackUrl={fallbackUrl}
           align="right"
           sizes="100vw"
           className="absolute inset-0"
         />
-        {/* Fondus accent-tint sous le texte : en haut sur desktop (sous l'en-tête), en bas et à gauche */}
-        <div className="absolute inset-x-0 top-0 hidden h-1/4 bg-linear-to-b from-accent-tint to-transparent lg:block" />
-        <div className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-accent-tint via-accent-tint/60 to-transparent" />
-        <div className="absolute inset-y-0 left-0 w-3/4 bg-linear-to-r from-accent-tint via-accent-tint/70 to-transparent" />
+        {/* Sous le texte (desktop) : un dégradé à gauche, 45 % de la largeur au plus */}
+        <div className="absolute inset-y-0 left-0 hidden w-[45%] bg-linear-to-r from-accent-tint via-accent-tint/70 to-transparent lg:block" />
+        {/* En bas : un dégradé court vers le fond teinté de la page */}
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-accent-tint to-transparent" />
       </div>
 
-      {/* Le bandeau touche les bords ; son contenu s'aligne sur la marge de la page.
-          lg:pb-16 : place laissée à la grille qui chevauche le bas du bandeau */}
-      <div className="relative flex w-full flex-1 flex-col justify-between gap-6 p-4 md:px-7 lg:pt-6 lg:pb-16 3xl:px-10">
+      {/* Contenu : le bandeau touche les bords, son contenu s'aligne sur la marge de la page.
+          lg:pt-28 : les actions passent sous l'en-tête de page ; lg:pb-16 : place laissée à la grille qui chevauche le bas */}
+      <div className="relative col-start-1 row-start-1 flex min-w-0 flex-col gap-6 p-4 md:px-7 lg:justify-between lg:pt-28 lg:pb-16 3xl:px-10">
         <div className="flex items-start justify-between gap-3">
           <Link
             href={backLink.href}
@@ -102,25 +117,17 @@ export default function HeroBanner({
           {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
         </div>
 
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
-          <div className="min-w-0">
+        {/* Mobile : sous la bande d'image (220 px - 16 px de marge - 44 px de boutons - 24 px d'écart) */}
+        <div className="mt-34 flex flex-col gap-4 lg:mt-0 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+          <div className="flex min-w-0 flex-col items-start gap-3">
             {chips && (
-              <ul
-                aria-label={chipsLabel}
-                className="mb-3 flex flex-wrap gap-2 lg:absolute lg:top-6 lg:left-7 lg:mb-0 3xl:left-10"
-              >
+              <ul aria-label={chipsLabel} className="flex flex-wrap gap-2">
                 {chips}
               </ul>
             )}
-            <h1
-              id={titleId}
-              title={title}
-              className="line-clamp-2 text-hero-sm leading-12 font-extrabold stretch-card wrap-break-word text-foreground lg:text-hero lg:leading-22"
-            >
-              {title}
-            </h1>
-            {subtitle && <p className="mt-2 text-sm text-foreground/75">{subtitle}</p>}
-            {footer && <div className="mt-5 flex flex-wrap items-center gap-3">{footer}</div>}
+            <GameLogo id={titleId} name={title} steamAppId={image.steamAppId} textClassName={TITLE_TEXT_CLASSES} />
+            {subtitle && <p className="text-sm text-foreground/75">{subtitle}</p>}
+            {footer && <div className="mt-2 flex flex-wrap items-center gap-3">{footer}</div>}
           </div>
 
           {aside && <div className="hidden shrink-0 lg:block">{aside}</div>}

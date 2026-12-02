@@ -36,7 +36,7 @@ export default function DetectedThemeScope({
   }, [steamAppId]);
 
   return (
-    <main {...themeScopeProps(colors?.theme ?? DEFAULT_THEME, colors?.hue)} className={className}>
+    <main {...themeScopeProps(colors?.theme ?? DEFAULT_THEME, colors?.hue, colors?.intensity)} className={className}>
       {children}
     </main>
   );

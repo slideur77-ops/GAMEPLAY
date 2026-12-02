@@ -32,6 +32,7 @@ export function toImageSource(game: GameImageSource): GameImageSource {
     name: game.name,
     theme: game.theme,
     themeHue: game.themeHue,
+    themeIntensity: game.themeIntensity,
     steamAppId: game.steamAppId,
     imageUrl: game.imageUrl,
   };

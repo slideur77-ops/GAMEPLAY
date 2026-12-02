@@ -60,6 +60,7 @@ export default function GameInfo({ entry, className = "" }: GameInfoProps) {
           gameId={entry.gameId}
           theme={entry.theme}
           hue={entry.themeHue}
+          intensity={entry.themeIntensity}
           image={{ steamAppId: entry.steamAppId, imageUrl: entry.imageUrl }}
         />
       </div>

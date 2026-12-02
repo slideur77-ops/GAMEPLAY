@@ -156,7 +156,7 @@ export default function ReviewTrend({ months }: { months: ReviewMonth[] }) {
                   }`}
                 >
                   {monthLabel(point.month)} ·{" "}
-                  <span className="font-mono">{point.percent === null ? "aucun avis" : formatPercent(point.percent)}</span>
+                  {point.percent === null ? "aucun avis" : <span className="font-mono">{formatPercent(point.percent)}</span>}
                 </span>
               </div>
             ))}

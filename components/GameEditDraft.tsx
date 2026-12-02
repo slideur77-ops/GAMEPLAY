@@ -93,6 +93,7 @@ type GameEditDraftProviderProps = {
   gameName: string;
   theme: Theme;
   themeHue: number | null;
+  themeIntensity: number | null;
   initial: GameDraft;
   children: ReactNode;
 };
@@ -102,6 +103,7 @@ export default function GameEditDraftProvider({
   gameName,
   theme,
   themeHue,
+  themeIntensity,
   initial,
   children,
 }: GameEditDraftProviderProps) {
@@ -193,6 +195,7 @@ export default function GameEditDraftProvider({
         open={leaveHref !== null}
         theme={theme}
         themeHue={themeHue}
+        themeIntensity={themeIntensity}
         onCancel={() => setLeaveHref(null)}
         title="Quitter sans enregistrer ?"
         description={`Tes modifications de ${gameName} (statut, heures, note, avis ou favori) seront perdues.`}

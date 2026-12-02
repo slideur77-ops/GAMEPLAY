@@ -13,12 +13,14 @@ type GameCoverProps = {
   theme: Theme;
   // Teinte exacte du jeu (R12) : calcule les couleurs à partir de la teinte
   hue?: number | null;
+  // Intensité de la teinte (R16 : 25 à 100), ou null (100)
+  intensity?: number | null;
   className?: string;
 };
 
-export default function GameCover({ theme, hue = null, className = "" }: GameCoverProps) {
+export default function GameCover({ theme, hue = null, intensity = null, className = "" }: GameCoverProps) {
   return (
-    <div {...themeScopeProps(theme, hue)} aria-hidden="true" className={`game-cover ${className}`}>
+    <div {...themeScopeProps(theme, hue, intensity)} aria-hidden="true" className={`game-cover ${className}`}>
       {/* Le trait garde 1,5 px quelle que soit la taille du visuel (non-scaling-stroke) */}
       <svg
         viewBox="0 0 256 256"

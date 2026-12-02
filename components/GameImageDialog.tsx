@@ -44,10 +44,17 @@ export default function GameImageDialog({
   function select(choice: ImageChoice) {
     setError(undefined);
     startSaving(async () => {
-      // Thème et teinte exacte tirés de l'image (R6, R12) : lus dans le navigateur, enregistrés avec elle.
+      // Thème, teinte exacte et intensité tirés de l'image (R6, R12, R16) : lus dans le navigateur,
+      // enregistrés avec elle.
       // « Retirer l'image » ou image illisible : null, le thème actuel reste.
       const detected = choice.kind === "none" ? null : await detectImageColors(toImageFields(choice));
-      const result = await updateGameImage(gameId, choice, detected?.theme ?? null, detected?.hue ?? null);
+      const result = await updateGameImage(
+        gameId,
+        choice,
+        detected?.theme ?? null,
+        detected?.hue ?? null,
+        detected?.intensity ?? null,
+      );
       if (result.formError) {
         setError(result.formError);
       } else {

@@ -72,6 +72,11 @@ export function isThemeHue(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 359;
 }
 
+// Intensité de la teinte d'un jeu (colonne games.theme_intensity, R16) : entier de 25 à 100
+export function isThemeIntensity(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 25 && value <= 100;
+}
+
 // Note stockée en entier de 1 à 10
 export function isRating(value: unknown): value is Rating {
   return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 10;
@@ -155,6 +160,8 @@ export function parseAddGameForm(formData: FormData): AddGameValues {
     theme: readText(formData, "theme").trim(),
     // Teinte exacte tirée de l'image (R12) : champ caché, vide si aucune couleur n'a été lue
     themeHue: readText(formData, "theme_hue").trim(),
+    // Intensité tirée de l'image (R16) : champ caché, vide si aucune couleur n'a été lue
+    themeIntensity: readText(formData, "theme_intensity").trim(),
   };
 }
 
@@ -283,6 +290,15 @@ export function readAddGameThemeHue(values: AddGameValues): number | null | unde
   return isThemeHue(hue) ? hue : undefined;
 }
 
+// Intensité tirée de l'image choisie à l'ajout (R16) : null si aucune, undefined si la valeur
+// n'est pas un entier de 25 à 100 (refusée). Enregistrée seulement avec la teinte.
+export function readAddGameThemeIntensity(values: AddGameValues): number | null | undefined {
+  if (values.themeIntensity === "") return null;
+  if (!WHOLE_NUMBER_PATTERN.test(values.themeIntensity)) return undefined;
+  const intensity = Number(values.themeIntensity);
+  return isThemeIntensity(intensity) ? intensity : undefined;
+}
+
 export function validateAddGame(values: AddGameValues): FieldErrors<AddGameField> {
   const errors: FieldErrors<AddGameField> = {};
 
@@ -303,6 +319,8 @@ export function validateAddGame(values: AddGameValues): FieldErrors<AddGameField
   else if (readAddGameTheme(values) === undefined) errors.image = IMAGE_CHOICE_ERROR;
   // Teinte exacte (R12) : vide, ou un entier de 0 à 359
   else if (readAddGameThemeHue(values) === undefined) errors.image = IMAGE_CHOICE_ERROR;
+  // Intensité (R16) : vide, ou un entier de 25 à 100
+  else if (readAddGameThemeIntensity(values) === undefined) errors.image = IMAGE_CHOICE_ERROR;
 
   return errors;
 }

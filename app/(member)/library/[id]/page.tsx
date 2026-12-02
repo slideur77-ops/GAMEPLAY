@@ -8,7 +8,7 @@ import ErrorState from "@/components/ErrorState";
 import GameBanner from "@/components/GameBanner";
 import GameEditDraftProvider from "@/components/GameEditDraft";
 import GameInfo from "@/components/GameInfo";
-import { HERO_OVERLAP_CLASSES } from "@/components/HeroBanner";
+import { HERO_HEADER_CLASSES, HERO_OVERLAP_CLASSES } from "@/components/HeroBanner";
 import GamePlatforms from "@/components/GamePlatforms";
 import PageHeader from "@/components/PageHeader";
 import SteamReviewsCard, { SteamReviewsSkeleton } from "@/components/SteamReviewsCard";
@@ -84,11 +84,12 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
     platformLabel: PLATFORM_LABELS[entry.platform],
     theme: entry.theme,
     themeHue: entry.themeHue,
+    themeIntensity: entry.themeIntensity,
   };
 
   return (
     <main
-      {...themeScopeProps(entry.theme, entry.themeHue)}
+      {...themeScopeProps(entry.theme, entry.themeHue, entry.themeIntensity)}
       className="tinted-page relative flex w-full flex-1 flex-col px-4 py-6 md:px-7 md:py-8 3xl:px-10"
     >
       {/* Fond teinté de la couleur du jeu (DESIGN.md) : uni derrière l'en-tête et le bandeau, puis un
@@ -97,7 +98,7 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
       <ThemeBackdrop />
 
       {/* Desktop seulement. « Fiche du jeu » n'est pas le h1 : c'est le nom du jeu, dans le bandeau. */}
-      <div className="relative hidden w-full lg:block">
+      <div className={HERO_HEADER_CLASSES}>
         <PageHeader backLink={BACK_LINK} title="Fiche du jeu" titleAs="p" showAddGame={false} />
       </div>
 
@@ -107,6 +108,7 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
         gameName={entry.name}
         theme={entry.theme}
         themeHue={entry.themeHue}
+        themeIntensity={entry.themeIntensity}
         initial={{
           status: entry.status,
           hours: String(entry.hoursPlayed),
@@ -152,7 +154,7 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
             <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-3 lg:items-start lg:gap-6">
               {showFaceit && (
                 <Suspense fallback={<FaceitCardSkeleton />}>
-                  <FaceitCard theme={entry.theme} themeHue={entry.themeHue} />
+                  <FaceitCard theme={entry.theme} themeHue={entry.themeHue} themeIntensity={entry.themeIntensity} />
                 </Suspense>
               )}
               {entry.steamAppId !== null && (

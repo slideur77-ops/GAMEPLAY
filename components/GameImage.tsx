@@ -21,10 +21,8 @@ import type { GameImageSource } from "@/lib/types";
 //   nouvelle charge, puis la nouvelle apparaît en fondu croisé (300 ms).
 // - align="right" (R6) : l'image est calée sur la droite de son cadre (bandeau de la fiche : les
 //   personnages sont à droite), au lieu d'être centrée.
-// - fade (R7) : les bords de l'image se fondent dans ce qu'il y a derrière (utilité image-fade de
-//   app/globals.css) : on ne voit jamais son rectangle. Le masque est posé sur l'image seule. Une fois
-//   l'image chargée, le dégradé de secours du dessous s'efface, pour ne pas réapparaître dans les bords
-//   fondus. Sans image, ou si aucune ne charge, le dégradé reste tel quel (pas de fondu).
+// - R16 : plus de fondu des bords (l'option fade de R7 est retirée) : un bandeau montre l'image entière
+//   et nette (DESIGN.md, « Bandeau d'un jeu (R16) »).
 // - fallbackUrl (R8) : une dernière image à essayer avant le dégradé (image d'en-tête d'un jeu récent
 //   du catalogue Steam, dont la jaquette n'existe pas à l'adresse habituelle).
 // - R11, image de secours d'un de mes jeux : un jeu qui a un identifiant Steam mais aucune image aux
@@ -47,7 +45,6 @@ type GameImageProps = {
   sizes?: string;
   crossfade?: boolean;
   align?: "center" | "right";
-  fade?: boolean;
   fallbackUrl?: string | null;
 };
 
@@ -81,7 +78,6 @@ export default function GameImage({
   sizes = "(min-width: 1024px) 240px, 50vw",
   crossfade = false,
   align = "center",
-  fade = false,
   fallbackUrl = null,
 }: GameImageProps) {
   // Image de secours trouvée par le serveur (R11), pour ce jeu-là seulement
@@ -93,8 +89,6 @@ export default function GameImage({
   const urls = lateUrl ? [lateUrl] : fallbackUrl ? [...imageUrls, fallbackUrl] : imageUrls;
   const key = urls.join(" ");
   const [layers, setLayers] = useState<Layer[]>([{ key, urls }]);
-  // Une image est affichée (avec fade, le dégradé de secours s'efface alors)
-  const [hasImage, setHasImage] = useState(false);
 
   // L'image a changé : nouvelle couche. Avec crossfade, la précédente reste dessous le temps du fondu.
   // (Mise à jour pendant l'affichage, comme le recommande React, plutôt que dans un useEffect.)
@@ -129,9 +123,8 @@ export default function GameImage({
       <GameCover
         theme={game.theme}
         hue={game.themeHue}
-        className={`absolute inset-0 transition-opacity duration-(--duration-base) ${
-          fade && hasImage ? "opacity-0" : ""
-        }`}
+        intensity={game.themeIntensity}
+        className="absolute inset-0"
       />
       {layers.map((layer) => (
         <ImageLayer
@@ -141,9 +134,7 @@ export default function GameImage({
           sizes={sizes}
           slow={crossfade}
           alignRight={align === "right"}
-          fade={fade}
           neverUpscale={variant === "banner"}
-          onShown={setHasImage}
           onExhausted={handleExhausted}
           onSettled={() => dropPreviousLayers(layer.key)}
         />
@@ -153,16 +144,13 @@ export default function GameImage({
 }
 
 // Une image et ses images de secours. onSettled : fondu terminé, ou plus aucune image à essayer.
-// onShown : true quand une image a chargé, false quand il n'y a plus d'image à essayer.
 function ImageLayer({
   urls,
   alt,
   sizes,
   slow,
   alignRight,
-  fade,
   neverUpscale,
-  onShown,
   onExhausted,
   onSettled,
 }: {
@@ -171,9 +159,7 @@ function ImageLayer({
   sizes: string;
   slow: boolean;
   alignRight: boolean;
-  fade: boolean;
   neverUpscale: boolean;
-  onShown: (shown: boolean) => void;
   onExhausted: () => void;
   onSettled: () => void;
 }) {
@@ -203,7 +189,7 @@ function ImageLayer({
 
   if (src === undefined) {
     // Aucune image (ou aucune n'a chargé) : le dégradé du dessous reste visible
-    return <SettleNow onSettled={onSettled} onShown={onShown} onExhausted={onExhausted} />;
+    return <SettleNow onSettled={onSettled} onExhausted={onExhausted} />;
   }
 
   // Posée à droite (ou au centre) à sa taille réelle au plus, centrée en hauteur : le masque du fondu
@@ -237,7 +223,6 @@ function ImageLayer({
       draggable={false}
       onLoad={() => {
         setLoaded(true);
-        onShown(true);
         // Fondu terminé (ou coupé si le système demande moins d'animations) : l'ancienne couche part
         window.setTimeout(onSettled, SETTLE_DELAY_MS);
       }}
@@ -247,7 +232,7 @@ function ImageLayer({
         setIndex((current) => current + 1);
       }}
       data-loaded={loaded ? "" : undefined}
-      className={`object-cover ${alignRight ? "object-right" : ""} ${fade ? "image-fade" : ""} opacity-0 transition-opacity ease-out data-loaded:opacity-100 ${
+      className={`object-cover ${alignRight ? "object-right" : ""} opacity-0 transition-opacity ease-out data-loaded:opacity-100 ${
         slow ? "duration-(--duration-slow)" : "duration-(--duration-base)"
       }`}
     />
@@ -257,19 +242,10 @@ function ImageLayer({
 // Prévient le parent, juste après l'affichage, qu'il n'y a pas d'image à montrer.
 // Sans effet s'il n'y a plus de couche à retirer (dropPreviousLayers renvoie le même état).
 // onExhausted (R11) : le parent peut alors demander une image de secours ; il ne le fait qu'une fois.
-function SettleNow({
-  onSettled,
-  onShown,
-  onExhausted,
-}: {
-  onSettled: () => void;
-  onShown: (shown: boolean) => void;
-  onExhausted: () => void;
-}) {
+function SettleNow({ onSettled, onExhausted }: { onSettled: () => void; onExhausted: () => void }) {
   useEffect(() => {
-    onShown(false);
     onSettled();
     onExhausted();
-  }, [onSettled, onShown, onExhausted]);
+  }, [onSettled, onExhausted]);
   return null;
 }

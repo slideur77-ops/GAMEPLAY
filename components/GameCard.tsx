@@ -28,7 +28,7 @@ export default function GameCard({ game }: { game: LibraryGame }) {
   return (
     <Link
       href={`/library/${game.mainEntryId}`}
-      {...themeScopeProps(game.theme, game.themeHue)}
+      {...themeScopeProps(game.theme, game.themeHue, game.themeIntensity)}
       className={`card-frame h-full focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent-text ${
         game.status === "dropped" ? "card-frame-dropped" : ""
       }`}

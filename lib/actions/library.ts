@@ -19,6 +19,7 @@ import {
   readAddGameImage,
   readAddGameTheme,
   readAddGameThemeHue,
+  readAddGameThemeIntensity,
   readEntryId,
   validateAddGame,
   validateEditGame,
@@ -50,6 +51,7 @@ async function saveAddedGameImage(
   image: ImageChoice,
   theme: Theme | null,
   hue: number | null,
+  intensity: number | null,
 ) {
   const { data: entry, error: readError } = await supabase
     .from("library_entries")
@@ -70,7 +72,8 @@ async function saveAddedGameImage(
     .update({
       ...toImageColumns(image),
       ...(theme ? { theme } : {}),
-      ...(hue === null ? {} : { theme_hue: hue }),
+      // R16 : l'intensité va avec la teinte (vide = 100)
+      ...(hue === null ? {} : { theme_hue: hue, theme_intensity: intensity }),
     })
     .eq("id", gameId)
     .eq("user_id", userId);
@@ -132,6 +135,7 @@ export async function addGame(
       image,
       readAddGameTheme(values) ?? null,
       readAddGameThemeHue(values) ?? null,
+      readAddGameThemeIntensity(values) ?? null,
     );
   }
 

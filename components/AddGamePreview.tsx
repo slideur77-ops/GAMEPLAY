@@ -39,10 +39,11 @@ export default function AddGamePreview({ values, variant }: AddGamePreviewProps)
     name: name || "Ton jeu",
     theme: values.colors?.theme ?? DEFAULT_THEME,
     themeHue: values.colors?.hue ?? null,
+    themeIntensity: values.colors?.intensity ?? null,
     ...values.image,
   };
   // L'aperçu prend la teinte exacte lue dans l'image (R12) ; rien de lu : le thème de l'appli
-  const scope = values.colors ? themeScopeProps(values.colors.theme, values.colors.hue) : {};
+  const scope = values.colors ? themeScopeProps(values.colors.theme, values.colors.hue, values.colors.intensity) : {};
   const hasImage = values.image.steamAppId !== null || values.image.imageUrl !== null;
   const placeholderClasses =
     "flex flex-col items-center justify-center gap-2 border border-dashed border-border-input bg-surface-2 text-muted-foreground";

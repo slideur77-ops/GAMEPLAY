@@ -27,6 +27,8 @@ export type GameImageFields = {
 export type GameColors = {
   theme: Theme;
   themeHue?: number | null;
+  // Intensité de la teinte (games.theme_intensity, R16 : 25 à 100), ou null (100)
+  themeIntensity?: number | null;
 };
 
 // Ce qu'il faut pour afficher l'image d'un jeu (GameImage) : son nom (texte alternatif),
@@ -36,10 +38,12 @@ export type GameImageSource = GameImageFields &
     name: string;
   };
 
-// Couleurs lues dans une image (R6, R12) : le thème nommé le plus proche et la teinte exacte
+// Couleurs lues dans une image (R6, R12) : le thème nommé le plus proche et la teinte exacte ;
+// R16 : l'intensité (25 à 100, basse pour une image terne)
 export type DetectedColors = {
   theme: Theme;
   hue: number;
+  intensity: number;
 };
 
 // Choix fait dans le sélecteur d'image : une jaquette Steam, un lien collé, ou rien (« Retirer l'image »)
@@ -162,6 +166,12 @@ export type DiscoverRow = {
   games: CatalogGame[];
 };
 
+// Le contenu de Découvrir (R16) : « À la une » (3 jeux populaires que je n'ai pas) puis les rangées
+export type DiscoverSections = {
+  featured: CatalogGame[];
+  rows: DiscoverRow[];
+};
+
 // Mes jeux, pour savoir si un jeu du catalogue est « Dans ta bibliothèque » (R8) :
 // identifiant Steam → ma fiche, et nom en minuscules → ma fiche (fiche de la plateforme principale)
 export type OwnedGames = {
@@ -183,6 +193,8 @@ export type LibraryEntry = GameImageFields & {
   theme: Theme;
   // Teinte exacte du jeu (R12), ou null
   themeHue: number | null;
+  // Intensité de la teinte (R16 : 25 à 100), ou null (100)
+  themeIntensity: number | null;
   platform: Platform;
   status: Status;
   hoursPlayed: number;
@@ -236,6 +248,8 @@ export type LibraryGame = GameImageFields & {
   theme: Theme;
   // Teinte exacte du jeu (R12), ou null
   themeHue: number | null;
+  // Intensité de la teinte (R16 : 25 à 100), ou null (100)
+  themeIntensity: number | null;
   // La ligne de la plateforme principale (le plus d'heures) : la carte mène à sa fiche
   // (/library/[mainEntryId]) et affiche son statut et sa note
   mainEntryId: string;
@@ -303,6 +317,8 @@ export type AddGameValues = Record<Exclude<AddGameField, "image">, string> & {
   theme: string;
   // Teinte exacte tirée de l'image (R12) : vide si aucune couleur n'a été lue
   themeHue: string;
+  // Intensité tirée de l'image (R16) : vide si aucune couleur n'a été lue
+  themeIntensity: string;
 };
 
 // Champs du formulaire de la fiche (modifier un jeu), tels qu'envoyés par le navigateur

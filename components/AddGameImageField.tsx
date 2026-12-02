@@ -19,7 +19,7 @@ import type { DetectedColors, GameImageFields, ImageChoice } from "@/lib/types";
 // onChange : prévient le formulaire (aperçu de la jaquette et sa couleur).
 // R6 : une image choisie est lue par le navigateur (lib/image-theme.ts) ; le thème trouvé part dans
 // le champ caché theme et sera enregistré avec l'image. Rien de lu : le champ reste vide.
-// R12 : la teinte exacte lue avec le thème part dans le champ caché theme_hue.
+// R12 : la teinte exacte lue avec le thème part dans le champ caché theme_hue ; R16 : l'intensité dans theme_intensity.
 // R8 : defaultImage (« Ajouter » de Découvrir) est choisie d'avance ; son thème est lu à l'arrivée sur
 // la page, exactement comme pour une image choisie dans le sélecteur.
 
@@ -91,11 +91,12 @@ export default function AddGameImageField({
       <input type="hidden" name="image_url" value={image.imageUrl ?? ""} />
       <input type="hidden" name="theme" value={colors?.theme ?? ""} />
       <input type="hidden" name="theme_hue" value={colors?.hue ?? ""} />
+      <input type="hidden" name="theme_intensity" value={colors?.intensity ?? ""} />
 
       <span className={LABEL_CLASSES}>Image du jeu (facultatif)</span>
       <div className="flex items-center gap-4">
         <GameImage
-          game={{ name: query || "ton jeu", theme: colors?.theme ?? DEFAULT_THEME, themeHue: colors?.hue ?? null, ...image }}
+          game={{ name: query || "ton jeu", theme: colors?.theme ?? DEFAULT_THEME, themeHue: colors?.hue ?? null, themeIntensity: colors?.intensity ?? null, ...image }}
           decorative
           sizes="64px"
           crossfade

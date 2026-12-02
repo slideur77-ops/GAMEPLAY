@@ -11,7 +11,7 @@ export default function CatalogGameLoading() {
       <p role="status" className="sr-only">
         Chargement du jeu…
       </p>
-      <div className="hidden lg:block">
+      <div className="relative z-10 hidden lg:block">
         <PageHeader
           backLink={{ href: "/discover", label: "Revenir à Découvrir" }}
           title="Jeu du catalogue"
@@ -23,10 +23,10 @@ export default function CatalogGameLoading() {
       </div>
       <div
         aria-hidden="true"
-        className="-mx-4 -mt-6 flex min-h-80 flex-col justify-end gap-4 p-4 md:-mx-7 md:-mt-8 md:px-7 lg:mt-0 lg:min-h-96 lg:pb-16 3xl:-mx-10 3xl:px-10"
+        className="-mx-4 -mt-6 flex min-h-80 flex-col justify-end gap-4 p-4 md:-mx-7 md:-mt-8 md:px-7 lg:-mt-27 lg:aspect-[3.1] lg:max-h-140 lg:pb-16 3xl:-mx-10 3xl:px-10"
       >
         <span className="skeleton h-6 w-40 rounded-sm" />
-        <span className="skeleton h-12 w-96 max-w-full rounded-sm lg:h-20" />
+        <span className="skeleton h-24 w-67 max-w-full rounded-sm lg:h-35 lg:w-97.5" />
         <span className="skeleton h-11 w-64 rounded-md" />
       </div>
       <div className="mt-4 grid gap-4 lg:-mt-10 lg:gap-6 xl:grid-cols-3">
