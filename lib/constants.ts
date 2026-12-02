@@ -96,6 +96,19 @@ export const THEME_LABELS = {
   violet: "Violet",
 } as const satisfies Record<(typeof THEMES)[number], string>;
 
+// Position de départ du curseur « Teinte » (R12) quand le jeu n'a pas encore de teinte exacte :
+// la teinte OKLCH proche de chaque thème nommé, en degrés (0 à 359)
+export const THEME_START_HUES = {
+  bleu: 264,
+  rouge: 27,
+  rose: 354,
+  orange: 45,
+  jaune: 95,
+  vert: 145,
+  cyan: 215,
+  violet: 293,
+} as const satisfies Record<(typeof THEMES)[number], number>;
+
 // Images des jeux (R4 ; DESIGN.md, Images des jeux).
 // CDN public de Steam : <base>/<identifiant>/library_600x900.jpg (jaquette), library_hero.jpg (bannière)
 // et header.jpg (image de secours). shared.steamstatic.com directement : l'adresse

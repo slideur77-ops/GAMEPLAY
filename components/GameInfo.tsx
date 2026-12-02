@@ -56,7 +56,12 @@ export default function GameInfo({ entry, className = "" }: GameInfoProps) {
         ))}
       </dl>
       <div className="mt-2 border-t border-border pt-4">
-        <ThemePicker gameId={entry.gameId} theme={entry.theme} />
+        <ThemePicker
+          gameId={entry.gameId}
+          theme={entry.theme}
+          hue={entry.themeHue}
+          image={{ steamAppId: entry.steamAppId, imageUrl: entry.imageUrl }}
+        />
       </div>
     </section>
   );

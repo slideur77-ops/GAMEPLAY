@@ -128,6 +128,7 @@ export default function GameImage({
     <div className={`${position} overflow-hidden ${className}`}>
       <GameCover
         theme={game.theme}
+        hue={game.themeHue}
         className={`absolute inset-0 transition-opacity duration-(--duration-base) ${
           fade && hasImage ? "opacity-0" : ""
         }`}

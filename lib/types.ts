@@ -21,11 +21,25 @@ export type GameImageFields = {
   imageUrl: string | null;
 };
 
-// Ce qu'il faut pour afficher l'image d'un jeu (GameImage) : son nom (texte alternatif),
-// son thème (dégradé de secours) et son image
-export type GameImageSource = GameImageFields & {
-  name: string;
+// Couleur d'un jeu : son thème nommé (games.theme) et, s'il y en a une, sa teinte exacte
+// (games.theme_hue, R12 : 0 à 359°, en OKLCH). Absente ou null : le thème nommé s'applique
+// (les jaquettes du catalogue Steam et de l'accueil n'en ont pas).
+export type GameColors = {
   theme: Theme;
+  themeHue?: number | null;
+};
+
+// Ce qu'il faut pour afficher l'image d'un jeu (GameImage) : son nom (texte alternatif),
+// sa couleur (dégradé de secours) et son image
+export type GameImageSource = GameImageFields &
+  GameColors & {
+    name: string;
+  };
+
+// Couleurs lues dans une image (R6, R12) : le thème nommé le plus proche et la teinte exacte
+export type DetectedColors = {
+  theme: Theme;
+  hue: number;
 };
 
 // Choix fait dans le sélecteur d'image : une jaquette Steam, un lien collé, ou rien (« Retirer l'image »)
@@ -167,6 +181,8 @@ export type LibraryEntry = GameImageFields & {
   id: string;
   name: string;
   theme: Theme;
+  // Teinte exacte du jeu (R12), ou null
+  themeHue: number | null;
   platform: Platform;
   status: Status;
   hoursPlayed: number;
@@ -218,6 +234,8 @@ export type LibraryGame = GameImageFields & {
   name: string;
   genre: Genre;
   theme: Theme;
+  // Teinte exacte du jeu (R12), ou null
+  themeHue: number | null;
   // La ligne de la plateforme principale (le plus d'heures) : la carte mène à sa fiche
   // (/library/[mainEntryId]) et affiche son statut et sa note
   mainEntryId: string;
@@ -283,6 +301,8 @@ export type AddGameValues = Record<Exclude<AddGameField, "image">, string> & {
   imageUrl: string;
   // Thème tiré de l'image (R6) : vide si aucune couleur n'a été lue dans l'image
   theme: string;
+  // Teinte exacte tirée de l'image (R12) : vide si aucune couleur n'a été lue
+  themeHue: string;
 };
 
 // Champs du formulaire de la fiche (modifier un jeu), tels qu'envoyés par le navigateur

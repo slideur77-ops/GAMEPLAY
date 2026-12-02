@@ -13,6 +13,7 @@ import PlatformLogos from "@/components/PlatformLogos";
 import { StarIcon } from "@/components/StarRating";
 import { buttonClassName } from "@/components/ui/Button";
 import { GENRE_LABELS } from "@/lib/constants";
+import { themeScopeProps } from "@/lib/theme-scope";
 import { toImageSource } from "@/lib/game-images";
 import type { DashboardData, LibraryGame } from "@/lib/types";
 
@@ -160,7 +161,7 @@ function MostPlayedHero({
 
   return (
     <section
-      data-theme={game.theme}
+      {...themeScopeProps(game.theme, game.themeHue)}
       aria-labelledby={TITLE_ID}
       className={`relative flex min-h-72 flex-col overflow-hidden ${
         hasImage ? "" : "rounded-lg border border-border shadow-cover"

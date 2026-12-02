@@ -21,6 +21,8 @@ type ConfirmDialogProps = {
   open: boolean;
   // Thème du jeu, pour la bande de visuel en haut de la fenêtre
   theme: Theme;
+  // Teinte exacte du jeu (R12), ou null
+  themeHue?: number | null;
   onCancel: () => void;
   title: string;
   description: string;
@@ -38,6 +40,7 @@ type ConfirmDialogProps = {
 export default function ConfirmDialog({
   open,
   theme,
+  themeHue = null,
   onCancel,
   title,
   description,
@@ -93,7 +96,7 @@ export default function ConfirmDialog({
       className="m-auto w-full animate-dialog-in overflow-hidden rounded-lg border border-border bg-surface p-0 text-foreground shadow-card-hover backdrop:animate-fade-in backdrop:bg-background/70 backdrop:backdrop-blur-sm sm:max-w-md"
     >
       {/* Le contenu remplit la fenêtre : un clic dedans ne touche jamais le fond assombri */}
-      <GameCover theme={theme} className="h-20 w-full" />
+      <GameCover theme={theme} hue={themeHue} className="h-20 w-full" />
       <div className="px-5 pb-5 sm:px-6 sm:pb-6">
         <span
           aria-hidden="true"

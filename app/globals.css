@@ -113,6 +113,24 @@
   --accent-tint: #22103F;
 }
 
+/* Teinte exacte d'un jeu (R12 ; DESIGN.md, « Teinte exacte (R12) ») : l'élément porte data-hue et
+   --game-hue (un nombre de 0 à 359, en degrés OKLCH ; lib/theme-scope.ts). Déclaré après les 8 thèmes :
+   à spécificité égale, il l'emporte sur data-theme. Clarté et saturation fixées par rôle, vérifiées par
+   un script sur les 360 teintes (réduction de gamut du navigateur par canal et selon CSS Color 4) :
+   - accent : clarté 0,52, saturation 0,16, texte blanc (pire ratio 4,62:1, teinte 190°) ;
+   - jaunes (teintes de 69° à 121°, à ±25,8° de 95°) : accent plus clair (0,86) et texte sombre, pour
+     ne pas être terne (pire ratio 5,76:1 en état pressé) ; --hue-yellow vaut 1 sur ces teintes, 0 ailleurs ;
+   - accent-text : clarté 0,78, saturation 0,13 (pire 8,26:1 sur surface-2, 8,28:1 sur accent-tint) ;
+   - accent-tint : clarté 0,22, saturation 0,05 (fond sombre de la fiche).
+   accent-hover et accent-active restent calculés à partir de accent (règle suivante). */
+[data-hue] {
+  --hue-yellow: clamp(0, (cos((var(--game-hue) - 95) * 1deg) - 0.9) * 1000, 1);
+  --accent: oklch(calc(0.52 + 0.34 * var(--hue-yellow)) 0.16 var(--game-hue));
+  --on-accent: oklch(calc(1 - 0.84 * var(--hue-yellow)) 0 0);
+  --accent-text: oklch(0.78 0.13 var(--game-hue));
+  --accent-tint: oklch(0.22 0.05 var(--game-hue));
+}
+
 /* États du bouton principal (R5), pour chaque thème : plus sombres que accent, jamais plus clairs
    (blanc sur un bleu plus clair passerait sous 4,5:1). Déclarés là où le thème est posé, pour
    prendre l'accent de ce thème. Contrastes calculés de on-accent : survol 6,87:1 au minimum (rouge),
@@ -363,6 +381,52 @@
 @utility hero-fade-bottom {
   -webkit-mask-image: linear-gradient(to bottom, var(--mask-solid) calc(100% - 10rem), transparent 100%);
   mask-image: linear-gradient(to bottom, var(--mask-solid) calc(100% - 10rem), transparent 100%);
+}
+
+/* Curseur « Teinte » (R12, ThemePicker) : la bande montre toutes les teintes (oklch, même clarté et même
+   saturation), le bouton est un rond clair cerclé du fond de la carte. Hauteur de 44 px pour le doigt.
+   Focus clavier : contour accent-text, comme partout. */
+@utility hue-slider {
+  appearance: none;
+  height: 2.75rem;
+  background: transparent;
+  cursor: pointer;
+  --hue-track: linear-gradient(to right,
+    oklch(0.7 0.14 0), oklch(0.7 0.14 30), oklch(0.7 0.14 60), oklch(0.7 0.14 90), oklch(0.7 0.14 120),
+    oklch(0.7 0.14 150), oklch(0.7 0.14 180), oklch(0.7 0.14 210), oklch(0.7 0.14 240), oklch(0.7 0.14 270),
+    oklch(0.7 0.14 300), oklch(0.7 0.14 330), oklch(0.7 0.14 359));
+
+  &::-webkit-slider-runnable-track {
+    height: 0.625rem;
+    border-radius: 9999px;
+    background: var(--hue-track);
+  }
+  &::-moz-range-track {
+    height: 0.625rem;
+    border-radius: 9999px;
+    background: var(--hue-track);
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: -0.3125rem;
+    border-radius: 9999px;
+    background: var(--foreground);
+    border: 3px solid var(--surface);
+  }
+  &::-moz-range-thumb {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 9999px;
+    background: var(--foreground);
+    border: 3px solid var(--surface);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
+  }
 }
 
 /* Visuel d'un jeu sans image (DESIGN.md), utilisé par components/GameCover.tsx.

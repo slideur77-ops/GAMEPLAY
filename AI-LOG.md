@@ -584,3 +584,19 @@ Chaque entrée est datée du cours Projet NoCode & IA auquel elle se rattache.
   - Corrigé pendant les mesures : débordement horizontal de 17 px à 375 et 5 px à 1440 (bulles de survol des derniers mois de la courbe, maintenant calées à droite) ; plus aucun débordement
   - Reste : les 3 vrais avis en français (appreviews redirige toujours depuis ce PC), et la jaquette d'un jeu récent avec un vrai compte
 - **Décision** : à valider. Les étoiles et la courbe viennent de l'histogramme (toutes langues, écrit sur la carte) ; le libellé de Steam est celui des avis en français, affiché à côté de « Avis en français ».
+
+## 2026-12-02 — R12 : teinte exacte des fiches
+- **Outil** : Claude Code, niveau 2 (plan unique R11 + R12 validé, enchaîné), avec un sous-agent pour les captures
+- **Prompt** : chaque fiche prend la teinte exacte de son image (pas seulement l'un des 8 thèmes), avec des contrastes vérifiés sur les 360 teintes, et un curseur « Teinte » pour l'ajuster
+- **Résultat** :
+  - Migration 20261202120000_theme_hue.sql : colonne games.theme_hue (smallint, 0 à 359, facultative, contrainte games_theme_hue_range), droit UPDATE sur cette seule colonne, règle UPDATE réécrite à l'identique ; requête de contrôle en commentaire
+  - Lecture de l'image : la teinte OKLCH moyenne des pixels proches du pic (detectImageColors remplace detectImageTheme et rend le thème nommé et la teinte) ; enregistrée à l'ajout d'un jeu (champ caché theme_hue) et au changement d'image ; sans couleur lue, le thème et la teinte ne changent pas
+  - app/globals.css : bloc [data-hue] qui calcule accent, on-accent, accent-text et accent-tint depuis --game-hue (accent plus clair et texte sombre autour du jaune) ; lib/theme-scope.ts pose data-theme, data-hue et --game-hue sur la fiche, la page du catalogue, l'aperçu de l'ajout, la bannière du tableau de bord, GameCover et la fenêtre de suppression
+  - « Couleur de la fiche » : choix « Couleur de l'image » (coché quand le jeu a une teinte), 8 pastilles (remettent la teinte à vide), curseur « Teinte » de 0 à 359 (flèches, Début, Fin, aria-valuetext) ; la page suit en direct, enregistrement au relâchement, ou une demi-seconde après la dernière touche au clavier
+- **Vérification** :
+  - npm run lint et npm run build passent ; aucune couleur en dur hors de app/globals.css, aucun any, aucune dépendance ; data-model.md décrivait déjà theme_hue comme codé (pas modifié)
+  - Contrastes sur les 360 teintes (script de contrôle, tout passe), pire ratio par rôle : on-accent / accent 4,62:1 (190°), sur survol 6,60:1 (190°), sur pressé 5,76:1 (70°) ; accent-text sur background 9,54:1, surface 8,89:1, surface-2 8,26:1, accent-tint 8,28:1 (353°)
+  - Page de test temporaire (supprimée), captures du sous-agent dans ../gameplay-captures/r12/ à 1440 px : teintes lues Dota 2 65°, CS2 59°, RDR2 29°, Stardew Valley 239° (bouton Enregistrer oklch(0.52 0.16 H), texte blanc, « Couleur de l'image » cochée) ; Hollow Knight : aucune couleur lue (image très sombre), la page garde le bleu ; j'ai regardé Dota 2
+  - Corrigé pendant les vérifications : au clavier, chaque flèche lançait un enregistrement (10 appuis = 10 enregistrements) ; maintenant 10 appuis = un seul, la page suit en direct
+  - À faire avec un vrai compte : exécuter la migration et sa requête de contrôle dans Supabase AVANT de déployer (la bibliothèque lit theme_hue), puis vérifier que le curseur, les pastilles et « Couleur de l'image » restent après rechargement
+- **Décision** : à valider. Teinte en degrés OKLCH ; une pastille remet la teinte à vide ; une image sans couleur lisible ne change rien.

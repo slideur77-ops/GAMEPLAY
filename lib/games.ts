@@ -61,6 +61,7 @@ export function groupEntriesByGame(rows: LibraryRow[]): LibraryGame[] {
       name: main.name,
       genre: main.genre,
       theme: main.theme,
+      themeHue: main.themeHue,
       // Image du jeu (R4) : la même sur chaque ligne
       steamAppId: main.steamAppId,
       imageUrl: main.imageUrl,

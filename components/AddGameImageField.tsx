@@ -8,8 +8,8 @@ import Button from "@/components/ui/Button";
 import { FieldMessage, LABEL_CLASSES } from "@/components/ui/Field";
 import { DEFAULT_THEME } from "@/lib/constants";
 import { toImageFields } from "@/lib/game-images";
-import { detectImageTheme } from "@/lib/image-theme";
-import type { GameImageFields, ImageChoice, Theme } from "@/lib/types";
+import { detectImageColors } from "@/lib/image-theme";
+import type { DetectedColors, GameImageFields, ImageChoice } from "@/lib/types";
 
 // Image du jeu à l'étape 1 de l'ajout (R4 ; DESIGN.md, Ajouter un jeu et Trouver l'image).
 // « Trouver l'image » ouvre le sélecteur sous le bouton, avec le nom déjà tapé (getQuery).
@@ -19,6 +19,7 @@ import type { GameImageFields, ImageChoice, Theme } from "@/lib/types";
 // onChange : prévient le formulaire (aperçu de la jaquette et sa couleur).
 // R6 : une image choisie est lue par le navigateur (lib/image-theme.ts) ; le thème trouvé part dans
 // le champ caché theme et sera enregistré avec l'image. Rien de lu : le champ reste vide.
+// R12 : la teinte exacte lue avec le thème part dans le champ caché theme_hue.
 // R8 : defaultImage (« Ajouter » de Découvrir) est choisie d'avance ; son thème est lu à l'arrivée sur
 // la page, exactement comme pour une image choisie dans le sélecteur.
 
@@ -28,7 +29,7 @@ type AddGameImageFieldProps = {
   defaultImage?: GameImageFields;
   getQuery: () => string;
   error?: string;
-  onChange?: (image: GameImageFields, theme: Theme | null) => void;
+  onChange?: (image: GameImageFields, colors: DetectedColors | null) => void;
 };
 
 export default function AddGameImageField({
@@ -38,8 +39,8 @@ export default function AddGameImageField({
   onChange,
 }: AddGameImageFieldProps) {
   const [image, setImage] = useState<GameImageFields>(defaultImage);
-  // Thème tiré de l'image (R6) : null tant qu'aucune couleur n'a été lue
-  const [theme, setTheme] = useState<Theme | null>(null);
+  // Couleurs tirées de l'image (R6, R12) : null tant qu'aucune couleur n'a été lue
+  const [colors, setColors] = useState<DetectedColors | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [openCount, setOpenCount] = useState(0);
@@ -57,9 +58,9 @@ export default function AddGameImageField({
   useEffect(() => {
     const start = initialImage.current;
     if (start.steamAppId === null && start.imageUrl === null) return;
-    void detectImageTheme(start).then((detected) => {
+    void detectImageColors(start).then((detected) => {
       if (choiceCount.current !== 0 || detected === null) return;
-      setTheme(detected);
+      setColors(detected);
       latestOnChange.current?.(start, detected);
     });
   }, []);
@@ -70,16 +71,16 @@ export default function AddGameImageField({
     const next = toImageFields(choice);
     const choiceNumber = ++choiceCount.current;
     setImage(next);
-    setTheme(null);
+    setColors(null);
     onChange?.(next, null);
     // Une image choisie ferme le sélecteur ; « Retirer l'image » le laisse ouvert
     if (choice.kind === "none") return;
     setIsOpen(false);
 
     // Les couleurs de l'image sont lues dans le navigateur ; si le site ne le permet pas, rien ne change
-    void detectImageTheme(next).then((detected) => {
+    void detectImageColors(next).then((detected) => {
       if (choiceNumber !== choiceCount.current || detected === null) return;
-      setTheme(detected);
+      setColors(detected);
       onChange?.(next, detected);
     });
   }
@@ -88,12 +89,13 @@ export default function AddGameImageField({
     <div className="flex flex-col gap-3">
       <input type="hidden" name="steam_app_id" value={image.steamAppId ?? ""} />
       <input type="hidden" name="image_url" value={image.imageUrl ?? ""} />
-      <input type="hidden" name="theme" value={theme ?? ""} />
+      <input type="hidden" name="theme" value={colors?.theme ?? ""} />
+      <input type="hidden" name="theme_hue" value={colors?.hue ?? ""} />
 
       <span className={LABEL_CLASSES}>Image du jeu (facultatif)</span>
       <div className="flex items-center gap-4">
         <GameImage
-          game={{ name: query || "ton jeu", theme: theme ?? DEFAULT_THEME, ...image }}
+          game={{ name: query || "ton jeu", theme: colors?.theme ?? DEFAULT_THEME, themeHue: colors?.hue ?? null, ...image }}
           decorative
           sizes="64px"
           crossfade

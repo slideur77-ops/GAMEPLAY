@@ -16,6 +16,7 @@ import { requireUser } from "@/lib/auth";
 import { PLATFORM_LABELS } from "@/lib/constants";
 import { isCounterStrike } from "@/lib/games";
 import { getLibraryEntry } from "@/lib/library";
+import { themeScopeProps } from "@/lib/theme-scope";
 import { isUuid } from "@/lib/validation";
 
 export const metadata: Metadata = {
@@ -78,11 +79,12 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
     gameName: entry.name,
     platformLabel: PLATFORM_LABELS[entry.platform],
     theme: entry.theme,
+    themeHue: entry.themeHue,
   };
 
   return (
     <main
-      data-theme={entry.theme}
+      {...themeScopeProps(entry.theme, entry.themeHue)}
       className="relative flex w-full flex-1 flex-col px-4 py-6 md:px-7 md:py-8 3xl:px-10"
     >
       {/* Fond teinté de la couleur du jeu (DESIGN.md) : uni derrière l'en-tête et le bandeau, puis un

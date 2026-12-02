@@ -20,6 +20,8 @@ type DeleteGameButtonProps = {
   gameName: string;
   platformLabel: string;
   theme: Theme;
+  // Teinte exacte du jeu (R12), ou null
+  themeHue?: number | null;
   variant: "link" | "icon";
 };
 
@@ -30,6 +32,7 @@ export default function DeleteGameButton({
   gameName,
   platformLabel,
   theme,
+  themeHue = null,
   variant,
 }: DeleteGameButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -61,6 +64,7 @@ export default function DeleteGameButton({
       <ConfirmDialog
         open={isOpen}
         theme={theme}
+        themeHue={themeHue}
         onCancel={() => setIsOpen(false)}
         title={`Supprimer ${gameName} ?`}
         // La plateforme est précisée : avec T6, seul ce jeu sur cette plateforme est supprimé

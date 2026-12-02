@@ -1,4 +1,5 @@
 import { SYMBOL_PATH } from "@/components/Logo";
+import { themeScopeProps } from "@/lib/theme-scope";
 import type { Theme } from "@/lib/types";
 
 // Visuel d'un jeu sans image (DESIGN.md) : jaquette, miniature ou bandeau.
@@ -10,12 +11,14 @@ import type { Theme } from "@/lib/types";
 
 type GameCoverProps = {
   theme: Theme;
+  // Teinte exacte du jeu (R12) : calcule les couleurs à partir de la teinte
+  hue?: number | null;
   className?: string;
 };
 
-export default function GameCover({ theme, className = "" }: GameCoverProps) {
+export default function GameCover({ theme, hue = null, className = "" }: GameCoverProps) {
   return (
-    <div data-theme={theme} aria-hidden="true" className={`game-cover ${className}`}>
+    <div {...themeScopeProps(theme, hue)} aria-hidden="true" className={`game-cover ${className}`}>
       {/* Le trait garde 1,5 px quelle que soit la taille du visuel (non-scaling-stroke) */}
       <svg
         viewBox="0 0 256 256"

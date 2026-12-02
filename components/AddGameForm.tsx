@@ -20,6 +20,7 @@ import Input from "@/components/ui/Input";
 import SelectMenu from "@/components/ui/SelectMenu";
 import { addGame } from "@/lib/actions/library";
 import { GAME_NAME_MAX_LENGTH, GENRE_LABELS } from "@/lib/constants";
+import { themeScopeProps } from "@/lib/theme-scope";
 import type {
   AddGameField,
   FieldErrors,
@@ -143,7 +144,7 @@ export default function AddGameForm({
     platform: null,
     status: DEFAULT_STATUS,
     image: defaultImage,
-    theme: null,
+    colors: null,
   });
 
   // Si le serveur refuse un champ (ex. « Déjà dans ta bibliothèque »), le curseur y va
@@ -242,7 +243,7 @@ export default function AddGameForm({
                 defaultImage={defaultImage}
                 getQuery={readName}
                 error={errors.image}
-                onChange={(image, theme) => setPreview((current) => ({ ...current, image, theme }))}
+                onChange={(image, colors) => setPreview((current) => ({ ...current, image, colors }))}
               />
             </div>
           </Step>
@@ -288,9 +289,9 @@ export default function AddGameForm({
         <aside className="relative hidden lg:sticky lg:top-8 lg:block">
           <div
             aria-hidden="true"
-            data-theme={preview.theme ?? undefined}
+            {...(preview.colors ? themeScopeProps(preview.colors.theme, preview.colors.hue) : {})}
             className={`pointer-events-none absolute -inset-6 -z-10 rounded-full bg-accent/25 blur-3xl transition-opacity duration-(--duration-slow) ${
-              preview.theme ? "opacity-100" : "opacity-0"
+              preview.colors ? "opacity-100" : "opacity-0"
             }`}
           />
           <AddGamePreview values={preview} variant="card" />

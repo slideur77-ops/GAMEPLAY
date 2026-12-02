@@ -14,6 +14,7 @@ import {
   isStatus,
   isSteamAppId,
   isTheme,
+  isThemeHue,
   validateImageUrl,
 } from "@/lib/validation";
 
@@ -46,6 +47,9 @@ function toLibraryEntry(row: unknown): LibraryEntry | null {
   // Image du jeu (R4) : identifiant Steam OU lien https://, chacun facultatif
   const steamAppId = game.steam_app_id ?? null;
   const imageUrl = game.image_url ?? null;
+  // Teinte exacte (R12) : entier de 0 à 359, facultatif
+  const themeHue = game.theme_hue ?? null;
+  if (themeHue !== null && !isThemeHue(themeHue)) return null;
   if (steamAppId !== null && !isSteamAppId(steamAppId)) return null;
   if (imageUrl !== null && (typeof imageUrl !== "string" || validateImageUrl(imageUrl) !== undefined)) {
     return null;
@@ -67,7 +71,7 @@ function toLibraryEntry(row: unknown): LibraryEntry | null {
   // Note facultative : vide (null) ou un entier de 1 à 10
   if (rating !== null && !isRating(rating)) return null;
 
-  return { id, name, theme, platform, status, hoursPlayed, rating, isFavorite, steamAppId, imageUrl };
+  return { id, name, theme, themeHue, platform, status, hoursPlayed, rating, isFavorite, steamAppId, imageUrl };
 }
 
 // Une plateforme du même jeu (carte « Mes plateformes », T6), vérifiée comme les autres lignes
@@ -142,7 +146,7 @@ export async function getLibraryGames(
   const { data, error } = await supabase
     .from("library_entries")
     .select(
-      "id, game_id, platform, status, hours_played, rating, is_favorite, created_at, updated_at, games(name, genre, theme, steam_app_id, image_url)",
+      "id, game_id, platform, status, hours_played, rating, is_favorite, created_at, updated_at, games(name, genre, theme, theme_hue, steam_app_id, image_url)",
     )
     // La RLS ne renvoie déjà que mes lignes ; ce filtre est un deuxième verrou
     // et rend la lecture plus rapide (index library_entries_user_id_idx de T1).
@@ -184,7 +188,7 @@ export async function getLibraryEntry(
   const { data, error } = await supabase
     .from("library_entries")
     .select(
-      "id, game_id, platform, status, hours_played, rating, review, is_favorite, created_at, updated_at, games(name, genre, theme, steam_app_id, image_url, library_entries(id, platform, status, hours_played, rating))",
+      "id, game_id, platform, status, hours_played, rating, review, is_favorite, created_at, updated_at, games(name, genre, theme, theme_hue, steam_app_id, image_url, library_entries(id, platform, status, hours_played, rating))",
     )
     .eq("id", entryId)
     // Deuxième verrou en plus de la RLS : seulement une ligne de mon compte

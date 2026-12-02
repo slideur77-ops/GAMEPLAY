@@ -18,6 +18,7 @@ import {
   parseEditGameForm,
   readAddGameImage,
   readAddGameTheme,
+  readAddGameThemeHue,
   readEntryId,
   validateAddGame,
   validateEditGame,
@@ -48,6 +49,7 @@ async function saveAddedGameImage(
   entryId: string,
   image: ImageChoice,
   theme: Theme | null,
+  hue: number | null,
 ) {
   const { data: entry, error: readError } = await supabase
     .from("library_entries")
@@ -63,8 +65,13 @@ async function saveAddedGameImage(
 
   const { error } = await supabase
     .from("games")
-    // Thème tiré de l'image (R6) : enregistré avec elle ; sans thème lu, celui du jeu ne change pas
-    .update(theme ? { ...toImageColumns(image), theme } : toImageColumns(image))
+    // Thème et teinte exacte tirés de l'image (R6, R12) : enregistrés avec elle ; sans couleur lue,
+    // ceux du jeu ne changent pas
+    .update({
+      ...toImageColumns(image),
+      ...(theme ? { theme } : {}),
+      ...(hue === null ? {} : { theme_hue: hue }),
+    })
     .eq("id", gameId)
     .eq("user_id", userId);
   if (error) console.error("Image du jeu ajouté non enregistrée :", error.message);
@@ -118,7 +125,14 @@ export async function addGame(
   // (ajout d'une 2e plateforme) n'est jamais effacée. Si j'ai choisi une image, elle remplace la sienne.
   const image = readAddGameImage(values);
   if (image && isUuid(newEntryId)) {
-    await saveAddedGameImage(supabase, user.id, newEntryId, image, readAddGameTheme(values) ?? null);
+    await saveAddedGameImage(
+      supabase,
+      user.id,
+      newEntryId,
+      image,
+      readAddGameTheme(values) ?? null,
+      readAddGameThemeHue(values) ?? null,
+    );
   }
 
   // La liste de /library doit montrer le nouveau jeu, même si le navigateur l'avait gardée en mémoire

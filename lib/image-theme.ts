@@ -1,5 +1,5 @@
 import { getGameImageUrls } from "@/lib/game-images";
-import type { GameImageFields, Theme } from "@/lib/types";
+import type { DetectedColors, GameImageFields, Theme } from "@/lib/types";
 
 // Thème tiré de l'image (R6 ; DESIGN.md, Thème tiré de l'image).
 // Quand on choisit une image (ajout ou fiche), le navigateur lit ses couleurs et choisit le thème
@@ -11,8 +11,10 @@ import type { GameImageFields, Theme } from "@/lib/types";
 // - Elle est dessinée en 32 × 32. Les pixels trop sombres, trop clairs ou gris sont ignorés ; les
 //   autres comptent pour leur teinte, pondérés par leur saturation. Le pic de cet histogramme (lissé
 //   sur ±12°) donne le thème, par tranches de teinte.
+// - R12 : en plus du thème nommé, la teinte exacte (en degrés OKLCH, comme le CSS qui l'utilise) :
+//   moyenne, dans l'espace OKLab, des pixels du pic (pondérés par leur saturation).
 // - Image presque grise (trop peu de pixels colorés), image illisible ou trop lente : null, le thème
-//   actuel reste.
+//   actuel reste et il n'y a pas de teinte.
 
 const SAMPLE_SIZE = 32;
 const LOAD_TIMEOUT_MS = 4000;
@@ -44,9 +46,35 @@ export function themeForHue(hue: number): Theme {
   return HUE_RANGES.find((range) => normalized >= range.from && normalized < range.to)?.theme ?? "rouge";
 }
 
-// Teinte dominante des pixels RGBA (tableau de getImageData), ou null si l'image est presque grise
-export function dominantHue(pixels: Uint8ClampedArray): number | null {
+// Canal sRGB (0 à 1) vers sa valeur linéaire
+function toLinear(channel: number): number {
+  return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+}
+
+// Composantes a et b (OKLab) d'un pixel sRGB (0 à 1)
+function toOklabAB(red: number, green: number, blue: number): [number, number] {
+  const r = toLinear(red);
+  const g = toLinear(green);
+  const b = toLinear(blue);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+}
+
+// Écart entre deux teintes sur le cercle (0 à 180°)
+function hueDistance(first: number, second: number): number {
+  const difference = Math.abs(first - second) % 360;
+  return difference > 180 ? 360 - difference : difference;
+}
+
+type ColoredPixel = { hue: number; weight: number; a: number; b: number };
+
+// Couleur dominante des pixels RGBA (tableau de getImageData) : teinte TSL du pic (pour le thème
+// nommé) et teinte OKLCH de ce pic (R12), ou null si l'image est presque grise
+export function dominantColor(pixels: Uint8ClampedArray): { hslHue: number; oklchHue: number } | null {
   const histogram = new Float64Array(360);
+  const colored: ColoredPixel[] = [];
   let coloredWeight = 0;
   let pixelCount = 0;
 
@@ -74,6 +102,8 @@ export function dominantHue(pixels: Uint8ClampedArray): number | null {
 
     histogram[degrees] += saturation;
     coloredWeight += saturation;
+    const [a, b] = toOklabAB(red, green, blue);
+    colored.push({ hue: degrees, weight: saturation, a, b });
   }
 
   if (pixelCount === 0 || coloredWeight / pixelCount < MIN_COLORED_SHARE) return null;
@@ -91,7 +121,16 @@ export function dominantHue(pixels: Uint8ClampedArray): number | null {
       bestHue = center;
     }
   }
-  return bestHue;
+  // Teinte OKLCH du pic : moyenne des pixels à ±12° de la teinte du pic, dans l'espace OKLab
+  let sumA = 0;
+  let sumB = 0;
+  for (const pixel of colored) {
+    if (hueDistance(pixel.hue, bestHue) > SMOOTHING_DEGREES) continue;
+    sumA += pixel.a * pixel.weight;
+    sumB += pixel.b * pixel.weight;
+  }
+  const oklchHue = Math.round(((Math.atan2(sumB, sumA) * 180) / Math.PI + 360) % 360) % 360;
+  return { hslHue: bestHue, oklchHue };
 }
 
 // Charge une image lisible par le canvas (CORS), ou null si elle ne charge pas à temps
@@ -117,8 +156,8 @@ function loadImage(url: string): Promise<HTMLImageElement | null> {
   });
 }
 
-// Thème d'une image chargée, ou null (image grise, ou canvas illisible)
-function themeOfImage(image: HTMLImageElement): Theme | null {
+// Couleurs d'une image chargée, ou null (image grise, ou canvas illisible)
+function colorsOfImage(image: HTMLImageElement): DetectedColors | null {
   const canvas = document.createElement("canvas");
   canvas.width = SAMPLE_SIZE;
   canvas.height = SAMPLE_SIZE;
@@ -126,20 +165,20 @@ function themeOfImage(image: HTMLImageElement): Theme | null {
   if (!context) return null;
   try {
     context.drawImage(image, 0, 0, SAMPLE_SIZE, SAMPLE_SIZE);
-    const hue = dominantHue(context.getImageData(0, 0, SAMPLE_SIZE, SAMPLE_SIZE).data);
-    return hue === null ? null : themeForHue(hue);
+    const color = dominantColor(context.getImageData(0, 0, SAMPLE_SIZE, SAMPLE_SIZE).data);
+    return color === null ? null : { theme: themeForHue(color.hslHue), hue: color.oklchHue };
   } catch {
     // Canvas « sali » par une image d'un autre site : lecture interdite
     return null;
   }
 }
 
-// Thème de l'image d'un jeu : jaquette Steam (puis header.jpg) ou lien collé.
-// null : pas d'image, image illisible ou presque grise → le thème actuel reste.
-export async function detectImageTheme(image: GameImageFields): Promise<Theme | null> {
+// Couleurs de l'image d'un jeu (thème nommé et teinte exacte) : jaquette Steam (puis header.jpg) ou
+// lien collé. null : pas d'image, image illisible ou presque grise → le thème actuel reste.
+export async function detectImageColors(image: GameImageFields): Promise<DetectedColors | null> {
   for (const url of getGameImageUrls(image, "cover")) {
     const loaded = await loadImage(url);
-    if (loaded) return themeOfImage(loaded);
+    if (loaded) return colorsOfImage(loaded);
   }
   return null;
 }

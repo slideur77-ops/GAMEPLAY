@@ -6,7 +6,7 @@ import ImagePicker from "@/components/ImagePicker";
 import Modal from "@/components/ui/Modal";
 import { updateGameImage } from "@/lib/actions/images";
 import { toImageFields } from "@/lib/game-images";
-import { detectImageTheme } from "@/lib/image-theme";
+import { detectImageColors } from "@/lib/image-theme";
 import type { GameImageFields, ImageChoice, Theme } from "@/lib/types";
 
 // « Trouver l'image » / « Changer l'image » sur le bandeau de la fiche (R4 ; DESIGN.md, Fiche).
@@ -44,10 +44,10 @@ export default function GameImageDialog({
   function select(choice: ImageChoice) {
     setError(undefined);
     startSaving(async () => {
-      // Thème tiré de l'image (R6) : lu dans le navigateur, enregistré avec elle.
+      // Thème et teinte exacte tirés de l'image (R6, R12) : lus dans le navigateur, enregistrés avec elle.
       // « Retirer l'image » ou image illisible : null, le thème actuel reste.
-      const detectedTheme = choice.kind === "none" ? null : await detectImageTheme(toImageFields(choice));
-      const result = await updateGameImage(gameId, choice, detectedTheme);
+      const detected = choice.kind === "none" ? null : await detectImageColors(toImageFields(choice));
+      const result = await updateGameImage(gameId, choice, detected?.theme ?? null, detected?.hue ?? null);
       if (result.formError) {
         setError(result.formError);
       } else {
