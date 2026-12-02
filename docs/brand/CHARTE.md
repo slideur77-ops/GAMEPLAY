@@ -31,12 +31,11 @@ Tous les SVG sont des formes vectorielles : pas de texte à installer, pas d'ima
 | Bleu clair | `#60A5FA` | 96 165 250 | Symbole sur fond nuit (icône sombre), liens |
 | Blanc | `#F1F5F9` | 241 245 249 | Logo sur fond sombre, texte principal |
 
-Ce sont les mêmes couleurs que les tokens de DESIGN.md (`background`, `accent` du thème bleu, `accent-text`, `foreground`). Le logo garde toujours ces couleurs, même quand la fiche d'un jeu prend une autre couleur de thème. Pour l'impression, demander la conversion en CMJN à l'imprimeur.
+Ce sont les couleurs du **logo et de la marque**. Celles de l'interface sont dans DESIGN.md : le bleu GAMEPLAY et le bleu clair y sont les mêmes (`accent` du thème bleu, `accent-text`), mais depuis R14 le fond de l'appli est un bleu nuit très légèrement teinté, défini par les tokens `background` et `surface`. Le logo garde toujours ces couleurs, même quand la fiche d'un jeu prend une autre couleur de thème. Pour l'impression, demander la conversion en CMJN à l'imprimeur.
 
 ## Typographie
-- **Inter Bold** : le nom GAMEPLAY (en capitales, espacement +10 %) et les titres.
-- **Inter Regular** : le texte courant, de 14 à 16 px.
-- Inter est sous licence SIL Open Font License : elle peut être utilisée dans un logo. Dans les fichiers du logo, les lettres sont déjà dessinées en formes vectorielles.
+- **Logo** : le nom GAMEPLAY est en **Inter Bold** (en capitales, espacement +10 %). Inter est sous licence SIL Open Font License : elle peut être utilisée dans un logo. Dans les fichiers du logo, les lettres sont déjà dessinées en formes vectorielles, donc le logo ne change pas.
+- **Interface** (depuis R14, détail dans DESIGN.md, « Typographie ») : **Archivo** pour les titres et le texte, élargie pour les noms de jeux ; **Geist Mono** seulement pour les nombres. Inter n'est plus utilisée dans l'appli.
 
 ## Bien utiliser le logo
 - **Fond sombre ou bleu** : version blanche.
