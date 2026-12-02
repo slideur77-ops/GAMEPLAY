@@ -10,7 +10,6 @@ import GameImage from "@/components/GameImage";
 import { ArrowRightIcon, ClockIcon, HeartIcon, LibraryIcon, PlusIcon } from "@/components/icons";
 import { LogoSymbol } from "@/components/Logo";
 import PlatformLogos from "@/components/PlatformLogos";
-import { StarIcon } from "@/components/StarRating";
 import { buttonClassName } from "@/components/ui/Button";
 import { GENRE_LABELS } from "@/lib/constants";
 import { themeScopeProps } from "@/lib/theme-scope";
@@ -189,15 +188,8 @@ function MostPlayedHero({
 
       <div className="relative flex flex-1 flex-col justify-between gap-6 p-4 lg:p-6">
         <div className="flex items-start justify-between gap-3">
+          {/* R14 : pas de badge « Ton jeu le plus joué » au-dessus du nom ; « N % de ton temps » dit pourquoi ce jeu est là */}
           <ul className="flex flex-wrap gap-2">
-            {/* Même verre que les autres puces, avec un contour couleur étoile */}
-            <li className="flex items-center gap-1.5 rounded-sm border border-star/50 bg-glass px-2.5 py-1 text-label font-medium text-foreground backdrop-blur-md">
-              <span className="text-star">
-                <StarIcon fill="empty" sizeClassName="size-3.5" />
-              </span>
-              <span className="lg:hidden">Le plus joué</span>
-              <span className="hidden lg:inline">Ton jeu le plus joué</span>
-            </li>
             <li className={`rounded-sm px-2.5 py-1 text-label font-medium text-foreground ${GLASS_CLASSES}`}>
               {GENRE_LABELS[game.genre]}
             </li>
