@@ -1,25 +1,35 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { LinkIcon } from "@/components/icons";
+import ConfirmDialog from "@/components/ConfirmDialog";
+import { CloseIcon, LinkIcon } from "@/components/icons";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { linkFaceitNickname, unlinkFaceitNickname } from "@/lib/actions/faceit";
-import { FACEIT_NICKNAME_MAX_LENGTH } from "@/lib/constants";
-import type { ActionState } from "@/lib/types";
+import { DEFAULT_THEME, FACEIT_NICKNAME_MAX_LENGTH } from "@/lib/constants";
+import type { ActionState, Theme } from "@/lib/types";
 
-// Relier, changer ou délier mon pseudo Faceit (R10 ; DESIGN.md, Carte « Mes stats Faceit »).
+// Relier, changer ou retirer mon pseudo Faceit (R10 ; DESIGN.md, Carte « Mes stats Faceit »).
 // - Sans pseudo relié : le champ « Ton pseudo Faceit » et « Relier ».
-// - Avec un pseudo : « Changer de pseudo » ouvre le même champ (prérempli), et « Délier » remet le
-//   pseudo à vide. Les deux passent par des Server Actions qui revérifient tout (lib/actions/faceit.ts).
+// - Avec un pseudo : « Changer de pseudo » ouvre le même champ (prérempli), et « Retirer ce pseudo »
+//   (R15, F31 : avant « Délier », en un clic) ouvre la fenêtre de confirmation ; « Retirer » remet le
+//   pseudo à vide, avec « Retrait… » pendant l'envoi. Les deux passent par des Server Actions qui
+//   revérifient tout (lib/actions/faceit.ts).
 // Boutons secondaires : sur la fiche, la seule action bleue (au thème du jeu) reste « Enregistrer ».
 // Pendant l'envoi : bouton désactivé et « Enregistrement… » (DESIGN.md, États).
 // "use client" : le champ, l'ouverture du formulaire et l'état d'envoi vivent dans le navigateur.
 
 const initialState: ActionState = {};
 
-export default function FaceitLinkForm({ nickname }: { nickname: string | null }) {
+type FaceitLinkFormProps = {
+  nickname: string | null;
+  // Couleur de la fiche, pour la bande de la fenêtre de confirmation
+  cover?: { theme: Theme; themeHue: number | null };
+};
+
+export default function FaceitLinkForm({ nickname, cover }: FaceitLinkFormProps) {
   const [isEditing, setIsEditing] = useState(nickname === null);
+  const [isConfirming, setIsConfirming] = useState(false);
   const [linkState, linkAction, isLinking] = useActionState(linkFaceitNickname, initialState);
   const [unlinkState, unlinkAction, isUnlinking] = useActionState(unlinkFaceitNickname, initialState);
 
@@ -30,17 +40,24 @@ export default function FaceitLinkForm({ nickname }: { nickname: string | null }
           <Button variant="secondary" onClick={() => setIsEditing(true)}>
             Changer de pseudo
           </Button>
-          <form action={unlinkAction}>
-            <Button type="submit" variant="ghost" disabled={isUnlinking}>
-              {isUnlinking ? "Enregistrement…" : "Délier"}
-            </Button>
-          </form>
+          <Button variant="ghost" onClick={() => setIsConfirming(true)}>
+            Retirer ce pseudo
+          </Button>
         </div>
-        {unlinkState.formError && (
-          <p role="alert" className="text-sm text-danger-text">
-            {unlinkState.formError}
-          </p>
-        )}
+        <ConfirmDialog
+          open={isConfirming}
+          theme={cover?.theme ?? DEFAULT_THEME}
+          themeHue={cover?.themeHue ?? null}
+          onCancel={() => setIsConfirming(false)}
+          title="Retirer ce pseudo ?"
+          description={`Tes stats Faceit (${nickname}) ne s'afficheront plus sur cette fiche. Tu pourras relier un pseudo à nouveau.`}
+          confirmLabel="Retirer"
+          pendingLabel="Retrait…"
+          pending={isUnlinking}
+          error={isUnlinking ? undefined : unlinkState.formError}
+          action={unlinkAction}
+          icon={CloseIcon}
+        />
       </div>
     );
   }

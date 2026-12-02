@@ -21,7 +21,7 @@ import type { CatalogGame, OwnedGames } from "@/lib/types";
 //   frappe, ou tout de suite avec Entrée.
 // - Pendant une recherche, les résultats remplacent les rangées (children), en grille ; « Effacer »
 //   revient aux rangées et remet le curseur dans la recherche.
-// - ?focus=search (bouton « Rechercher » de la barre du bas, sur mobile) : le curseur arrive directement
+// - ?focus=search (ancien bouton « Rechercher » de la barre du bas, retiré en R15 ; l'adresse marche toujours) : le curseur arrive directement
 //   dans la recherche.
 // "use client" : la saisie et les résultats vivent dans le navigateur.
 
@@ -153,6 +153,7 @@ export default function DiscoverBrowser({ heroGame, owned, children }: DiscoverB
           <form role="search" onSubmit={submit}>
             <SearchInput
               id={SEARCH_INPUT_ID}
+              shortcut
               inputRef={inputRef}
               label="Chercher un jeu dans le catalogue Steam"
               placeholder="Chercher dans le catalogue Steam…"

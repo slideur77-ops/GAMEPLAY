@@ -19,7 +19,8 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import SelectMenu from "@/components/ui/SelectMenu";
 import { addGame } from "@/lib/actions/library";
-import { GAME_NAME_MAX_LENGTH, GENRE_LABELS } from "@/lib/constants";
+import { GAME_NAME_MAX_LENGTH, GENRE_LABELS, PLATFORM_LABELS } from "@/lib/constants";
+import { toNameKey } from "@/lib/games";
 import { themeScopeProps } from "@/lib/theme-scope";
 import type {
   AddGameField,
@@ -27,6 +28,7 @@ import type {
   FormState,
   GameImageFields,
   Genre,
+  Platform,
   Status,
 } from "@/lib/types";
 import {
@@ -123,12 +125,27 @@ type AddGameFormProps = {
   defaultName?: string;
   defaultGenre?: Genre;
   defaultSteamAppId?: number | null;
+  // R15 (F36) : mes jeux, par nom (toNameKey : majuscules ignorées), avec leurs plateformes
+  ownedPlatforms?: Record<string, Platform[]>;
 };
+
+const platformList = new Intl.ListFormat("fr-FR", { style: "long", type: "conjunction" });
+
+// R15 (F36) : l'aide sous le nom n'apparaît que si ce jeu est déjà dans ma bibliothèque (même règle que
+// la base : nom identique, majuscules ignorées). « Déjà sur PC Steam : on ajoutera seulement la nouvelle
+// plateforme ». Sinon, pas d'aide : le cas est rare.
+function ownedHint(name: string, ownedPlatforms: Record<string, Platform[]>): string | undefined {
+  const platforms = ownedPlatforms[toNameKey(name)];
+  if (!platforms || platforms.length === 0) return undefined;
+  const labels = platformList.format(platforms.map((platform) => PLATFORM_LABELS[platform]));
+  return `Déjà sur ${labels} : on ajoutera seulement la nouvelle plateforme`;
+}
 
 export default function AddGameForm({
   defaultName = "",
   defaultGenre,
   defaultSteamAppId = null,
+  ownedPlatforms = {},
 }: AddGameFormProps) {
   const defaultImage: GameImageFields =
     defaultSteamAppId === null ? NO_IMAGE : { steamAppId: defaultSteamAppId, imageUrl: null };
@@ -221,7 +238,7 @@ export default function AddGameForm({
                   maxLength={GAME_NAME_MAX_LENGTH}
                   defaultValue={defaultName}
                   required
-                  hint="Si ce jeu est déjà dans ta bibliothèque, seule la plateforme est ajoutée."
+                  hint={ownedHint(preview.name, ownedPlatforms)}
                   error={errors.name}
                 />
               </div>

@@ -10,7 +10,8 @@ import {
   type FormEvent,
 } from "react";
 import EmailSentDialog from "@/components/EmailSentDialog";
-import { LockIcon, MailIcon, UserIcon } from "@/components/icons";
+import { MailIcon, UserIcon } from "@/components/icons";
+import PasswordInput from "@/components/PasswordInput";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { signUp } from "@/lib/actions/auth";
@@ -110,13 +111,12 @@ export default function SignUpForm() {
           icon={<MailIcon className="size-5" />}
           error={errors.email}
         />
-        <Input
+        {/* R15 (F8) : bouton œil pour vérifier ce qu'on a tapé */}
+        <PasswordInput
           name="password"
-          type="password"
           label="Mot de passe"
           autoComplete="new-password"
           required
-          icon={<LockIcon className="size-5" />}
           hint={`Au moins ${PASSWORD_MIN_LENGTH} caractères`}
           error={errors.password}
         />

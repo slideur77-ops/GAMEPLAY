@@ -9,7 +9,8 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { LockIcon, MailIcon } from "@/components/icons";
+import { MailIcon } from "@/components/icons";
+import PasswordInput from "@/components/PasswordInput";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { signIn } from "@/lib/actions/auth";
@@ -81,13 +82,12 @@ export default function LoginForm() {
           icon={<MailIcon className="size-5" />}
           error={errors.email}
         />
-        <Input
+        {/* R15 (F8) : bouton œil pour vérifier ce qu'on a tapé */}
+        <PasswordInput
           name="password"
-          type="password"
           label="Mot de passe"
           autoComplete="current-password"
           required
-          icon={<LockIcon className="size-5" />}
           error={errors.password}
         />
       </div>

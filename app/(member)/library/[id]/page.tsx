@@ -6,6 +6,7 @@ import EditGameForm from "@/components/EditGameForm";
 import FaceitCard, { FaceitCardSkeleton } from "@/components/FaceitCard";
 import ErrorState from "@/components/ErrorState";
 import GameBanner from "@/components/GameBanner";
+import GameEditDraftProvider from "@/components/GameEditDraft";
 import GameInfo from "@/components/GameInfo";
 import { HERO_OVERLAP_CLASSES } from "@/components/HeroBanner";
 import GamePlatforms from "@/components/GamePlatforms";
@@ -43,6 +44,9 @@ const BACK_LINK = { href: "/library", label: "Revenir à la bibliothèque" };
 // La grande carte « Supprimer ce jeu » a disparu. « Couleur de la fiche » est dans « Infos » (R6).
 // R6 : pleine largeur (marge de page seulement). À partir de 1600 px, 3 colonnes de même hauteur :
 // « Mon avancement », « Mes plateformes », « Infos » (la colonne de droite se défait : display contents).
+// R15 : le bandeau (cœur, bloc de chiffres) et « Mon avancement » partagent le brouillon de la fiche
+// (GameEditDraftProvider) : « Modifications non enregistrées », confirmation avant de quitter, Ctrl+Entrée.
+// key : si la ligne a été modifiée ailleurs (updatedAt change), le brouillon repart des valeurs enregistrées.
 export default async function GamePage({ params }: PageProps<"/library/[id]">) {
   // Réservé aux membres : sinon, renvoi vers /login
   const { supabase, user } = await requireUser();
@@ -97,54 +101,69 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
         <PageHeader backLink={BACK_LINK} title="Fiche du jeu" titleAs="p" showAddGame={false} />
       </div>
 
-      {/* Bandeau pleine largeur : il sort de la marge de la page pour toucher les bords */}
-      <GameBanner entry={entry} formId={EDIT_FORM_ID} />
+      <GameEditDraftProvider
+        key={`${entry.id}-${entry.updatedAt}`}
+        formId={EDIT_FORM_ID}
+        gameName={entry.name}
+        theme={entry.theme}
+        themeHue={entry.themeHue}
+        initial={{
+          status: entry.status,
+          hours: String(entry.hoursPlayed),
+          rating: entry.rating ?? 0,
+          review: entry.review ?? "",
+          favorite: entry.isFavorite,
+        }}
+      >
+        {/* Bandeau pleine largeur : il sort de la marge de la page pour toucher les bords */}
+        <GameBanner entry={entry} />
 
-      <div className="relative flex w-full flex-1 flex-col">
-        {/* Grille sans trou : les colonnes ont la même hauteur (items-stretch) ; 3 à partir de 1600 px.
-            Sur desktop, elle chevauche le bas du bandeau (R11) */}
-        <div
-          className={`${HERO_OVERLAP_CLASSES} grid gap-4 lg:grid-cols-3 lg:gap-6 3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]`}
-        >
-          <div className="lg:col-span-2 3xl:col-span-1">
-            <EditGameForm
-              entry={entry}
-              formId={EDIT_FORM_ID}
-              deleteButton={<DeleteGameButton {...deleteProps} variant="icon" />}
-              deleteLink={<DeleteGameButton {...deleteProps} variant="link" />}
-            />
+        <div className="relative flex w-full flex-1 flex-col">
+          {/* Grille sans trou : les colonnes ont la même hauteur (items-stretch) ; 3 à partir de 1600 px.
+              Sur desktop, elle chevauche le bas du bandeau (R11) */}
+          <div
+            className={`${HERO_OVERLAP_CLASSES} grid gap-4 lg:grid-cols-3 lg:gap-6 3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]`}
+          >
+            <div className="lg:col-span-2 3xl:col-span-1">
+              <EditGameForm
+                entry={entry}
+                formId={EDIT_FORM_ID}
+                deleteButton={<DeleteGameButton {...deleteProps} variant="icon" />}
+                deleteLink={<DeleteGameButton {...deleteProps} variant="link" />}
+              />
+            </div>
+
+            <div className="flex flex-col gap-4 lg:gap-6 3xl:contents">
+              <GamePlatforms
+                currentEntryId={entry.id}
+                gameName={entry.name}
+                genre={entry.genre}
+                platforms={entry.platforms}
+              />
+              <GameInfo entry={entry} className="flex-1" />
+            </div>
           </div>
 
-          <div className="flex flex-col gap-4 lg:gap-6 3xl:contents">
-            <GamePlatforms
-              currentEntryId={entry.id}
-              gameName={entry.name}
-              genre={entry.genre}
-              platforms={entry.platforms}
-            />
-            <GameInfo entry={entry} className="flex-1" />
-          </div>
+          {/* Sous la grille, chargées à part (Suspense) : la fiche s'affiche sans les attendre, et reste
+              utilisable si Steam ou Faceit ne répondent pas.
+              - R10 : « Mes stats Faceit », sur la fiche de CS2 seulement (1 colonne sur desktop) ;
+              - R9 : avis publics de Steam, si le jeu a un identifiant Steam (le reste de la largeur). */}
+          {(showFaceit || entry.steamAppId !== null) && (
+            <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-3 lg:items-start lg:gap-6">
+              {showFaceit && (
+                <Suspense fallback={<FaceitCardSkeleton />}>
+                  <FaceitCard theme={entry.theme} themeHue={entry.themeHue} />
+                </Suspense>
+              )}
+              {entry.steamAppId !== null && (
+                <Suspense fallback={<SteamReviewsSkeleton className={reviewsSpan} />}>
+                  <SteamReviewsCard steamAppId={entry.steamAppId} className={reviewsSpan} />
+                </Suspense>
+              )}
+            </div>
+          )}
         </div>
-
-        {/* Sous la grille, chargées à part (Suspense) : la fiche s'affiche sans les attendre, et reste
-            utilisable si Steam ou Faceit ne répondent pas.
-            - R10 : « Mes stats Faceit », sur la fiche de CS2 seulement (1 colonne sur desktop) ;
-            - R9 : avis publics de Steam, si le jeu a un identifiant Steam (le reste de la largeur). */}
-        {(showFaceit || entry.steamAppId !== null) && (
-          <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-3 lg:items-start lg:gap-6">
-            {showFaceit && (
-              <Suspense fallback={<FaceitCardSkeleton />}>
-                <FaceitCard />
-              </Suspense>
-            )}
-            {entry.steamAppId !== null && (
-              <Suspense fallback={<SteamReviewsSkeleton className={reviewsSpan} />}>
-                <SteamReviewsCard steamAppId={entry.steamAppId} className={reviewsSpan} />
-              </Suspense>
-            )}
-          </div>
-        )}
-      </div>
+      </GameEditDraftProvider>
     </main>
   );
 }

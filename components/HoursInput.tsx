@@ -10,12 +10,16 @@ import { HOURS_PLAYED_MAX } from "@/lib/constants";
 // Le champ envoyé garde le même nom (« hours ») : mêmes règles et mêmes messages qu'avant,
 // vérifiés à l'écran et au serveur (lib/validation.ts).
 // "use client" : les boutons changent la valeur du champ.
+// R15 : value et onValueChange en option (fiche d'un jeu, brouillon GameEditDraft : le bandeau suit les
+// heures tapées). Sans eux, le champ garde lui-même sa valeur, comme avant.
 
 type HoursInputProps = {
   name: string;
   label: string;
   defaultValue: number;
   error?: string;
+  value?: string;
+  onValueChange?: (value: string) => void;
 };
 
 const WHOLE_NUMBER_PATTERN = /^\d+$/;
@@ -23,8 +27,20 @@ const WHOLE_NUMBER_PATTERN = /^\d+$/;
 const STEP_BUTTON_CLASSES =
   "flex size-11 shrink-0 items-center justify-center rounded-nest-in [--radius-outer:var(--radius-md)] [--pad:calc(--spacing(1.5)_+_1px)] bg-surface text-foreground transition-[background-color,scale] hover:bg-border motion-safe:active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text";
 
-export default function HoursInput({ name, label, defaultValue, error }: HoursInputProps) {
-  const [value, setValue] = useState(String(defaultValue));
+export default function HoursInput({
+  name,
+  label,
+  defaultValue,
+  error,
+  value: controlledValue,
+  onValueChange,
+}: HoursInputProps) {
+  const [ownValue, setOwnValue] = useState(String(defaultValue));
+  const value = controlledValue ?? ownValue;
+  function setValue(next: string) {
+    if (controlledValue === undefined) setOwnValue(next);
+    onValueChange?.(next);
+  }
   const messageId = `${name}-message`;
 
   // Les boutons partent de la valeur tapée ; un champ vide ou mal rempli compte comme 0

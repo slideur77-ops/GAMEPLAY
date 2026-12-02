@@ -9,6 +9,8 @@ import type { Status } from "@/lib/types";
 // Pastille choisie : fond accent teinté, contour accent-text et coche.
 // 44 px de haut : la taille minimale à toucher (DESIGN.md, Accessibilité).
 // Le champ envoyé garde le même nom (« status ») : mêmes règles et mêmes messages qu'avant.
+// R15 : value et onValueChange en option (fiche d'un jeu, brouillon GameEditDraft). Sans eux, les
+// boutons gardent eux-mêmes leur choix (defaultValue), comme sur l'ajout.
 
 type StatusPickerProps = {
   name: string;
@@ -17,6 +19,8 @@ type StatusPickerProps = {
   error?: string;
   // Légende lue seulement par les lecteurs d'écran, quand le titre d'une étape la montre déjà
   legendHidden?: boolean;
+  value?: Status;
+  onValueChange?: (status: Status) => void;
 };
 
 const STATUSES = Object.keys(STATUS_LABELS) as Status[];
@@ -27,6 +31,8 @@ export default function StatusPicker({
   defaultValue,
   error,
   legendHidden = false,
+  value,
+  onValueChange,
 }: StatusPickerProps) {
   const labelId = `${name}-label`;
   const messageId = `${name}-message`;
@@ -50,7 +56,9 @@ export default function StatusPicker({
               type="radio"
               name={name}
               value={status}
-              defaultChecked={status === defaultValue}
+              {...(value === undefined
+                ? { defaultChecked: status === defaultValue }
+                : { checked: status === value, onChange: () => onValueChange?.(status) })}
               className="peer sr-only"
             />
             <span

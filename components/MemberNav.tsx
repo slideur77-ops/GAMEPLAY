@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentType, ReactNode } from "react";
-import { CompassIcon, HomeIcon, LibraryIcon, PlusIcon, SearchIcon } from "@/components/icons";
+import { CompassIcon, HomeIcon, LibraryIcon, PlusIcon } from "@/components/icons";
 import { LogoSymbol } from "@/components/Logo";
 
 // Navigation des pages réservées (DESIGN.md, maquettes desktop-01 et mobile-01) :
 // - mobile et tablette (moins de 1024 px) : barre fixe en bas, fond flouté : Accueil, Découvrir,
-//   bouton + bleu surélevé au centre, Bibliothèque, Rechercher (R8 : ouvre Découvrir avec le curseur
-//   dans la recherche du catalogue Steam, /discover?focus=search) ;
+//   bouton + bleu surélevé au centre, Bibliothèque (R15, F45 : plus de « Rechercher », qui ressemblait à la
+//   loupe de l'en-tête mais cherchait ailleurs ; la recherche du catalogue est dans Découvrir) ;
 // - desktop (1024 px et plus) : barre d'icônes de 80 px à gauche : symbole GAMEPLAY,
 //   Tableau de bord, Découvrir (boussole, R8), Bibliothèque, puis en bas le + (contour en pointillés)
 //   et l'avatar.
@@ -48,13 +48,6 @@ const DISCOVER: NavLink = {
   label: "Découvrir",
   sideLabel: "Découvrir",
   Icon: CompassIcon,
-};
-// Barre du bas seulement : Découvrir, curseur dans la recherche du catalogue
-const SEARCH: NavLink = {
-  href: "/discover?focus=search",
-  label: "Rechercher",
-  sideLabel: "Rechercher",
-  Icon: SearchIcon,
 };
 const ADD_GAME_HREF = "/library/new";
 const ADD_GAME_LABEL = "Ajouter un jeu";
@@ -199,9 +192,8 @@ export function MemberNavBars({ currentPath, account }: MemberNavBarsProps) {
           aria-label="Navigation principale"
           className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface/90 backdrop-blur-md lg:hidden"
         >
-          {/* 5 cases (R8) : Accueil, Découvrir, +, Bibliothèque, Rechercher. « Rechercher » n'est jamais
-              actif : c'est Découvrir qui l'est, sur la même page. */}
-          <ul className="mx-auto grid h-20 max-w-form grid-cols-5 items-center px-2">
+          {/* 4 cases (R15, F45) : Accueil, Découvrir, +, Bibliothèque ; libellés de 12 px entiers à 375 px */}
+          <ul className="mx-auto grid h-20 max-w-form grid-cols-4 items-center px-2">
             <li>
               <BottomBarLink link={HOME} isActive={isHomeActive} />
             </li>
@@ -213,9 +205,6 @@ export function MemberNavBars({ currentPath, account }: MemberNavBarsProps) {
             </li>
             <li>
               <BottomBarLink link={LIBRARY} isActive={isLibraryActive} />
-            </li>
-            <li>
-              <BottomBarLink link={SEARCH} isActive={false} />
             </li>
           </ul>
         </nav>

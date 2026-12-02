@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   startTransition,
   useActionState,
@@ -10,6 +9,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { useGameEditDraft } from "@/components/GameEditDraft";
 import HoursInput from "@/components/HoursInput";
 import { CheckIcon } from "@/components/icons";
 import StarRatingInput from "@/components/StarRatingInput";
@@ -34,10 +34,16 @@ import {
 
 // Carte « Mon avancement » de la fiche d'un jeu (DESIGN.md, Fiche ; maquettes desktop-03 et mobile-03) :
 // statut en pastilles, compteur d'heures, note en étoiles et avis.
-// Le cœur Favori est dans le bandeau (GameBanner) : il est relié à ce formulaire par l'attribut
+// Le cœur Favori est dans le bandeau (GameFavoriteToggle) : il est relié à ce formulaire par l'attribut
 // form (formId), donc « Enregistrer » le garde toujours, avec le reste.
 // Un seul bouton « Enregistrer » garde tout ; ensuite, retour à /library avec le message
-// « Modifications enregistrées ». « Annuler » revient à la bibliothèque sans rien enregistrer.
+// « Modifications enregistrées ».
+// R15 (F23, F25, F28, F52) : les champs et le cœur forment le brouillon de la fiche (GameEditDraft).
+// - Dès qu'un champ change : « Modifications non enregistrées » à côté d'Enregistrer (desktop), une
+//   pastille sur le bouton de la barre mobile, et l'annonce pour les lecteurs d'écran.
+// - « Annuler les modifications » (type="reset") remet le formulaire et le cœur comme avant ; il reste
+//   désactivé tant que rien n'a changé. Il ne quitte plus la page.
+// - Ctrl+Entrée (Cmd+Entrée) enregistre (écouté par GameEditDraft).
 // Desktop (R5) : la carte se termine par un lien discret « Supprimer ce jeu » (deleteLink), placé hors du
 // <form> mais dans la carte ; la carte prend toute la hauteur de sa rangée (pas de trou à côté).
 // Mobile : barre d'action fixée en bas de l'écran (la barre du bas est masquée sur la fiche),
@@ -86,8 +92,13 @@ export default function EditGameForm({
   // Erreurs trouvées dans le navigateur, avant l'envoi au serveur
   const [clientErrors, setClientErrors] =
     useState<FieldErrors<EditGameField> | null>(null);
-  const [reviewLength, setReviewLength] = useState(countCharacters(entry.review ?? ""));
+  const { draft, isDirty, setField, reset, setSubmitting } = useGameEditDraft();
   const formRef = useRef<HTMLFormElement>(null);
+
+  // Pendant l'envoi, quitter la page n'est plus bloqué : l'enregistrement renvoie vers la bibliothèque
+  useEffect(() => {
+    setSubmitting(pending);
+  }, [pending, setSubmitting]);
 
   // Si le serveur refuse un champ, le curseur y va
   useEffect(() => {
@@ -118,6 +129,15 @@ export default function EditGameForm({
   const formError = clientErrors || pending ? undefined : state.formError;
 
   const submitLabel = pending ? "Enregistrement…" : "Enregistrer";
+  const reviewLength = countCharacters(draft.review);
+
+  // « Annuler les modifications » : le brouillon revient aux valeurs enregistrées (pas le reset du
+  // navigateur, qui ne connaît pas les heures, la note ni le cœur du bandeau)
+  function handleReset(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setClientErrors(null);
+    reset();
+  }
 
   return (
     <>
@@ -127,6 +147,7 @@ export default function EditGameForm({
         ref={formRef}
         noValidate
         onSubmit={handleSubmit}
+        onReset={handleReset}
         aria-labelledby={`${formId}-title`}
         className="flex flex-col gap-6 lg:flex-1"
       >
@@ -141,6 +162,8 @@ export default function EditGameForm({
           name="status"
           legend="Statut"
           defaultValue={entry.status}
+          value={draft.status}
+          onValueChange={(status) => setField("status", status)}
           error={errors.status}
         />
 
@@ -151,6 +174,8 @@ export default function EditGameForm({
               name="hours"
               label="Heures jouées"
               defaultValue={entry.hoursPlayed}
+              value={draft.hours}
+              onValueChange={(hours) => setField("hours", hours)}
               error={errors.hours}
             />
           </div>
@@ -159,6 +184,8 @@ export default function EditGameForm({
               name="rating"
               label="Ma note"
               defaultValue={entry.rating}
+              value={draft.rating}
+              onValueChange={(rating) => setField("rating", rating)}
               error={errors.rating}
             />
           </div>
@@ -169,9 +196,9 @@ export default function EditGameForm({
           label="Mon avis"
           placeholder="Ce que tu en penses (facultatif)"
           rows={4}
-          defaultValue={entry.review ?? ""}
+          value={draft.review}
           maxLength={REVIEW_MAX_LENGTH}
-          onChange={(event) => setReviewLength(countCharacters(event.target.value))}
+          onChange={(event) => setField("review", event.target.value)}
           hint={`${reviewLength} / ${REVIEW_MAX_LENGTH} caractères`}
           error={errors.review}
         />
@@ -182,18 +209,31 @@ export default function EditGameForm({
           </p>
         )}
 
-        {/* Desktop : « Enregistrer » et « Annuler » en bas de la carte */}
-        <div className="hidden items-center gap-3 lg:flex">
-          <Button type="submit" disabled={pending} className="min-h-12 px-6">
+        {/* Annonce pour les lecteurs d'écran (desktop et mobile) ; à l'écran, le texte ou la pastille */}
+        <p role="status" className="sr-only">
+          {isDirty ? "Modifications non enregistrées" : ""}
+        </p>
+
+        {/* Desktop : « Enregistrer », « Annuler les modifications » et l'état, en bas de la carte */}
+        <div className="hidden flex-wrap items-center gap-x-3 gap-y-2 lg:flex">
+          <Button
+            type="submit"
+            disabled={pending}
+            aria-keyshortcuts="Control+Enter Meta+Enter"
+            className="min-h-12 px-6"
+          >
             <CheckIcon className="size-4" />
             {submitLabel}
           </Button>
-          <Link
-            href="/library"
-            className="inline-flex min-h-11 items-center rounded-md px-4 text-sm font-semibold text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent-text"
-          >
-            Annuler
-          </Link>
+          <Button type="reset" variant="ghost" disabled={!isDirty || pending}>
+            Annuler les modifications
+          </Button>
+          {isDirty && (
+            <p aria-hidden="true" className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span className="size-2 shrink-0 rounded-full bg-accent-text" />
+              Modifications non enregistrées
+            </p>
+          )}
         </div>
       </form>
 
@@ -206,9 +246,16 @@ export default function EditGameForm({
       {/* Mobile : barre d'action fixée en bas de l'écran, hors du formulaire (voir plus haut) */}
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface/90 px-4 pt-3 pb-4 backdrop-blur-md lg:hidden">
         <div className="mx-auto flex max-w-form items-center gap-3">
-          <Button type="submit" form={formId} disabled={pending} className="min-h-12 flex-1">
+          <Button type="submit" form={formId} disabled={pending} className="relative min-h-12 flex-1">
             <CheckIcon className="size-4" />
             {submitLabel}
+            {/* Pastille : des modifications attendent (annoncées par le message role="status") */}
+            {isDirty && (
+              <span
+                aria-hidden="true"
+                className="absolute -top-1.5 -right-1.5 size-3.5 rounded-full border-2 border-surface bg-accent-text"
+              />
+            )}
           </Button>
           {deleteButton}
         </div>

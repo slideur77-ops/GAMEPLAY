@@ -236,6 +236,7 @@ export default function LibraryBrowser({ games }: { games: LibraryGame[] }) {
       >
         <SearchInput
           id={SEARCH_INPUT_ID}
+          shortcut
           inputRef={searchRef}
           label="Filtrer par nom"
           placeholder="Filtrer par nom…"

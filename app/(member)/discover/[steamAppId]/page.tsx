@@ -46,7 +46,7 @@ export default async function CatalogGamePage({ params }: PageProps<"/discover/[
     console.error("Jeu du catalogue indisponible :", error instanceof Error ? error.message : error);
     return (
       <main className={PAGE_CLASSES}>
-        <PageHeader backLink={BACK_LINK} title="Jeu du catalogue" showAddGame={false} />
+        <PageHeader backLink={BACK_LINK} title="Jeu du catalogue" showAddGame={false} showSearch={false} />
         <ErrorState
           title="Impossible de charger ce jeu"
           description="Le catalogue de Steam ne répond pas. Réessaie dans un instant."
@@ -69,7 +69,8 @@ export default async function CatalogGamePage({ params }: PageProps<"/discover/[
       {/* Desktop seulement, comme la fiche (sur mobile, le retour est sur le bandeau).
           « Jeu du catalogue » n'est pas le h1 : c'est le nom du jeu, dans le bandeau */}
       <div className="relative hidden w-full lg:block">
-        <PageHeader backLink={BACK_LINK} title="Jeu du catalogue" titleAs="p" showAddGame={false} />
+        {/* R15 (F42) : pas de recherche de ma bibliothèque sur une page du catalogue Steam */}
+        <PageHeader backLink={BACK_LINK} title="Jeu du catalogue" titleAs="p" showAddGame={false} showSearch={false} />
       </div>
 
       <CatalogGameBanner game={game} ownedEntryId={ownedEntryId} />

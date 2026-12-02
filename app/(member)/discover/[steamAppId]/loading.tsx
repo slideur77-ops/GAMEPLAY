@@ -17,6 +17,7 @@ export default function CatalogGameLoading() {
           title="Jeu du catalogue"
           titleAs="p"
           showAddGame={false}
+          showSearch={false}
           loading
         />
       </div>

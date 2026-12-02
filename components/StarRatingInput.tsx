@@ -23,6 +23,8 @@ import type { Rating } from "@/lib/types";
 // Chaque moitié d'étoile fait 24 × 48 px : la taille minimale à toucher (WCAG).
 // Style (R3) : les étoiles sont dans un cadre de champ (fond surface-2, contour border-input,
 // rouge en cas d'erreur), la note « 4,5 / 5 » et « Effacer » sont à droite du libellé.
+// R15 : value (0 à 10, 0 = pas de note) et onValueChange en option (fiche d'un jeu, brouillon
+// GameEditDraft : le bandeau suit la note). Sans eux, les étoiles gardent elles-mêmes leur note.
 
 // Valeurs internes : 0 = pas de note, 1 à 10 = la note stockée (1 = une demi-étoile)
 const NO_RATING = 0;
@@ -35,6 +37,8 @@ type StarRatingInputProps = {
   label: string;
   defaultValue: Rating | null;
   error?: string;
+  value?: number;
+  onValueChange?: (value: number) => void;
 };
 
 // La note (1 à 10) sous la souris ou le doigt : les 5 étoiles font 10 moitiés de même largeur
@@ -49,8 +53,15 @@ export default function StarRatingInput({
   label,
   defaultValue,
   error,
+  value: controlledValue,
+  onValueChange,
 }: StarRatingInputProps) {
-  const [value, setValue] = useState<number>(defaultValue ?? NO_RATING);
+  const [ownValue, setOwnValue] = useState<number>(defaultValue ?? NO_RATING);
+  const value = controlledValue ?? ownValue;
+  function setValue(next: number) {
+    if (controlledValue === undefined) setOwnValue(next);
+    onValueChange?.(next);
+  }
   // Note montrée pendant le survol de la souris, avant le clic
   const [hoverValue, setHoverValue] = useState<number | null>(null);
   const sliderRef = useRef<HTMLDivElement>(null);

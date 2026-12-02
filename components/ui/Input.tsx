@@ -6,6 +6,8 @@ import { FIELD_CLASSES, FieldMessage, LABEL_CLASSES } from "@/components/ui/Fiel
 // hintValid : l'aide passe en vert avec une coche (« Pseudo disponible »).
 // icon (R5, connexion et inscription) : petite icône décorative à gauche (personne, enveloppe,
 // cadenas) ; le champ fait alors 52 px de haut. Elle passe en accent-text quand le champ a le focus.
+// trailing (R15) : un bouton posé à droite dans le champ (l'œil du mot de passe), 44 px ; le texte
+// s'arrête avant lui.
 type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   name: string;
   label: string;
@@ -13,6 +15,7 @@ type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   hintValid?: boolean;
   error?: string;
   icon?: ReactNode;
+  trailing?: ReactNode;
 };
 
 export default function Input({
@@ -23,6 +26,7 @@ export default function Input({
   hintValid,
   error,
   icon,
+  trailing,
   className = "",
   ...props
 }: InputProps) {
@@ -35,7 +39,7 @@ export default function Input({
       name={name}
       aria-invalid={error ? true : undefined}
       aria-describedby={message ? messageId : undefined}
-      className={`${icon ? "peer h-13 pr-4 pl-11" : "h-12 px-4"} ${FIELD_CLASSES} ${className}`}
+      className={`${icon ? "peer h-13 pl-11" : "h-12 pl-4"} ${trailing ? "pr-14" : "pr-4"} ${FIELD_CLASSES} ${className}`}
       {...props}
     />
   );
@@ -45,15 +49,18 @@ export default function Input({
       <label htmlFor={id} className={LABEL_CLASSES}>
         {label}
       </label>
-      {icon ? (
+      {icon || trailing ? (
         <div className="relative">
           {field}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-4 flex -translate-y-1/2 text-muted-foreground transition-colors peer-focus-visible:text-accent-text"
-          >
-            {icon}
-          </span>
+          {icon && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-4 flex -translate-y-1/2 text-muted-foreground transition-colors peer-focus-visible:text-accent-text"
+            >
+              {icon}
+            </span>
+          )}
+          {trailing && <div className="absolute top-1/2 right-1 flex -translate-y-1/2">{trailing}</div>}
         </div>
       ) : (
         field

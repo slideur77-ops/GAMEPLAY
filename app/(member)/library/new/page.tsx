@@ -3,6 +3,9 @@ import AddGameForm from "@/components/AddGameForm";
 import PageHeader from "@/components/PageHeader";
 import { requireUser } from "@/lib/auth";
 import { GAME_NAME_MAX_LENGTH } from "@/lib/constants";
+import { toNameKey } from "@/lib/games";
+import { getLibraryGames } from "@/lib/library";
+import type { Platform } from "@/lib/types";
 import { countCharacters, isGenre, parseSteamAppId } from "@/lib/validation";
 
 export const metadata: Metadata = {
@@ -27,10 +30,15 @@ function readDefaultName(value: string | string[] | undefined): string {
 // lu sur l'image à l'arrivée, comme un choix d'image normal. L'identifiant est vérifié ici (entier
 // positif), puis revérifié par le serveur à l'envoi (readAddGameImage). Rien n'est ajouté sans
 // « Ajouter à ma bibliothèque » : la plateforme, le genre et le statut restent à choisir.
+// R15 (F36) : mes jeux sont lus (nom et plateformes) pour n'afficher l'aide « Déjà sur … » que si le nom
+// tapé est celui d'un de mes jeux. Si la lecture échoue, l'ajout marche quand même, sans cette aide.
 export default async function NewGamePage({ searchParams }: PageProps<"/library/new">) {
   // Réservé aux membres : sinon, renvoi vers /login
-  await requireUser();
+  const { supabase, user } = await requireUser();
   const { name, genre, steam_app_id: steamAppId } = await searchParams;
+  const games = await getLibraryGames(supabase, user.id);
+  const ownedPlatforms: Record<string, Platform[]> = {};
+  for (const game of games ?? []) ownedPlatforms[toNameKey(game.name)] = game.platforms;
 
   return (
     <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-7 md:py-8 3xl:px-10">
@@ -46,6 +54,7 @@ export default async function NewGamePage({ searchParams }: PageProps<"/library/
           defaultName={readDefaultName(name)}
           defaultGenre={isGenre(genre) ? genre : undefined}
           defaultSteamAppId={parseSteamAppId(steamAppId)}
+          ownedPlatforms={ownedPlatforms}
         />
       </div>
     </main>

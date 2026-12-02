@@ -50,7 +50,6 @@ export default function DashboardHero({ gameCount, mostPlayed, className = "" }:
     return (
       <HeroMessage
         className={className}
-        badge="Bienvenue sur GAMEPLAY"
         title="Ta bibliothèque est vide."
         description="Ajoute ton premier jeu : il apparaîtra ici avec tes heures, ta note et son statut."
         action={
@@ -69,7 +68,6 @@ export default function DashboardHero({ gameCount, mostPlayed, className = "" }:
   return (
     <HeroMessage
       className={className}
-      badge="Ton jeu le plus joué"
       title="Pas encore d'heures."
       description="Ajoute tes heures sur la fiche d'un jeu : ton jeu le plus joué s'affichera ici."
       action={
@@ -84,11 +82,10 @@ export default function DashboardHero({ gameCount, mostPlayed, className = "" }:
 }
 
 // Bandeau sans jeu à montrer : carte pleine neutre (R5 : ni halo ni carré bleu, le seul bleu est le bouton),
-// un texte à gauche et,
+// un texte à gauche (R15 : sans petit titre au-dessus) et,
 // à partir de 768 px, un grand visuel décoratif à droite (le symbole GAMEPLAY ou une horloge)
 function HeroMessage({
   className,
-  badge,
   title,
   description,
   action,
@@ -96,7 +93,6 @@ function HeroMessage({
   visual,
 }: {
   className: string;
-  badge: string;
   title: string;
   description: string;
   action: ReactNode;
@@ -110,10 +106,7 @@ function HeroMessage({
     >
       <div className="flex flex-1 items-center justify-between gap-8 p-6 lg:px-10">
         <div className="max-w-xl">
-          <p className="inline-flex rounded-sm border border-border bg-surface-2 px-2.5 py-1 text-label font-medium text-foreground">
-            {badge}
-          </p>
-          <h2 id={TITLE_ID} className="mt-4 text-display font-extrabold text-foreground">
+          <h2 id={TITLE_ID} className="text-display font-extrabold text-foreground">
             {title}
           </h2>
           <p className="mt-3 text-sm text-muted-foreground lg:text-base">{description}</p>

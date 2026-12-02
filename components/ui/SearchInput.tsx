@@ -9,6 +9,9 @@ import { FIELD_CLASSES } from "@/components/ui/Field";
 // - onClear : affiche la croix « Effacer la recherche » quand le champ n'est pas vide (champ contrôlé, value).
 // 48 px de haut, comme les autres champs (Select à côté dans la bibliothèque). La croix native du
 // navigateur est masquée.
+// shortcut (R15, F52) : la touche « / » met le curseur dans ce champ (SearchShortcut). Le champ porte
+// data-search-shortcut et aria-keyshortcuts ; sur desktop, un « / » est indiqué à droite tant que le champ
+// est vide et n'a pas le focus.
 
 type SearchInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
   id: string;
@@ -16,6 +19,7 @@ type SearchInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
   active?: boolean;
   onClear?: () => void;
   inputRef?: Ref<HTMLInputElement>;
+  shortcut?: boolean;
 };
 
 export default function SearchInput({
@@ -24,6 +28,7 @@ export default function SearchInput({
   active = false,
   onClear,
   inputRef,
+  shortcut = false,
   value,
   className = "",
   ...props
@@ -43,9 +48,20 @@ export default function SearchInput({
         value={value}
         autoComplete="off"
         data-active={active ? "" : undefined}
-        className={`h-12 pr-12 pl-10 ${FIELD_CLASSES} data-active:border-foreground [&::-webkit-search-cancel-button]:appearance-none`}
+        data-search-shortcut={shortcut ? "" : undefined}
+        aria-keyshortcuts={shortcut ? "/" : undefined}
+        className={`peer h-12 pr-12 pl-10 ${FIELD_CLASSES} data-active:border-foreground [&::-webkit-search-cancel-button]:appearance-none`}
         {...props}
       />
+      {shortcut && !showClear && (
+        // Indication seulement : la touche est annoncée par aria-keyshortcuts
+        <kbd
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 right-3 hidden h-6 min-w-6 -translate-y-1/2 items-center justify-center rounded-sm border border-border-input px-1.5 font-mono text-xs text-muted-foreground peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden lg:flex"
+        >
+          /
+        </kbd>
+      )}
       {showClear && (
         <button
           type="button"

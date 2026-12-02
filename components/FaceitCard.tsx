@@ -6,14 +6,15 @@ import { requireUser } from "@/lib/auth";
 import { getFaceitStats, isFaceitConfigured } from "@/lib/faceit";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { getFaceitNickname } from "@/lib/profiles";
-import type { FaceitResult, FaceitStats } from "@/lib/types";
+import type { FaceitResult, FaceitStats, Theme } from "@/lib/types";
 
 // Carte « Mes stats Faceit » (R10 ; DESIGN.md, Carte « Mes stats Faceit »), sur la fiche de CS2 seulement.
 // - Sans pseudo relié : « Ton pseudo Faceit » et « Relier ».
 // - Avec un pseudo : avatar Faceit, pseudo, niveau (pastille ronde, 1 à 10), ELO en grand (Geist Mono),
 //   K/D moyen, % de victoires, nombre de matchs, et les 5 derniers résultats en pastilles V ou D (la
 //   lettre est écrite : pas seulement la couleur). Liens « Voir sur Faceit » (nouvel onglet) et
-//   « Changer de pseudo », plus « Délier ».
+//   « Changer de pseudo », plus « Retirer ce pseudo » (R15, F31 : avec la fenêtre de confirmation, à la
+//   couleur de la fiche : theme et themeHue).
 // - Erreurs : « Aucun joueur Faceit avec ce pseudo », « Stats Faceit indisponibles, réessaie plus tard » ;
 //   clé absente : « Stats Faceit pas configurées », sans erreur.
 // - Mention « Données : FACEIT ».
@@ -43,7 +44,14 @@ function CardFrame({ children, className = "" }: { children: ReactNode; classNam
 }
 
 // Charge mon pseudo (mon profil) puis mes stats, et affiche la carte
-export default async function FaceitCard({ className = "" }: { className?: string }) {
+type FaceitCardProps = {
+  // Couleur de la fiche, pour la fenêtre « Retirer ce pseudo »
+  theme: Theme;
+  themeHue: number | null;
+  className?: string;
+};
+
+export default async function FaceitCard({ theme, themeHue, className = "" }: FaceitCardProps) {
   if (!isFaceitConfigured()) {
     return <FaceitCardView nickname={null} result={{ status: "not_configured" }} className={className} />;
   }
@@ -57,7 +65,14 @@ export default async function FaceitCard({ className = "" }: { className?: strin
   if (nickname === null) {
     return <FaceitCardView nickname={null} result={null} className={className} />;
   }
-  return <FaceitCardView nickname={nickname} result={await getFaceitStats(nickname)} className={className} />;
+  return (
+    <FaceitCardView
+      nickname={nickname}
+      result={await getFaceitStats(nickname)}
+      cover={{ theme, themeHue }}
+      className={className}
+    />
+  );
 }
 
 // La carte elle-même, à partir de mon pseudo (null : aucun relié) et du résultat de Faceit
@@ -65,10 +80,13 @@ export default async function FaceitCard({ className = "" }: { className?: strin
 export function FaceitCardView({
   nickname,
   result,
+  cover,
   className = "",
 }: {
   nickname: string | null;
   result: FaceitResult | null;
+  // Couleur de la fiche (fenêtre « Retirer ce pseudo ») ; sans elle, le thème bleu
+  cover?: { theme: Theme; themeHue: number | null };
   className?: string;
 }) {
   if (result?.status === "not_configured") {
@@ -111,7 +129,7 @@ export function FaceitCardView({
         </div>
       )}
       {/* key : un nouveau pseudo enregistré referme le formulaire */}
-      <FaceitLinkForm key={nickname} nickname={nickname} />
+      <FaceitLinkForm key={nickname} nickname={nickname} cover={cover} />
     </CardFrame>
   );
 }

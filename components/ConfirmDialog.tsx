@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ComponentType, type ReactNode } from "react";
 import GameCover from "@/components/GameCover";
 import { TrashIcon } from "@/components/icons";
 import Button from "@/components/ui/Button";
@@ -16,6 +16,8 @@ import type { Theme } from "@/lib/types";
 // icône poubelle rouge, titre, phrase qui dit ce qui sera perdu, puis « Annuler » et « Supprimer ».
 // À l'ouverture, le fond apparaît en fondu et la fenêtre grandit légèrement (app/globals.css),
 // sauf si le système demande moins d'animations.
+// R15 : la même fenêtre sert aussi à « Retirer ce pseudo » (Faceit) et à « Quitter sans enregistrer ? »
+// (fiche) : icon remplace la poubelle (en haut et sur le bouton), cancelLabel remplace « Annuler ».
 
 type ConfirmDialogProps = {
   open: boolean;
@@ -35,6 +37,10 @@ type ConfirmDialogProps = {
   action: (formData: FormData) => void;
   // Champs cachés envoyés avec la confirmation (ex. l'identifiant du jeu)
   children?: ReactNode;
+  // Icône de la fenêtre et du bouton de confirmation (la poubelle par défaut)
+  icon?: ComponentType<{ className?: string }>;
+  // Texte du bouton qui ferme sans rien faire (« Annuler » par défaut)
+  cancelLabel?: string;
 };
 
 export default function ConfirmDialog({
@@ -50,6 +56,8 @@ export default function ConfirmDialog({
   error,
   action,
   children,
+  icon: Icon = TrashIcon,
+  cancelLabel = "Annuler",
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -102,7 +110,7 @@ export default function ConfirmDialog({
           aria-hidden="true"
           className="relative -mt-6 flex size-12 items-center justify-center rounded-md border border-danger-text/40 bg-surface text-danger-text shadow-card"
         >
-          <TrashIcon className="size-5" />
+          <Icon className="size-5" />
         </span>
         <h2 id={titleId} className="mt-4 text-xl font-bold wrap-break-word text-foreground">
           {title}
@@ -126,10 +134,10 @@ export default function ConfirmDialog({
             onClick={cancel}
             className="w-full"
           >
-            Annuler
+            {cancelLabel}
           </Button>
           <Button type="submit" variant="destructive" disabled={pending} className="w-full">
-            <TrashIcon className="size-4" />
+            <Icon className="size-4" />
             {pending ? pendingLabel : confirmLabel}
           </Button>
         </form>
