@@ -81,16 +81,37 @@ export type SteamReview = {
   createdAt: string;
 };
 
-// La carte « Avis Steam » (R9). source « reviews » : la note et 3 avis en français (appreviews) ;
-// « histogram » : seulement le total des avis positifs et négatifs (appreviewhistogram, toutes
-// langues), quand appreviews ne répond pas.
-export type SteamReviews = {
-  source: "reviews" | "histogram";
-  // Libellé de Steam (« Très positives »), null s'il n'est pas connu
-  scoreLabel: string | null;
+// Un nombre d'avis positifs sur un total (avis Steam, R11)
+export type ReviewTally = {
   positive: number;
   total: number;
+};
+
+// Les avis d'un mois (« 2026-01 »), pour la courbe des 12 derniers mois (R11)
+export type ReviewMonth = ReviewTally & {
+  month: string;
+};
+
+// L'histogramme des avis de Steam (appreviewhistogram, toutes langues) : tous les avis, les 30 derniers
+// jours, et les 12 derniers mois du plus ancien au plus récent
+export type SteamReviewHistory = {
+  all: ReviewTally;
+  recent: ReviewTally;
+  months: ReviewMonth[];
+};
+
+// Les avis en français (appreviews) : libellé de Steam (« Très positives », null s'il n'est pas connu),
+// totaux en français et jusqu'à 3 vrais avis
+export type SteamFrenchReviews = ReviewTally & {
+  scoreLabel: string | null;
   reviews: SteamReview[];
+};
+
+// La carte « Avis Steam » (R9, revue en R11) : l'histogramme (étoiles et courbe) et les avis en
+// français, chacun à null si sa source n'a pas répondu (jamais les deux à la fois)
+export type SteamReviews = {
+  history: SteamReviewHistory | null;
+  french: SteamFrenchReviews | null;
 };
 
 // Mes stats Faceit sur CS2 (R10), vérifiées champ par champ (lib/faceit.ts)

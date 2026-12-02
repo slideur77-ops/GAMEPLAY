@@ -357,6 +357,14 @@
   mask-size: 100% 100%;
 }
 
+/* Bas d'un bandeau (R11 ; DESIGN.md, « Bandeau de la fiche ») : tout le visuel du bandeau (couleur du
+   thème, image, dégradés) s'efface sur les 160 derniers px, pour se fondre dans le fond teinté de la page
+   sans aucune ligne horizontale. Utilisé par HeroBanner (fiche et page d'un jeu du catalogue). */
+@utility hero-fade-bottom {
+  -webkit-mask-image: linear-gradient(to bottom, var(--mask-solid) calc(100% - 10rem), transparent 100%);
+  mask-image: linear-gradient(to bottom, var(--mask-solid) calc(100% - 10rem), transparent 100%);
+}
+
 /* Visuel d'un jeu sans image (DESIGN.md), utilisé par components/GameCover.tsx.
    Fond surface et trois taches floues aux couleurs du thème de l'élément (data-theme) :
    accent-tint en bas à gauche, accent en haut à droite, accent-text dans le coin.

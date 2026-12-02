@@ -5,8 +5,10 @@ import CatalogGameBanner from "@/components/CatalogGameBanner";
 import CatalogGameInfo from "@/components/CatalogGameInfo";
 import DetectedThemeScope from "@/components/DetectedThemeScope";
 import ErrorState from "@/components/ErrorState";
+import { HERO_OVERLAP_CLASSES } from "@/components/HeroBanner";
 import PageHeader from "@/components/PageHeader";
 import SteamReviewsCard, { SteamReviewsSkeleton } from "@/components/SteamReviewsCard";
+import ThemeBackdrop from "@/components/ThemeBackdrop";
 import { requireUser } from "@/lib/auth";
 import { buildOwnedGames, findOwnedEntryId } from "@/lib/games";
 import { getLibraryGames } from "@/lib/library";
@@ -23,7 +25,9 @@ const PAGE_CLASSES = "relative flex w-full flex-1 flex-col px-4 py-6 md:px-7 md:
 
 // Page d'un jeu du catalogue Steam (R9 ; DESIGN.md, Page d'un jeu du catalogue ; PROJECT.md, Should
 // « recherche dans le catalogue Steam » et « avis Steam »). Réservée aux membres.
-// Même construction que la fiche, en lecture : bannière en fondu, page au thème détecté de la jaquette
+// R11 : construite exactement comme la fiche (même en-tête, même bandeau HeroBanner, même fond
+// ThemeBackdrop, grille qui chevauche le bas du bandeau).
+// En lecture : bannière en fondu, page au thème détecté de la jaquette
 // (DetectedThemeScope, bleu en attendant), nom, date de sortie, développeur, genres Steam, plateformes
 // Steam (Windows, macOS, Linux), description courte. Action principale : « Ajouter à ma bibliothèque »
 // ou « Voir ma fiche ». Dessous : la carte « Avis Steam », chargée à part. Pas de prix, pas de lien
@@ -59,23 +63,23 @@ export default async function CatalogGamePage({ params }: PageProps<"/discover/[
 
   return (
     <DetectedThemeScope steamAppId={steamAppId} className={PAGE_CLASSES}>
-      {/* Fond teinté de la couleur détectée, comme la fiche ; décoratif */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[36rem] bg-linear-to-b from-accent-tint from-55% to-background lg:h-[52rem]"
-      />
-      <div className="relative w-full">
-        {/* « Jeu du catalogue » n'est pas le h1 : c'est le nom du jeu, dans le bandeau */}
+      {/* Fond teinté de la couleur détectée, exactement comme la fiche (R11) */}
+      <ThemeBackdrop />
+      {/* Desktop seulement, comme la fiche (sur mobile, le retour est sur le bandeau).
+          « Jeu du catalogue » n'est pas le h1 : c'est le nom du jeu, dans le bandeau */}
+      <div className="relative hidden w-full lg:block">
         <PageHeader backLink={BACK_LINK} eyebrow="Catalogue Steam" title="Jeu du catalogue" titleAs="p" showAddGame={false} />
       </div>
 
       <CatalogGameBanner game={game} ownedEntryId={ownedEntryId} />
 
-      <div className="relative mt-4 grid gap-4 lg:mt-6 lg:grid-cols-3 lg:gap-6">
+      {/* Grille sans trou, colonnes de même hauteur : « À propos » puis « Avis Steam », qui prend
+          2 parts sur 3 à partir de 1280 px. Sur desktop, elle chevauche le bas du bandeau (R11) */}
+      <div className={`${HERO_OVERLAP_CLASSES} relative grid gap-4 lg:gap-6 xl:grid-cols-3`}>
         <CatalogGameInfo game={game} />
 
-        <Suspense fallback={<SteamReviewsSkeleton className="lg:col-span-2" />}>
-          <SteamReviewsCard steamAppId={steamAppId} className="lg:col-span-2" />
+        <Suspense fallback={<SteamReviewsSkeleton className="xl:col-span-2" />}>
+          <SteamReviewsCard steamAppId={steamAppId} className="xl:col-span-2" />
         </Suspense>
       </div>
       <p className="relative mt-10 text-xs text-subtle-foreground">Données : Steam</p>

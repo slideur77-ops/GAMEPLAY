@@ -44,7 +44,7 @@ export default function GameLoading() {
           {/* Bloc de chiffres sous le bandeau (mobile) */}
           <div className="skeleton mt-4 h-18 rounded-lg lg:hidden" />
 
-          <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-3 lg:gap-6 3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="relative mt-4 grid gap-4 lg:-mt-10 lg:grid-cols-3 lg:gap-6 3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]">
             {/* Mon avancement : titre, pastilles de statut, heures et note, avis */}
             <div className="flex flex-col gap-6 rounded-lg border border-border bg-surface p-4 lg:col-span-2 lg:p-6 3xl:col-span-1">
               <div className="flex h-7 items-center">

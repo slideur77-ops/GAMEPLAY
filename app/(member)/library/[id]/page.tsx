@@ -7,9 +7,11 @@ import FaceitCard, { FaceitCardSkeleton } from "@/components/FaceitCard";
 import ErrorState from "@/components/ErrorState";
 import GameBanner from "@/components/GameBanner";
 import GameInfo from "@/components/GameInfo";
+import { HERO_OVERLAP_CLASSES } from "@/components/HeroBanner";
 import GamePlatforms from "@/components/GamePlatforms";
 import PageHeader from "@/components/PageHeader";
 import SteamReviewsCard, { SteamReviewsSkeleton } from "@/components/SteamReviewsCard";
+import ThemeBackdrop from "@/components/ThemeBackdrop";
 import { requireUser } from "@/lib/auth";
 import { PLATFORM_LABELS } from "@/lib/constants";
 import { isCounterStrike } from "@/lib/games";
@@ -83,12 +85,9 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
       data-theme={entry.theme}
       className="relative flex w-full flex-1 flex-col px-4 py-6 md:px-7 md:py-8 3xl:px-10"
     >
-      {/* Fond teinté de la couleur du jeu (DESIGN.md) : plein en accent-tint derrière l'en-tête et le
-          bandeau (un seul bloc de couleur), puis il se fond dans le fond de la page ; décoratif */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[36rem] bg-linear-to-b from-accent-tint from-55% to-background lg:h-[52rem]"
-      />
+      {/* Fond teinté de la couleur du jeu (DESIGN.md) : uni derrière l'en-tête et le bandeau, puis un
+          long dégradé vers le fond de la page (R11) */}
+      <ThemeBackdrop />
 
       {/* Desktop seulement. « Fiche du jeu » n'est pas le h1 : c'est le nom du jeu, dans le bandeau. */}
       <div className="relative hidden w-full lg:block">
@@ -99,8 +98,11 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
       <GameBanner entry={entry} formId={EDIT_FORM_ID} />
 
       <div className="relative flex w-full flex-1 flex-col">
-        {/* Grille sans trou : les colonnes ont la même hauteur (items-stretch) ; 3 à partir de 1600 px */}
-        <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-3 lg:gap-6 3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]">
+        {/* Grille sans trou : les colonnes ont la même hauteur (items-stretch) ; 3 à partir de 1600 px.
+            Sur desktop, elle chevauche le bas du bandeau (R11) */}
+        <div
+          className={`${HERO_OVERLAP_CLASSES} grid gap-4 lg:grid-cols-3 lg:gap-6 3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]`}
+        >
           <div className="lg:col-span-2 3xl:col-span-1">
             <EditGameForm
               entry={entry}

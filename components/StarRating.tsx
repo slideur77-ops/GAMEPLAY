@@ -86,20 +86,32 @@ export default function StarRating({
     );
   }
 
-  const stars = rating / 2;
+  return <StarRow stars={rating / 2} size={size} label={getRatingLabel(rating)} />;
+}
 
+// La ligne de cinq étoiles en lecture seule, pour une note de 0 à 5 étoiles (par demi-étoile).
+// Utilisée par StarRating (ma note) et par la carte « Avis Steam » (R11, note tirée de la part d'avis
+// positifs). label : ce que lisent les lecteurs d'écran ; sans label, les étoiles sont décoratives
+// (le texte écrit à côté dit déjà la note).
+export function StarRow({
+  stars,
+  size = "md",
+  label,
+}: {
+  stars: number;
+  size?: "sm" | "md" | "lg";
+  label?: string;
+}) {
+  const sizeClassName = size === "sm" ? "size-3" : size === "lg" ? "size-5" : "size-4";
   return (
     <span
-      role="img"
-      aria-label={getRatingLabel(rating)}
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
       className="flex shrink-0 items-center gap-0.5 text-star"
     >
       {STAR_POSITIONS.map((position) => (
-        <StarIcon
-          key={position}
-          fill={getStarFill(stars, position)}
-          sizeClassName={size === "sm" ? "size-3" : "size-4"}
-        />
+        <StarIcon key={position} fill={getStarFill(stars, position)} sizeClassName={sizeClassName} />
       ))}
     </span>
   );

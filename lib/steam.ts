@@ -17,8 +17,12 @@ import {
 } from "@/lib/constants";
 import type {
   CatalogGame,
+  ReviewMonth,
+  ReviewTally,
   SteamAppDetails,
+  SteamFrenchReviews,
   SteamReview,
+  SteamReviewHistory,
   SteamReviews,
   SteamSearchResult,
 } from "@/lib/types";
@@ -316,11 +320,14 @@ export async function getCatalogRows(rows: number[][], max: number): Promise<Cat
 }
 
 // ---------------------------------------------------------------------------------------------
-// Avis Steam (R9 ; DESIGN.md, Carte « Avis Steam »). Ce sont les avis publics de Steam, pas ceux
-// des membres de GAMEPLAY. Mêmes règles : adresses fixes, sans clé, 5 secondes au plus, réponses
-// vérifiées champ par champ, erreurs jamais mises en cache. Cache de 30 minutes.
-// On garde la note globale et, pour chaque avis : pouce, texte, heures de jeu de l'auteur, date.
-// Jamais le nom, l'identifiant ni l'avatar de l'auteur.
+// Avis Steam (R9, revus en R11 ; DESIGN.md, Carte « Avis Steam »). Ce sont les avis publics de Steam,
+// pas ceux des membres de GAMEPLAY. Mêmes règles : adresses fixes, sans clé, 5 secondes au plus,
+// réponses vérifiées champ par champ, erreurs jamais mises en cache. Cache de 30 minutes.
+// Deux sources, appelées en même temps :
+// - l'histogramme (appreviewhistogram, toutes langues) : tous les avis, les 30 derniers jours et les
+//   12 derniers mois, pour les étoiles et la courbe ;
+// - appreviews (en français) : le libellé de Steam et 3 vrais avis. Pour chaque avis : pouce, texte,
+//   heures de jeu de l'auteur, date. Jamais le nom, l'identifiant ni l'avatar de l'auteur.
 
 // 30 minutes avant de redemander à Steam ; gardé 1 heure au plus
 const REVIEWS_CACHE_LIFE = { stale: 300, revalidate: 1800, expire: 3600 };
@@ -351,7 +358,7 @@ function readReview(value: unknown): SteamReview | null {
 
 // La note globale et 3 avis en français (appreviews). Steam renvoie parfois une redirection vers sa
 // page d'accueil au lieu du JSON : redirect "manual" la voit comme une erreur, sans la suivre.
-async function getSteamReviewSummary(steamAppId: number): Promise<SteamReviews> {
+async function getSteamReviewSummary(steamAppId: number): Promise<SteamFrenchReviews> {
   "use cache";
   cacheLife(REVIEWS_CACHE_LIFE);
 
@@ -387,11 +394,58 @@ async function getSteamReviewSummary(steamAppId: number): Promise<SteamReviews> 
     .filter((review): review is SteamReview => review !== null)
     .slice(0, STEAM_REVIEWS_SHOWN);
 
-  return { source: "reviews", scoreLabel: label, positive, total, reviews };
+  return { scoreLabel: label, positive, total, reviews };
 }
 
-// En secours : le total des avis positifs et négatifs, mois par mois (appreviewhistogram), additionné.
-async function getSteamReviewHistogram(steamAppId: number): Promise<SteamReviews> {
+// Les 12 derniers mois de l'histogramme, du plus ancien au plus récent : mois civils (UTC) finissant
+// par celui de end_date. Steam donne des totaux par mois (rollup_type « month ») ou par semaine pour
+// un jeu récent (« week ») : les semaines sont regroupées dans le mois de leur premier jour.
+// Un mois sans avis reste à 0 (trou dans la courbe).
+const HISTORY_MONTHS = 12;
+
+function monthKey(date: Date): string {
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+function readMonths(rollups: unknown[], endSeconds: number): ReviewMonth[] {
+  const end = new Date(endSeconds * 1000);
+  const months: ReviewMonth[] = [];
+  for (let offset = HISTORY_MONTHS - 1; offset >= 0; offset -= 1) {
+    const date = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() - offset, 1));
+    months.push({ month: monthKey(date), positive: 0, total: 0 });
+  }
+  const byKey = new Map(months.map((month) => [month.month, month]));
+  for (const rollup of rollups) {
+    if (!isRecord(rollup)) continue;
+    const date = readCount(rollup.date);
+    if (date === null) continue;
+    const month = byKey.get(monthKey(new Date(date * 1000)));
+    if (!month) continue;
+    const up = readCount(rollup.recommendations_up) ?? 0;
+    const down = readCount(rollup.recommendations_down) ?? 0;
+    month.positive += up;
+    month.total += up + down;
+  }
+  return months;
+}
+
+// Somme des avis positifs et négatifs d'une liste de l'histogramme (rollups ou recent)
+function sumTally(items: unknown[]): ReviewTally {
+  let positive = 0;
+  let total = 0;
+  for (const item of items) {
+    if (!isRecord(item)) continue;
+    const up = readCount(item.recommendations_up) ?? 0;
+    const down = readCount(item.recommendations_down) ?? 0;
+    positive += up;
+    total += up + down;
+  }
+  return { positive, total };
+}
+
+// L'histogramme des avis (appreviewhistogram), toutes langues : tous les avis (somme des rollups),
+// les 30 derniers jours (recent, jour par jour) et les 12 derniers mois
+async function getSteamReviewHistogram(steamAppId: number): Promise<SteamReviewHistory> {
   "use cache";
   cacheLife(REVIEWS_CACHE_LIFE);
 
@@ -400,26 +454,39 @@ async function getSteamReviewHistogram(steamAppId: number): Promise<SteamReviews
   if (!isRecord(body) || body.success !== 1 || !isRecord(body.results) || !Array.isArray(body.results.rollups)) {
     throw new Error("Réponse de Steam inattendue (appreviewhistogram)");
   }
-  let positive = 0;
-  let negative = 0;
-  for (const rollup of body.results.rollups) {
-    if (!isRecord(rollup)) continue;
-    positive += readCount(rollup.recommendations_up) ?? 0;
-    negative += readCount(rollup.recommendations_down) ?? 0;
-  }
-  return { source: "histogram", scoreLabel: null, positive, total: positive + negative, reviews: [] };
+  const results = body.results;
+  const rollups: unknown[] = Array.isArray(results.rollups) ? results.rollups : [];
+  const recent: unknown[] = Array.isArray(results.recent) ? results.recent : [];
+  const endSeconds = readCount(results.end_date) ?? Math.floor(Date.now() / 1000);
+  return {
+    all: sumTally(rollups),
+    recent: sumTally(recent),
+    months: readMonths(rollups, endSeconds),
+  };
 }
 
-// Les avis Steam d'un jeu : appreviews d'abord, l'histogramme si appreviews ne répond pas.
-// Lance une erreur si les deux échouent (la carte affiche alors un message court).
+// Les avis Steam d'un jeu : l'histogramme et appreviews, appelés en même temps. Si l'un échoue, la
+// carte affiche l'autre (un avertissement, pas une erreur) ; si les deux échouent, une erreur est
+// lancée (la carte affiche alors un message court). Jamais d'avis inventé.
 export async function getSteamReviews(steamAppId: number): Promise<SteamReviews> {
   if (!isSteamAppId(steamAppId)) throw new Error("Identifiant Steam non valable");
-  try {
-    return await getSteamReviewSummary(steamAppId);
-  } catch (error) {
-    // Cas prévu (secours) : un avertissement, pas une erreur
-    console.warn("Avis Steam : appreviews indisponible, histogramme à la place :",
-      error instanceof Error ? error.message : error);
-    return getSteamReviewHistogram(steamAppId);
+  const [history, french] = await Promise.allSettled([
+    getSteamReviewHistogram(steamAppId),
+    getSteamReviewSummary(steamAppId),
+  ]);
+  if (history.status === "rejected" && french.status === "rejected") {
+    throw new Error(
+      `Avis Steam indisponibles (${history.reason instanceof Error ? history.reason.message : "histogramme"})`,
+    );
   }
+  for (const result of [history, french]) {
+    if (result.status === "rejected") {
+      console.warn("Avis Steam : une source ne répond pas :",
+        result.reason instanceof Error ? result.reason.message : result.reason);
+    }
+  }
+  return {
+    history: history.status === "fulfilled" ? history.value : null,
+    french: french.status === "fulfilled" ? french.value : null,
+  };
 }

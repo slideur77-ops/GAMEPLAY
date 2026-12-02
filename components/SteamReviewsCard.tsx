@@ -1,21 +1,27 @@
 import type { ReactNode } from "react";
 import { ExternalLinkIcon, ThumbDownIcon, ThumbUpIcon } from "@/components/icons";
+import ReviewTrend from "@/components/ReviewTrend";
+import { formatStars, StarRow } from "@/components/StarRating";
 import { STEAM_STORE_APP_URL } from "@/lib/constants";
-import { formatHours, formatNumber, formatPercent } from "@/lib/format";
 import { getPercent } from "@/lib/dashboard";
+import { formatHours, formatNumber, formatPercent } from "@/lib/format";
 import { getSteamReviews } from "@/lib/steam";
-import type { SteamReview, SteamReviews } from "@/lib/types";
+import type { ReviewTally, SteamFrenchReviews, SteamReview, SteamReviews } from "@/lib/types";
 
-// Carte « Avis Steam » (R9 ; DESIGN.md, Carte « Avis Steam » ; PROJECT.md, Should « avis Steam »).
-// Sur la page d'un jeu du catalogue et sur ma fiche quand le jeu a un identifiant Steam.
+// Carte « Avis Steam » (R9, revue en R11 ; DESIGN.md, Carte « Avis Steam » ; PROJECT.md, Should
+// « avis Steam »). Sur la page d'un jeu du catalogue et sur ma fiche quand le jeu a un identifiant Steam.
 // Ce sont les avis publics de Steam, pas ceux des membres de GAMEPLAY (Won't have).
-// - Note globale en grand (« Très positives ») avec le pourcentage et le nombre d'avis ;
-// - barre positif / négatif, avec les pouces et les pourcentages écrits (jamais la couleur seule) ;
-// - 3 avis en français : pouce, heures de jeu de l'auteur, date, texte coupé à 300 caractères avec
-//   « Lire la suite sur Steam » (nouvel onglet). Le texte est toujours affiché comme du texte.
-// - Sans avis en français : « Pas encore d'avis en français » et le lien vers Steam.
-// - Si Steam ne donne que le total (histogramme, quand appreviews ne répond pas) : le pourcentage et
-//   le nombre d'avis, toutes langues, et « Lire les avis sur Steam ».
+// - Deux lignes d'étoiles, « Tous les avis » et « 30 derniers jours » (histogramme de Steam, toutes
+//   langues) : part d'avis positifs ÷ 20, arrondie à la demi-étoile (80 % → 4 étoiles), avec les mêmes
+//   étoiles que ma note, en lecture seule, et toujours le texte à côté
+//   (« 4 / 5 · 80 % d'avis positifs · 3 059 889 avis ») : jamais les étoiles seules.
+// - Petite courbe de la part d'avis positifs sur les 12 derniers mois (ReviewTrend).
+// - Quand appreviews répond : « Avis en français », le libellé de Steam (« Très positives ») et 3 vrais
+//   avis : pouce (avec « Recommandé » ou « Pas recommandé » écrit), heures de jeu de l'auteur, date,
+//   texte coupé à 300 caractères avec « Lire la suite sur Steam » (nouvel onglet). Texte toujours
+//   affiché comme du texte. Sans avis en français : « Pas encore d'avis en français ».
+// - appreviews ne répond pas : « Lire les avis sur Steam ». Jamais d'avis inventé.
+// - Histogramme indisponible mais appreviews disponible : une seule ligne d'étoiles, « Avis en français ».
 // - Steam ne répond pas du tout : un message court, la page reste utilisable.
 // Composant serveur chargé à part (Suspense, avec SteamReviewsSkeleton) : il ne ralentit pas la page.
 
@@ -31,8 +37,16 @@ const dateFormatter = new Intl.DateTimeFormat("fr-FR", {
 const LINK_CLASSES =
   "inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm font-semibold text-accent-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent-text";
 
+const CARD_CLASSES = "flex flex-col gap-5 rounded-lg border border-border bg-surface p-5 shadow-card";
+
 function steamAppUrl(steamAppId: number): string {
   return `${STEAM_STORE_APP_URL}/${steamAppId}/`;
+}
+
+// Note en étoiles tirée d'un pourcentage d'avis positifs (déjà arrondi à l'unité) : ÷ 20, arrondie à la
+// demi-étoile. Calculée à partir du pourcentage affiché, pour que les deux concordent.
+export function starsFromPercent(percent: number): number {
+  return Math.round(percent / 10) / 2;
 }
 
 // Lien vers la page du jeu sur Steam, dans un nouvel onglet
@@ -48,10 +62,7 @@ function SteamLink({ steamAppId, children }: { steamAppId: number; children: str
 
 function CardFrame({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <section
-      aria-labelledby={TITLE_ID}
-      className={`flex flex-col gap-4 rounded-lg border border-border bg-surface p-5 shadow-card ${className}`}
-    >
+    <section aria-labelledby={TITLE_ID} className={`${CARD_CLASSES} ${className}`}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 id={TITLE_ID} className="text-base font-semibold text-foreground">
           Avis Steam
@@ -78,71 +89,106 @@ export default async function SteamReviewsCard({
     return (
       <CardFrame className={className}>
         <p className="text-sm text-muted-foreground">Les avis Steam sont indisponibles pour le moment.</p>
-        <SteamLink steamAppId={steamAppId}>Voir sur Steam</SteamLink>
+        <div>
+          <SteamLink steamAppId={steamAppId}>Voir sur Steam</SteamLink>
+        </div>
       </CardFrame>
     );
   }
 
+  const { history, french } = data;
+
   return (
     <CardFrame className={className}>
-      <ReviewScore data={data} />
-      {data.source === "histogram" ? (
-        <div className="flex flex-col items-start gap-1">
-          <p className="text-sm text-muted-foreground">Les avis en français ne sont pas disponibles pour le moment.</p>
-          <SteamLink steamAppId={steamAppId}>Lire les avis sur Steam</SteamLink>
+      {history ? (
+        <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] md:items-end md:gap-8">
+          <dl className="flex flex-col gap-4">
+            <ScoreLine label="Tous les avis" tally={history.all} note="toutes langues" />
+            <ScoreLine label="30 derniers jours" tally={history.recent} />
+          </dl>
+          <ReviewTrend months={history.months} />
         </div>
-      ) : data.reviews.length === 0 ? (
+      ) : (
+        french && (
+          <dl>
+            <ScoreLine label="Avis en français" tally={french} />
+          </dl>
+        )
+      )}
+
+      <div className="border-t border-border pt-5">
+        {french ? (
+          <FrenchReviews french={french} steamAppId={steamAppId} />
+        ) : (
+          <div className="flex flex-col items-start gap-1">
+            <p className="text-sm text-muted-foreground">Les avis en français ne sont pas disponibles pour le moment.</p>
+            <SteamLink steamAppId={steamAppId}>Lire les avis sur Steam</SteamLink>
+          </div>
+        )}
+      </div>
+    </CardFrame>
+  );
+}
+
+// Une ligne d'étoiles : libellé, étoiles (décoratives) et le texte complet à côté
+function ScoreLine({ label, tally, note }: { label: string; tally: ReviewTally; note?: string }) {
+  if (tally.total === 0) {
+    return (
+      <div className="flex flex-col gap-1.5">
+        <dt className="text-label font-medium text-muted-foreground">{label}</dt>
+        <dd className="text-sm text-muted-foreground">Aucun avis sur cette période.</dd>
+      </div>
+    );
+  }
+  const percent = getPercent(tally.positive, tally.total);
+  const stars = starsFromPercent(percent);
+  return (
+    <div className="flex flex-col gap-1.5">
+      <dt className="text-label font-medium text-muted-foreground">
+        {label}
+        {note && <span className="text-subtle-foreground"> · {note}</span>}
+      </dt>
+      <dd className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <StarRow stars={stars} size="lg" />
+        <span className="text-sm text-muted-foreground">
+          <span className="font-mono text-base font-semibold text-foreground">{formatStars(stars)} / 5</span>
+          {" · "}
+          <span className="font-mono">{formatPercent(percent)}</span> d&apos;avis positifs
+          {" · "}
+          <span className="font-mono">{formatNumber(tally.total)}</span> avis
+        </span>
+      </dd>
+    </div>
+  );
+}
+
+// Les avis en français : libellé de Steam, nombre d'avis, puis 3 vrais avis (ou « Pas encore… »)
+function FrenchReviews({ french, steamAppId }: { french: SteamFrenchReviews; steamAppId: number }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h3 className="text-sm font-semibold text-foreground">
+          Avis en français
+          {french.scoreLabel && <span className="font-normal text-muted-foreground"> · {french.scoreLabel}</span>}
+        </h3>
+        {french.total > 0 && (
+          <p className="text-xs text-subtle-foreground">
+            <span className="font-mono">{formatNumber(french.total)}</span> avis en français
+          </p>
+        )}
+      </div>
+      {french.reviews.length === 0 ? (
         <div className="flex flex-col items-start gap-1">
           <p className="text-sm text-muted-foreground">Pas encore d&apos;avis en français.</p>
           <SteamLink steamAppId={steamAppId}>Voir sur Steam</SteamLink>
         </div>
       ) : (
         <ul className="flex flex-col divide-y divide-border">
-          {data.reviews.map((review) => (
+          {french.reviews.map((review) => (
             <ReviewItem key={review.createdAt + review.text.slice(0, 20)} review={review} steamAppId={steamAppId} />
           ))}
         </ul>
       )}
-    </CardFrame>
-  );
-}
-
-// Note globale et barre positif / négatif
-function ReviewScore({ data }: { data: SteamReviews }) {
-  if (data.total === 0) {
-    return <p className="text-sm text-muted-foreground">Aucun avis sur Steam pour le moment.</p>;
-  }
-  const positivePercent = getPercent(data.positive, data.total);
-  const negativePercent = 100 - positivePercent;
-  const count = `${formatNumber(data.total)} avis`;
-
-  return (
-    <div className="flex flex-col gap-3">
-      <div>
-        <p className="text-figure font-bold text-foreground">
-          {data.scoreLabel ?? `${formatPercent(positivePercent)} d'avis positifs`}
-        </p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {data.scoreLabel ? `${formatPercent(positivePercent)} positifs · ` : ""}
-          <span className="font-mono">{count}</span>
-          {data.source === "histogram" ? " (toutes langues)" : " en français"}
-        </p>
-      </div>
-      {/* Barre décorative : les pourcentages sont écrits juste dessous, avec les pouces */}
-      <div aria-hidden="true" className="flex h-2 overflow-hidden rounded-full bg-surface-2">
-        <span className="bg-success-text" style={{ width: `${positivePercent}%` }} />
-        <span className="bg-danger-text" style={{ width: `${negativePercent}%` }} />
-      </div>
-      <div className="flex justify-between text-xs">
-        <span className="flex items-center gap-1.5 text-success-text">
-          <ThumbUpIcon className="size-4" />
-          <span className="font-mono">{formatPercent(positivePercent)}</span> positifs
-        </span>
-        <span className="flex items-center gap-1.5 text-danger-text">
-          <ThumbDownIcon className="size-4" />
-          <span className="font-mono">{formatPercent(negativePercent)}</span> négatifs
-        </span>
-      </div>
     </div>
   );
 }
@@ -172,17 +218,22 @@ function ReviewItem({ review, steamAppId }: { review: SteamReview; steamAppId: n
   );
 }
 
-// Chargement de la carte : mêmes places que la vraie (note, barre, 3 avis)
+// Chargement de la carte : mêmes places que la vraie (2 lignes d'étoiles et la courbe, puis 3 avis)
 export function SteamReviewsSkeleton({ className = "" }: { className?: string }) {
   return (
-    <section
-      aria-busy="true"
-      aria-label="Chargement des avis Steam"
-      className={`flex flex-col gap-4 rounded-lg border border-border bg-surface p-5 shadow-card ${className}`}
-    >
+    <section aria-busy="true" aria-label="Chargement des avis Steam" className={`${CARD_CLASSES} ${className}`}>
       <span className="text-base font-semibold text-foreground">Avis Steam</span>
-      <span aria-hidden="true" className="skeleton h-7 w-48 rounded-sm" />
-      <span aria-hidden="true" className="skeleton h-2 w-full rounded-full" />
+      <span aria-hidden="true" className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] md:gap-8">
+        <span className="flex flex-col gap-4">
+          {[0, 1].map((index) => (
+            <span key={index} className="flex flex-col gap-2">
+              <span className="skeleton h-3 w-24 rounded-sm" />
+              <span className="skeleton h-5 w-72 max-w-full rounded-sm" />
+            </span>
+          ))}
+        </span>
+        <span className="skeleton h-24 w-full rounded-md" />
+      </span>
       {[0, 1, 2].map((index) => (
         <span key={index} aria-hidden="true" className="flex flex-col gap-2">
           <span className="skeleton h-3 w-40 rounded-sm" />

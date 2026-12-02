@@ -2,10 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { toImageColumns } from "@/lib/game-images";
-import { searchSteamCatalog } from "@/lib/steam";
+import { getSteamAppDetails, searchSteamCatalog } from "@/lib/steam";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState, SteamSearchState, Theme } from "@/lib/types";
-import { checkImageChoice, isTheme, isUuid, validateSteamSearchTerm } from "@/lib/validation";
+import { checkImageChoice, isSteamAppId, isTheme, isUuid, validateSteamSearchTerm } from "@/lib/validation";
 
 // Server Actions des images des jeux (R4) : chercher une jaquette sur Steam, changer l'image d'un jeu.
 // Elles tournent sur le serveur et sont appelées par le sélecteur d'image (components/ImagePicker.tsx).
@@ -41,6 +41,39 @@ export async function searchSteamImages(term: unknown): Promise<SteamSearchState
     // Visible seulement dans le terminal du serveur
     console.error("Recherche Steam impossible :", error instanceof Error ? error.message : error);
     return { ok: false, error: SEARCH_UNAVAILABLE };
+  }
+}
+
+// Image de secours d'un de MES jeux qui a un identifiant Steam (R11 ; DESIGN.md, Images des jeux) :
+// pour un jeu récent, les adresses construites à partir de l'identifiant n'existent pas (dossier à
+// empreinte chez Steam). GameImage demande alors l'image d'en-tête donnée par appdetails, vérifiée
+// comme en R8 (https, CDN de Steam, dossier de ce jeu, .jpg) et gardée en cache une heure
+// (getSteamAppDetails). Rien n'est enregistré en base.
+// Ne répond que pour un membre connecté ET un identifiant Steam qui appartient à un de ses jeux
+// (requête sur games filtrée sur user_id, en plus de la RLS) : sinon null. Steam en panne : null.
+export async function getSteamFallbackImage(steamAppId: unknown): Promise<string | null> {
+  if (!isSteamAppId(steamAppId)) return null;
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+
+  const { data: games, error } = await supabase
+    .from("games")
+    .select("id")
+    .eq("user_id", user.id)
+    .eq("steam_app_id", steamAppId)
+    .limit(1);
+  if (error || games.length === 0) return null;
+
+  try {
+    const details = await getSteamAppDetails(steamAppId);
+    return details?.headerImageUrl ?? null;
+  } catch (fetchError) {
+    console.error("Image de secours Steam indisponible :", fetchError instanceof Error ? fetchError.message : fetchError);
+    return null;
   }
 }
 
