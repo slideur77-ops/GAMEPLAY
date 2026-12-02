@@ -104,12 +104,13 @@ function StatusChip({
   );
 }
 
-// Carte « Ajouter un jeu » en pointillés, à la fin de la grille : même taille qu'une jaquette
+// Carte « Ajouter un jeu » en pointillés neutres, à la fin de la grille : même hauteur que les cartes
+// de sa rangée (h-full), sinon au format d'une jaquette
 function AddGameCard({ href }: { href: string }) {
   return (
     <Link
       href={href}
-      className={`group flex aspect-3/4 w-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border-input text-muted-foreground transition-colors hover:border-foreground hover:text-foreground ${FOCUS_RING}`}
+      className={`group flex aspect-3/4 h-full w-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border-input text-muted-foreground transition-colors hover:border-foreground hover:text-foreground ${FOCUS_RING}`}
     >
       <span className="flex size-12 items-center justify-center rounded-full border border-border bg-surface-2 transition-transform group-hover:scale-105">
         <PlusIcon className="size-5" />
@@ -125,7 +126,7 @@ function describeNoResults(filters: LibraryFilters, query: string): string {
   if (query !== "") parts.push(`pour « ${query} »`);
   if (filters.platform) parts.push(`sur ${PLATFORM_LABELS[filters.platform]}`);
   if (filters.status) parts.push(`avec le statut « ${STATUS_LABELS[filters.status]} »`);
-  return `Aucun résultat ${parts.join(" ")}. Les filtres sont gardés dans l'adresse de la page.`;
+  return `Aucun résultat ${parts.join(" ")}.`;
 }
 
 export default function LibraryBrowser({ games }: { games: LibraryGame[] }) {
@@ -320,7 +321,8 @@ export default function LibraryBrowser({ games }: { games: LibraryGame[] }) {
       ) : (
         // Mes jeux en jaquettes, celui qui a reçu une plateforme le plus récemment en premier.
         // 2 colonnes, 3 à partir de 768 px, 4 à partir de 1024 px, 6 à partir de 1280 px (DESIGN.md).
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 3xl:grid-cols-7 4xl:grid-cols-8">
+        // Écart de 16 px dans les deux sens (R14) : chaque carte a son cadre, plus besoin d'air en dessous.
+        <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 3xl:grid-cols-7 4xl:grid-cols-8">
           {visibleGames.map((game, index) => (
             <li
               key={game.id}

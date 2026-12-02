@@ -1,22 +1,25 @@
 @import "tailwindcss";
 
-/* Couleurs de base (DESIGN.md) : thème sombre uniquement */
+/* Couleurs de base (DESIGN.md ; R14, direction « Le Classeur ») : thème sombre uniquement.
+   Neutres à l'encre bleu nuit du logo (teinte 262), très peu saturés. Hex après réduction de gamut en
+   commentaire ; contrastes calculés par script (DESIGN.md, Couleurs de base). */
 :root {
-  --background: #05060A;
-  --surface: #0E1119;
-  --surface-2: #151924;
-  --border: #1F2430;
-  --border-input: #646D80;
-  --foreground: #F4F6FB;
-  --muted-foreground: #9AA3B5;
-  --subtle-foreground: #808A9D;
-  --star: #FBBF24;
-  --danger: #DC2626;
-  --on-danger: #FFFFFF;
-  --danger-text: #F87171;
-  --success-text: #4ADE80;
-  /* Fond vert foncé sous success-text (9,4:1) : coche du toast, succès (R5) */
-  --success-tint: #0D2418;
+  color-scheme: dark;
+  --background: oklch(0.155 0.014 262);        /* #090C12 */
+  --surface: oklch(0.195 0.016 262);           /* #11151C */
+  --surface-2: oklch(0.235 0.018 262);         /* #191E27 */
+  --border: oklch(0.3 0.018 262);              /* #292E37, décoratif */
+  --border-input: oklch(0.6 0.022 262);        /* #79818E, 3:1 au moins partout */
+  --foreground: oklch(0.965 0.006 262);        /* #F1F3F8 */
+  --muted-foreground: oklch(0.79 0.02 262);    /* #B4BBC8 */
+  --subtle-foreground: oklch(0.715 0.022 262); /* #9CA3B1 */
+  --star: oklch(0.84 0.16 84);                 /* #FBC031 */
+  --danger: oklch(0.53 0.2 27);                /* #C51E21 */
+  --on-danger: oklch(1 0 0);
+  --danger-text: oklch(0.74 0.15 22);          /* #FB817F */
+  --success-text: oklch(0.82 0.16 150);        /* #6DE18B */
+  /* Fond vert foncé sous success-text : coche du toast, succès (R5) */
+  --success-tint: oklch(0.25 0.05 150);        /* #0D2814 */
 
   /* Durées des animations (R5 ; DESIGN.md, Animations) :
      fast = survol, focus, clic ; base = icône, petit changement d'état ; slow = menu, fenêtre, panneau.
@@ -25,18 +28,22 @@
   --duration-base: 200ms;
   --duration-slow: 300ms;
   --duration-exit: 140ms;
+  /* Reflet d'une carte de jeu au survol ou au focus (R14) : le seul moment animé qui fait signature */
+  --duration-holo: 560ms;
 
-  /* Verre : seulement sur une image ou un dégradé (avec un flou de 12 px, backdrop-blur-md) */
-  --glass: rgba(8, 10, 16, 0.45);
-  --glass-border: rgba(255, 255, 255, 0.14);
+  /* Verre : seulement sur une image ou un dégradé (avec un flou de 12 px, backdrop-blur-md).
+     R14 : plus jamais sur une carte de jeu (pastilles pleines), gardé pour le bloc de chiffres d'un bandeau. */
+  --glass: oklch(0.14 0.012 262 / 0.5);
+  --glass-border: oklch(1 0 0 / 0.14);
 
-  /* Couleurs des statuts (DESIGN.md) : le point, et le libellé quand il est écrit en couleur */
-  --status-rotation: #60A5FA;
-  --status-progress: #22D3EE;
-  --status-paused: #94A3B8;
-  --status-backlog: #CBD5E1;
-  --status-done: #4ADE80;
-  --status-dropped: #64748B;
+  /* Couleurs des statuts (DESIGN.md) : le point, et le libellé quand il est écrit en couleur.
+     R14 : mêmes teintes qu'avant, recalculées en oklch ; « En rotation » s'écarte de l'accent-text bleu. */
+  --status-rotation: oklch(0.74 0.13 255);     /* #70ADFB */
+  --status-progress: oklch(0.8 0.12 205);      /* #44D4E2 */
+  --status-paused: oklch(0.75 0.035 255);      /* #9FB0C4 */
+  --status-backlog: oklch(0.88 0.02 255);      /* #CFD8E5 */
+  --status-done: oklch(0.82 0.16 150);         /* #6DE18B */
+  --status-dropped: oklch(0.58 0.03 255);      /* #6F7C8C, point seul */
 
   /* Visuel d'un jeu sans image (GameCover) : reflet en haut et contour du cristal (blanc à 16 %) */
   --cover-sheen: rgba(255, 255, 255, 0.07);
@@ -46,22 +53,33 @@
   --cover-grain-opacity: 0.14;
 
   /* Reflets et ombres (DESIGN.md, Ombres et effets) */
-  --card-sheen: rgba(255, 255, 255, 0.04);
-  --card-lift-shadow: rgba(0, 0, 0, 0.55);
-  --skeleton-sheen: rgba(255, 255, 255, 0.05);
+  --card-sheen: oklch(1 0 0 / 0.05);
+  --card-lift-shadow: oklch(0 0 0 / 0.6);
+  --skeleton-sheen: oklch(1 0 0 / 0.05);
+  /* Reflet holographique d'une carte de jeu (R14, classe card-frame) */
+  --holo-light: oklch(1 0 0 / 0.22);
+
+  /* Carte de jeu (R14) : épaisseur du cadre teinté entre le contour et l'image (3 px + 1 px de
+     contour = écart de 4 px, donc image à lg − 4 = md : arrondis concentriques de R13).
+     Noms de jeux en Archivo élargi (« nom gravé sur la carte »), titres d'écran un peu élargis. */
+  --frame-pad: 3px;
+  --stretch-card: 112%;
+  --stretch-display: 104%;
 
   /* Masque du fondu des bords (R7, utilité image-fade) : seule son opacité compte, jamais affiché */
   --mask-solid: #000;
 }
 
 /* Thèmes de jeu (DESIGN.md) : bleu par défaut pour toute l'appli.
-   Un élément qui porte data-theme="vert" (par exemple) prend les couleurs de ce thème. */
+   Un élément qui porte data-theme="vert" (par exemple) prend les couleurs de ce thème.
+   R14 : chaque thème donne aussi --card-hue, la teinte du cadre de ses cartes (frame, plus bas). */
 :root,
 [data-theme="bleu"] {
   --accent: #2563EB;
   --on-accent: #FFFFFF;
   --accent-text: #60A5FA;
   --accent-tint: #0B1A3A;
+  --card-hue: 262;
 }
 
 [data-theme="rouge"] {
@@ -69,6 +87,7 @@
   --on-accent: #FFFFFF;
   --accent-text: #F87171;
   --accent-tint: #3A0D0D;
+  --card-hue: 25;
 }
 
 [data-theme="rose"] {
@@ -76,6 +95,7 @@
   --on-accent: #FFFFFF;
   --accent-text: #F472B6;
   --accent-tint: #3A0B24;
+  --card-hue: 355;
 }
 
 [data-theme="orange"] {
@@ -83,6 +103,7 @@
   --on-accent: #FFFFFF;
   --accent-text: #FB923C;
   --accent-tint: #3A1A08;
+  --card-hue: 45;
 }
 
 [data-theme="jaune"] {
@@ -90,6 +111,7 @@
   --on-accent: #0B0F17;
   --accent-text: #FACC15;
   --accent-tint: #33270A;
+  --card-hue: 95;
 }
 
 [data-theme="vert"] {
@@ -97,6 +119,7 @@
   --on-accent: #FFFFFF;
   --accent-text: #4ADE80;
   --accent-tint: #0B2A16;
+  --card-hue: 150;
 }
 
 [data-theme="cyan"] {
@@ -104,6 +127,7 @@
   --on-accent: #FFFFFF;
   --accent-text: #22D3EE;
   --accent-tint: #062A33;
+  --card-hue: 215;
 }
 
 [data-theme="violet"] {
@@ -111,6 +135,7 @@
   --on-accent: #FFFFFF;
   --accent-text: #A78BFA;
   --accent-tint: #22103F;
+  --card-hue: 293;
 }
 
 /* Teinte exacte d'un jeu (R12 ; DESIGN.md, « Teinte exacte (R12) ») : l'élément porte data-hue et
@@ -120,15 +145,17 @@
    - accent : clarté 0,52, saturation 0,16, texte blanc (pire ratio 4,62:1, teinte 190°) ;
    - jaunes (teintes de 69° à 121°, à ±25,8° de 95°) : accent plus clair (0,86) et texte sombre, pour
      ne pas être terne (pire ratio 5,76:1 en état pressé) ; --hue-yellow vaut 1 sur ces teintes, 0 ailleurs ;
-   - accent-text : clarté 0,78, saturation 0,13 (pire 8,26:1 sur surface-2, 8,28:1 sur accent-tint) ;
-   - accent-tint : clarté 0,22, saturation 0,05 (fond sombre de la fiche).
+   - accent-text : clarté 0,79, saturation 0,13 (R14 : marge en plus sur frame-tint) ;
+   - accent-tint : clarté 0,215, saturation 0,06 (R14 : fond de la fiche, la teinte s'assume davantage) ;
+   - card-hue : la teinte exacte, pour le cadre des cartes (frame).
    accent-hover et accent-active restent calculés à partir de accent (règle suivante). */
 [data-hue] {
   --hue-yellow: clamp(0, (cos((var(--game-hue) - 95) * 1deg) - 0.9) * 1000, 1);
   --accent: oklch(calc(0.52 + 0.34 * var(--hue-yellow)) 0.16 var(--game-hue));
   --on-accent: oklch(calc(1 - 0.84 * var(--hue-yellow)) 0 0);
-  --accent-text: oklch(0.78 0.13 var(--game-hue));
-  --accent-tint: oklch(0.22 0.05 var(--game-hue));
+  --accent-text: oklch(0.79 0.13 var(--game-hue));
+  --accent-tint: oklch(0.215 0.06 var(--game-hue));
+  --card-hue: var(--game-hue);
 }
 
 /* États du bouton principal (R5), pour chaque thème : plus sombres que accent, jamais plus clairs
@@ -136,9 +163,20 @@
    prendre l'accent de ce thème. Contrastes calculés de on-accent : survol 6,87:1 au minimum (rouge),
    pressé 5,81:1 au minimum (jaune, texte sombre). */
 :root,
-[data-theme] {
+[data-theme],
+[data-hue] {
   --accent-hover: color-mix(in oklab, var(--accent) 85%, black);
   --accent-active: color-mix(in oklab, var(--accent) 75%, black);
+  /* Cadre d'une carte de jeu (R14 ; DESIGN.md, Carte de jeu), calculé à partir de --card-hue :
+     - frame : contour plein (3:1 au moins sur background, accent-tint et frame-tint), au survol et au focus ;
+       au repos, le contour est le même à 45 % (décoratif : l'image et le nom disent déjà ce qu'est la carte) ;
+     - frame-tint : fond de la carte, et des cartes de la fiche ;
+     - frame-muted : texte secondaire posé sur un fond teinté (jamais gris sur une couleur) ;
+     - frame-subtle : petites mentions sur un fond teinté (6,35:1 au minimum sur frame-tint et accent-tint). */
+  --frame: oklch(0.66 0.12 var(--card-hue));
+  --frame-tint: oklch(0.255 0.05 var(--card-hue));
+  --frame-muted: oklch(0.82 0.04 var(--card-hue));
+  --frame-subtle: oklch(0.74 0.035 var(--card-hue));
 }
 
 @theme inline {
@@ -175,24 +213,34 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-active: var(--accent-active);
 
+  /* Cadre des cartes de jeu (R14) */
+  --color-frame: var(--frame);
+  --color-frame-tint: var(--frame-tint);
+  --color-frame-muted: var(--frame-muted);
+
   /* Rayons (DESIGN.md) ; « full » est déjà fourni par Tailwind */
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
 
-  /* Ombres (DESIGN.md). Les halos prennent la couleur du thème de l'élément (var(--accent)). */
+  /* Ombres (DESIGN.md). Toujours décalées vers le bas et floues (R14 : plus aucun halo sans décalage,
+     le halo de l'élément actif de la navigation est supprimé). Elles prennent la couleur du thème. */
   --shadow-card: inset 0 1px 0 0 var(--card-sheen);
-  --shadow-card-hover: inset 0 1px 0 0 var(--card-sheen), 0 12px 28px -12px var(--card-lift-shadow);
-  --shadow-button: 0 8px 24px -10px color-mix(in srgb, var(--accent) 70%, transparent);
-  --shadow-nav-active: 0 0 18px -4px color-mix(in srgb, var(--accent) 60%, transparent);
-  --shadow-cover: 0 28px 64px -24px color-mix(in srgb, var(--accent) 50%, transparent);
-  /* Carte du formulaire de connexion et d'inscription (R5) : reflet en haut et léger halo */
-  --shadow-auth-card: inset 0 1px 0 0 var(--card-sheen), 0 24px 80px -32px color-mix(in srgb, var(--accent) 45%, transparent);
+  --shadow-card-hover: inset 0 1px 0 0 var(--card-sheen), 0 14px 30px -14px var(--card-lift-shadow);
+  --shadow-button: 0 8px 20px -10px color-mix(in oklab, var(--accent) 65%, transparent);
+  --shadow-cover: 0 28px 64px -24px color-mix(in oklab, var(--accent) 50%, transparent);
+  /* Carte du formulaire de connexion et d'inscription (R5) : reflet en haut et ombre teintée décalée */
+  --shadow-auth-card: inset 0 1px 0 0 var(--card-sheen), 0 24px 80px -32px color-mix(in oklab, var(--accent) 45%, transparent);
 
-  /* Typographie (DESIGN.md) : titre de page de 26 px, resserré */
-  --text-3xl: 1.625rem;
-  --text-3xl--line-height: 1.2;
-  --text-3xl--letter-spacing: -0.03em;
+  /* Typographie (DESIGN.md ; R14 : Archivo) : titre de page de 28 px. Interlettrage jamais sous -0,04 em. */
+  --text-3xl: 1.75rem;
+  --text-3xl--line-height: 2rem;
+  --text-3xl--letter-spacing: -0.02em;
+
+  /* Nom d'un jeu dans sa carte (R14) : 15 px, en Archivo élargi (classe stretch-card) */
+  --text-card-name: 0.9375rem;
+  --text-card-name--line-height: 1.25rem;
+  --text-card-name--letter-spacing: -0.01em;
 
   /* Libellés de champ et petites mentions : 13 px */
   --text-label: 0.8125rem;
@@ -202,18 +250,18 @@
   --text-figure: 1.375rem;
   --text-figure--line-height: 1.2;
 
-  /* Titres de la connexion et de l'inscription : 34 px, resserrés */
-  --text-display: 2.125rem;
+  /* Titres de la connexion et de l'inscription : 36 px, resserrés */
+  --text-display: 2.25rem;
   --text-display--line-height: 1.1;
-  --text-display--letter-spacing: -0.04em;
+  --text-display--letter-spacing: -0.03em;
 
   /* Titre de l'accueil : 44 px sur mobile (maquette mobile-05), 80 px à partir de 1024 px */
   --text-hero-sm: 2.75rem;
   --text-hero-sm--line-height: 1.05;
-  --text-hero-sm--letter-spacing: -0.045em;
+  --text-hero-sm--letter-spacing: -0.035em;
   --text-hero: 5rem;
   --text-hero--line-height: 1;
-  --text-hero--letter-spacing: -0.05em;
+  --text-hero--letter-spacing: -0.04em;
 
   /* Grand écran (DESIGN.md, Points de rupture, R6) : 3xl à 1600 px (marge de page de 40 px, fiche et
      tableau de bord en 3 colonnes, 7 jaquettes), 4xl à 1840 px (8 jaquettes).
@@ -230,8 +278,9 @@
   /* Largeur maximale des formulaires (DESIGN.md) : 480 px */
   --container-form: 30rem;
 
-  /* Geist pour le texte, Geist Mono pour les chiffres (app/layout.tsx) */
-  --font-sans: var(--font-geist-sans);
+  /* Archivo pour le texte (R14 ; axe de largeur pour les noms de jeux), Geist Mono pour les chiffres
+     (heures, notes, compteurs : de la mesure, jamais un costume). Chargées par app/layout.tsx. */
+  --font-sans: var(--font-archivo);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -320,19 +369,118 @@
   }
 }
 
-/* Survol d'une carte de jeu : elle monte de 3 px avec une ombre (duration-base).
-   Seulement avec une souris, et seulement si le système accepte les animations. */
-@utility card-hover {
+/* Carte de jeu, « carte de collection » (R14 ; DESIGN.md, Carte de jeu). L'élément porte le thème du jeu
+   (themeScopeProps) : son cadre prend la teinte exacte de sa jaquette.
+   - Contour de 1 px dans la teinte du jeu, discret au repos (45 %), plein au survol et au focus clavier
+     (le changement reste visible même sans animation). La carte ne bouge pas.
+   - Fond frame-tint, puis l'image en retrait de 4 px (card-frame-art : rayon lg − 4 = md, R13).
+   - Variantes : card-frame-neutral (jeu du catalogue pas encore dans la bibliothèque) et
+     card-frame-dropped (Abandonné : cadre neutre, image désaturée ; le libellé reste écrit).
+   Les variantes passent par --card-line, --card-tint et --card-muted : les tokens frame sont calculés là
+   où le thème est posé (règle hors calque), qu'une classe ne peut pas remplacer. */
+@utility card-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--frame-pad);
+  border: 1px solid color-mix(in oklab, var(--card-line, var(--frame)) 45%, transparent);
+  border-radius: var(--radius-lg);
+  background-color: var(--card-tint, var(--frame-tint));
+  box-shadow: var(--shadow-card);
+  --card-text-muted: var(--card-muted, var(--frame-muted));
+  /* Petites mentions de la carte : teintées du jeu, jamais grises sur une couleur */
+  --subtle-foreground: var(--card-subtle, var(--frame-subtle));
   transition:
-    transform var(--duration-base) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out);
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-slow) var(--ease-out);
 
+  &:hover,
+  &:focus-visible,
+  &:has(:focus-visible) {
+    border-color: var(--card-line, var(--frame));
+  }
+
+  /* Le seul moment animé qui fait signature : un reflet traverse l'image une fois */
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    &:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-card-hover);
+    &:hover .card-frame-art::after {
+      animation: holo-sweep var(--duration-holo) var(--ease-out) both;
     }
   }
+  @media (prefers-reduced-motion: no-preference) {
+    &:focus-visible .card-frame-art::after,
+    &:has(:focus-visible) .card-frame-art::after {
+      animation: holo-sweep var(--duration-holo) var(--ease-out) both;
+    }
+  }
+}
+
+@utility card-frame-neutral {
+  --card-line: var(--border-input);
+  --card-tint: var(--surface);
+  --card-muted: var(--muted-foreground);
+  --card-subtle: var(--muted-foreground);
+}
+
+@utility card-frame-dropped {
+  --card-line: var(--border-input);
+  --card-tint: var(--surface);
+  --card-muted: var(--muted-foreground);
+  --card-subtle: var(--muted-foreground);
+
+  & .card-frame-art > :first-child {
+    filter: saturate(0.3) brightness(0.85);
+  }
+}
+
+/* Fenêtre d'image d'une carte de jeu : arrondi concentrique (lg − écart de 4 px), reflet prêt hors champ */
+@utility card-frame-art {
+  position: relative;
+  overflow: hidden;
+  border-radius: max(0px, calc(var(--radius-lg) - var(--frame-pad) - 1px));
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(115deg, transparent 35%, var(--holo-light) 50%, transparent 65%);
+    mix-blend-mode: soft-light;
+    transform: translateX(-120%);
+  }
+}
+
+/* Texte secondaire d'une carte de jeu : teinté du jeu sur son fond teinté (frame-muted) */
+@utility card-frame-muted {
+  color: var(--card-text-muted, var(--frame-muted));
+}
+
+@keyframes holo-sweep {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(120%);
+  }
+}
+
+/* Noms de jeux en Archivo élargi (R14) : « nom gravé sur la carte » ; titres d'écran un peu élargis */
+@utility stretch-card {
+  font-stretch: var(--stretch-card);
+}
+@utility stretch-display {
+  font-stretch: var(--stretch-display);
+}
+
+/* Fiche d'un jeu et page d'un jeu du catalogue (R14 ; DESIGN.md, Fiche) : toute la page est dans la teinte
+   du jeu. Posée sur l'élément qui porte le thème : ses cartes passent sur frame-tint, les champs et les
+   puces sur accent-tint, les séparateurs prennent la teinte, et le texte secondaire et les petites
+   mentions deviennent frame-muted et frame-subtle. */
+@utility tinted-page {
+  --surface: var(--frame-tint);
+  --surface-2: var(--accent-tint);
+  --border: color-mix(in oklab, var(--frame) 40%, var(--frame-tint));
+  --muted-foreground: var(--frame-muted);
+  --subtle-foreground: var(--frame-subtle);
 }
 
 /* Skeleton : bloc gris à la place d'un élément qui charge, avec un reflet qui passe (1,6 s, en boucle) */
@@ -473,6 +621,23 @@
 body {
   background: var(--background);
   color: var(--foreground);
+  /* Surfaces du navigateur (R14) : cases, curseur de saisie et barre de défilement aux couleurs de l'appli */
+  accent-color: var(--accent);
+  caret-color: var(--accent-text);
+  scrollbar-color: var(--border-input) transparent;
+}
+
+::selection {
+  background-color: color-mix(in oklab, var(--accent) 40%, transparent);
+  color: var(--foreground);
+}
+
+/* Titres équilibrés sur plusieurs lignes. text-wrap-style seul : un titre coupé avec « … » (truncate)
+   reste sur une ligne. */
+h1,
+h2,
+h3 {
+  text-wrap-style: balance;
 }
 
 /* Moins d'animations demandées par le système : tout est coupé (DESIGN.md, Animations).

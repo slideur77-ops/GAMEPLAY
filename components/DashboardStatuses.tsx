@@ -81,7 +81,8 @@ export default function DashboardStatuses({ statuses, gameCount, className = "" 
         )}
       </div>
 
-      <ul className="flex flex-1 flex-col justify-between gap-2">
+      {/* R14 (F15) : les lignes restent groupées en haut, sans trous quand la carte s’étire */}
+      <ul className="flex flex-1 flex-col gap-2">
         {statuses.map((row) => (
           <StatusRow key={row.status} row={row} />
         ))}

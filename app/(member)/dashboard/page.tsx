@@ -87,7 +87,6 @@ export default async function DashboardPage() {
       <div className="flex w-full flex-1 flex-col">
         {/* « Bonsoir, Matteo » : le pseudo en accent-text (DESIGN.md, En-tête de page) */}
         <PageHeader
-          eyebrow="Tableau de bord"
           title={
             username ? (
               <>

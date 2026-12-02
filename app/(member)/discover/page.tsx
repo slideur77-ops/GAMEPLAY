@@ -86,7 +86,7 @@ export default async function DiscoverPage() {
     <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-7 md:py-8 3xl:px-10">
       <div className="flex w-full flex-1 flex-col">
         {/* La recherche de l'en-tête (ma bibliothèque) laisse la place à celle du catalogue Steam */}
-        <PageHeader eyebrow="Catalogue Steam" title="Découvrir" showSearch={false} />
+        <PageHeader title="Découvrir" showSearch={false} />
         <DiscoverContent data={data} />
         <p className="mt-10 text-xs text-subtle-foreground">Données : Steam</p>
       </div>

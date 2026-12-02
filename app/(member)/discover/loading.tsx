@@ -15,7 +15,6 @@ export default function DiscoverLoading() {
         Chargement du catalogue Steam…
       </p>
       <PageHeader
-        eyebrow={<span aria-hidden="true">Chargement du catalogue…</span>}
         title="Découvrir"
         showSearch={false}
         loading

@@ -14,6 +14,8 @@ import type { DetectedColors, GameImageFields, GameImageSource, Genre, Platform,
 // au bouton principal, R5 : test du plissement des yeux).
 // R6 : quand les couleurs de l'image ont été lues, l'aperçu prend ce thème (data-theme) : dégradé de
 // secours, contour et la pastille « Couleur de la fiche : Orange » en accent-text (le nom est écrit).
+// R14 : l'aperçu est la carte de collection elle-même (card-frame). Elle naît avec un cadre neutre, puis
+// prend la teinte de l'image dès qu'elle est lue (changement de couleur en 300 ms, sans mouvement).
 // Ce n'est qu'un aperçu : il est caché aux lecteurs d'écran, qui lisent déjà les champs.
 
 export type AddGamePreviewValues = {
@@ -69,24 +71,24 @@ export default function AddGamePreview({ values, variant }: AddGamePreviewProps)
       <div
         aria-hidden="true"
         {...scope}
-        className={`flex items-center gap-3 rounded-lg border bg-surface p-3 shadow-card transition-colors duration-(--duration-slow) ${
-          values.colors ? "border-accent-text/40" : "border-border"
-        }`}
+        className={`card-frame ${values.colors ? "" : "card-frame-neutral"}`}
       >
+        <div className="flex items-center gap-3 p-2">
         {hasImage ? (
-          <GameImage game={game} decorative crossfade sizes="56px" className="aspect-3/4 w-14 shrink-0 rounded-nest-in [--radius-outer:var(--radius-lg)] [--pad:calc(--spacing(3)_+_1px)] border border-border" />
+          <GameImage game={game} decorative crossfade sizes="56px" className="aspect-3/4 w-14 shrink-0 rounded-nest-in [--radius-outer:var(--radius-lg)] [--pad:calc(var(--frame-pad)_+_1px_+_--spacing(2))]" />
         ) : (
-          <div className={`aspect-3/4 w-14 shrink-0 rounded-nest-in [--radius-outer:var(--radius-lg)] [--pad:calc(--spacing(3)_+_1px)] ${placeholderClasses}`}>
+          <div className={`aspect-3/4 w-14 shrink-0 rounded-nest-in [--radius-outer:var(--radius-lg)] [--pad:calc(var(--frame-pad)_+_1px_+_--spacing(2))] ${placeholderClasses}`}>
             <ImageIcon className="size-5" />
           </div>
         )}
         <div className="min-w-0 flex-1">
-          <p className={`truncate text-base font-semibold ${name ? "text-foreground" : "text-subtle-foreground"}`}>
+          <p className={`truncate text-card-name font-bold stretch-card ${name ? "text-foreground" : "text-subtle-foreground"}`}>
             {name || "Nom du jeu"}
           </p>
           {details}
         </div>
-        <StatusPill status={values.status} />
+        <StatusPill status={values.status} variant="frame" />
+        </div>
       </div>
     );
   }
@@ -95,30 +97,28 @@ export default function AddGamePreview({ values, variant }: AddGamePreviewProps)
     <div
       aria-hidden="true"
       {...scope}
-      className={`rounded-lg border bg-surface p-3 shadow-card-hover transition-colors duration-(--duration-slow) ${
-        values.colors ? "border-accent-text/40" : "border-border"
-      }`}
+      className={`card-frame shadow-card-hover ${values.colors ? "" : "card-frame-neutral"}`}
     >
-      <p className="px-1 pb-3 text-label font-medium text-muted-foreground">Aperçu</p>
-      <div className="relative">
+      <p className="px-1.5 pt-1 pb-2.5 text-label font-medium card-frame-muted">Aperçu</p>
+      <div className="card-frame-art">
         {hasImage ? (
           <GameImage
             game={game}
             decorative
             crossfade
             sizes="(min-width: 1280px) 360px, 300px"
-            className="aspect-3/4 w-full rounded-nest-in [--radius-outer:var(--radius-lg)] [--pad:calc(--spacing(3)_+_1px)] border border-border"
+            className="aspect-3/4 w-full"
           />
         ) : (
-          <div className={`aspect-3/4 w-full rounded-nest-in [--radius-outer:var(--radius-lg)] [--pad:calc(--spacing(3)_+_1px)] px-6 text-center ${placeholderClasses}`}>
+          <div className={`aspect-3/4 w-full rounded-[inherit] px-6 text-center ${placeholderClasses}`}>
             <ImageIcon className="size-8" />
             <p className="text-sm">Ta jaquette s&apos;affichera ici. Trouve-la à l&apos;étape 1.</p>
           </div>
         )}
-        <StatusPill status={values.status} variant="glass" className="absolute bottom-3 left-3" />
+        <StatusPill status={values.status} variant="frame" className="absolute bottom-2 left-2" />
       </div>
-      <div className="px-1 pt-3 pb-1">
-        <p className={`truncate text-lg font-semibold ${name ? "text-foreground" : "text-subtle-foreground"}`}>
+      <div className="px-1.5 pt-3 pb-1.5">
+        <p className={`truncate text-lg font-bold stretch-card ${name ? "text-foreground" : "text-subtle-foreground"}`}>
           {name || "Nom du jeu"}
         </p>
         <div className="mt-1">{details}</div>

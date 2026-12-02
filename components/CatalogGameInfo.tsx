@@ -15,7 +15,7 @@ export default function CatalogGameInfo({ game, className = "" }: { game: SteamA
     { label: "Sortie", value: game.releaseDate },
     { label: game.developers.length > 1 ? "Développeurs" : "Développeur", value: game.developers.join(", ") },
     { label: "Genres", value: game.genres.join(", ") },
-    { label: "Plateformes Steam", value: platforms.join(" · ") },
+    { label: "Systèmes (Steam)", value: platforms.join(" · ") },
   ].filter((row) => row.value);
 
   return (

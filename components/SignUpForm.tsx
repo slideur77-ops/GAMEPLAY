@@ -93,7 +93,7 @@ export default function SignUpForm() {
           name="username"
           label="Pseudo"
           autoComplete="nickname"
-          placeholder="matteo"
+          placeholder="ton pseudo"
           maxLength={USERNAME_MAX_LENGTH}
           required
           icon={<UserIcon className="size-5" />}
@@ -105,7 +105,7 @@ export default function SignUpForm() {
           type="email"
           label="Email"
           autoComplete="email"
-          placeholder="matteo@exemple.com"
+          placeholder="ton@email.fr"
           required
           icon={<MailIcon className="size-5" />}
           error={errors.email}

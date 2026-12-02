@@ -115,7 +115,7 @@ export default function HeroBanner({
             <h1
               id={titleId}
               title={title}
-              className="line-clamp-2 text-hero-sm leading-12 font-extrabold wrap-break-word text-foreground lg:text-hero lg:leading-22"
+              className="line-clamp-2 text-hero-sm leading-12 font-extrabold stretch-card wrap-break-word text-foreground lg:text-hero lg:leading-22"
             >
               {title}
             </h1>

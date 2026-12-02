@@ -6,6 +6,7 @@ import StarRating from "@/components/StarRating";
 import { STATUS_COLOR_CLASSES, STATUS_LABELS } from "@/lib/constants";
 import { formatHours } from "@/lib/format";
 import { toImageSource } from "@/lib/game-images";
+import { themeScopeProps } from "@/lib/theme-scope";
 import type { LibraryGame } from "@/lib/types";
 
 // « À reprendre » du tableau de bord (T8 ; maquettes desktop-01, mobile-01 et etat-01) :
@@ -69,24 +70,30 @@ function ResumeItem({ game }: { game: LibraryGame }) {
   const colors = STATUS_COLOR_CLASSES[game.status];
 
   return (
+    // R14 : mini-carte de collection, encadrée de la couleur du jeu (card-frame). Sur mobile, l'image puis
+    // le nom ; à partir de 768 px, une ligne (miniature à gauche, arrondi concentrique : lg − 4 − 8 px).
     <Link
       href={`/library/${game.mainEntryId}`}
-      className={`flex flex-col gap-2 rounded-lg transition-colors md:flex-row md:items-center md:gap-3 md:border md:border-border md:bg-surface-2/50 md:p-3 md:hover:bg-surface-2 ${FOCUS_RING}`}
+      {...themeScopeProps(game.theme, game.themeHue)}
+      className={`card-frame ${game.status === "dropped" ? "card-frame-dropped" : ""} ${FOCUS_RING}`}
     >
-      <GameImage
-        game={toImageSource(game)}
-        decorative
-        sizes="(min-width: 768px) 48px, 112px"
-        className="aspect-3/4 w-full rounded-lg border border-border md:w-12 md:shrink-0 md:rounded-nest-in [--radius-outer:var(--radius-lg)] [--pad:calc(--spacing(3)_+_1px)]"
-      />
+      <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-3 md:p-2">
+      <div className="card-frame-art md:w-12 md:shrink-0 md:rounded-nest-in [--radius-outer:var(--radius-lg)] [--pad:calc(var(--frame-pad)_+_1px_+_--spacing(2))]">
+        <GameImage
+          game={toImageSource(game)}
+          decorative
+          sizes="(min-width: 768px) 48px, 112px"
+          className="aspect-3/4 w-full"
+        />
+      </div>
 
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 px-1 pb-1 md:p-0">
         {/* Texte trop long : le nom se coupe avec « … », nom complet dans l'infobulle */}
         <div className="flex items-baseline justify-between gap-2">
-          <h3 title={game.name} className="min-w-0 truncate text-base font-semibold text-foreground">
+          <h3 title={game.name} className="min-w-0 truncate text-card-name font-bold stretch-card text-foreground">
             {game.name}
           </h3>
-          <span className="shrink-0 font-mono text-sm text-foreground">
+          <span className="shrink-0 font-mono text-sm text-foreground tabular-nums">
             {formatHours(game.totalHours)}
           </span>
         </div>
@@ -95,13 +102,14 @@ function ResumeItem({ game }: { game: LibraryGame }) {
           <p className="flex min-w-0 items-center gap-1.5 text-xs">
             <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${colors.dot}`} />
             <span className={`shrink-0 ${colors.text}`}>{STATUS_LABELS[game.status]}</span>
-            <span aria-hidden="true" className="text-subtle-foreground">
+            <span aria-hidden="true" className="card-frame-muted">
               ·
             </span>
-            <PlatformLogos platforms={game.platforms} className="text-muted-foreground" />
+            <PlatformLogos platforms={game.platforms} className="card-frame-muted" />
           </p>
           <StarRating rating={game.rating} size="sm" />
         </div>
+      </div>
       </div>
     </Link>
   );

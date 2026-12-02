@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 // Polices de DESIGN.md, servies par l'appli elle-même (aucune requête vers Google dans le navigateur) :
-// Geist pour le texte (font-sans), Geist Mono pour les chiffres (font-mono).
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+// Archivo pour le texte (font-sans, R14), Geist Mono pour les chiffres (font-mono).
+// Archivo est variable en graisse et en largeur (axe wdth) : les noms de jeux sont élargis (stretch-card).
+const archivo = Archivo({
+  variable: "--font-archivo",
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
   display: "swap",
 });
 
@@ -26,7 +28,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="fr" className={`${archivo.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-background font-sans text-foreground">
         {children}
       </body>

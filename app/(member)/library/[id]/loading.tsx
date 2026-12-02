@@ -31,7 +31,6 @@ export default function GameLoading() {
         <div className="hidden lg:block">
           <PageHeader
             backLink={{ href: "/library", label: "Revenir à la bibliothèque" }}
-            eyebrow="Bibliothèque"
             title="Fiche du jeu"
             titleAs="p"
             loading

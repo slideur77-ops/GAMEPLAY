@@ -38,7 +38,6 @@ export default async function NewGamePage({ searchParams }: PageProps<"/library/
         {/* Pas de bouton « Ajouter un jeu » dans l'en-tête : on est déjà sur l'ajout */}
         <PageHeader
           backLink={{ href: "/library", label: "Revenir à la bibliothèque" }}
-          eyebrow="Bibliothèque"
           title="Ajouter un jeu"
           showAddGame={false}
         />

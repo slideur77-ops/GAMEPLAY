@@ -24,7 +24,7 @@ export default function LibraryLoading() {
 
         {/* Déjà annoncé par la zone role="status" : caché aux lecteurs d'écran */}
         <PageHeader
-          eyebrow={<span aria-hidden="true">Chargement de tes jeux…</span>}
+          meta={<span aria-hidden="true">Chargement de tes jeux…</span>}
           title="Bibliothèque"
           showSearch={false}
           loading

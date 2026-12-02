@@ -15,7 +15,7 @@ import type { CatalogGame, OwnedGames } from "@/lib/types";
 
 // En-tête et recherche de Découvrir (R8 ; DESIGN.md, Découvrir).
 // - En haut, un bandeau avec la bannière d'un jeu populaire, bords en fondu (image-fade, R7), et une
-//   grande recherche dans le catalogue Steam (« Chercher un jeu… »).
+//   grande recherche dans le catalogue Steam (« Chercher dans le catalogue Steam… »).
 // - La recherche passe par la Server Action de R4 (searchSteamImages) : réservée aux membres connectés,
 //   2 à 100 caractères, revérifiée au serveur, résultats en cache. Elle part 400 ms après la dernière
 //   frappe, ou tout de suite avec Entrée.
@@ -155,7 +155,7 @@ export default function DiscoverBrowser({ heroGame, owned, children }: DiscoverB
               id={SEARCH_INPUT_ID}
               inputRef={inputRef}
               label="Chercher un jeu dans le catalogue Steam"
-              placeholder="Chercher un jeu…"
+              placeholder="Chercher dans le catalogue Steam…"
               value={query}
               onChange={(event) => changeQuery(event.target.value)}
               onClear={clearSearch}

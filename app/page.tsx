@@ -1,22 +1,26 @@
 import Link from "next/link";
-import type { ComponentType } from "react";
 import GameImage from "@/components/GameImage";
-import { ArrowRightIcon, ClockIcon, HomeIcon, MonitorIcon } from "@/components/icons";
+import { ArrowRightIcon } from "@/components/icons";
 import { LogoHorizontal } from "@/components/Logo";
-import { StarIcon } from "@/components/StarRating";
+import PlatformLogos from "@/components/PlatformLogos";
+import StarRating, { StarIcon } from "@/components/StarRating";
 import { buttonClassName } from "@/components/ui/Button";
+import StatusPill from "@/components/ui/StatusPill";
 import { SHOWCASE_GAMES } from "@/lib/constants";
+import { formatHours } from "@/lib/format";
+import { themeScopeProps } from "@/lib/theme-scope";
 import type { GameImageSource } from "@/lib/types";
 
 // Page d'accueil des visiteurs (un membre connecté part sur /dashboard, voir le proxy).
 // DESIGN.md, Accueil ; maquettes desktop-05 et mobile-05 ; retouches R5.
 // - Contenu jusqu'à 1440 px (container-wide) : pas de grandes bandes vides sur un grand écran.
-// - Desktop : le texte à gauche ; à droite, un mur de vraies jaquettes inclinées qui déborde jusqu'au
-//   bord droit de l'écran, avec le bloc de chiffres par-dessus ; en bas, trois cartes qui expliquent l'appli.
+// - Desktop : le texte à gauche ; à droite, un mur de cartes de jeux inclinées (R14 : chacune encadrée de
+//   la couleur de son jeu) qui déborde jusqu'au bord droit de l'écran, avec le bloc de chiffres par-dessus ;
+//   en bas, une seule carte de jeu annotée qui montre ce que l'appli garde pour chaque jeu (R14).
 // - Mobile et tablette (moins de 1024 px) : logo et « Connexion » en haut, une bande du mur de
 //   jaquettes, le titre et la phrase, puis les deux boutons en bas de l'écran.
-// Règle 60-30-10 : « Créer un compte » est le seul élément bleu ; « Une seule liste. » et les icônes
-// des cartes sont neutres. Les images des jeux apportent la couleur.
+// Règle 60-30-10 : « Créer un compte » est le seul élément bleu ; les icônes sont neutres.
+// Les images des jeux et leurs cadres apportent la couleur.
 // Page statique : elle ne lit aucune donnée, donc elle s'affiche tout de suite.
 
 // Illustration fixe : ce ne sont pas de vraies données, rien n'est lu dans Supabase.
@@ -36,27 +40,28 @@ const EXAMPLE_STATS: ExampleStat[] = [
   { value: "3,9", label: "note moyenne", hasStar: true },
 ];
 
-type Feature = {
-  Icon: ComponentType<{ className?: string }>;
+type Annotation = {
   title: string;
   text: string;
 };
 
-const FEATURES: Feature[] = [
+// Légendes de la carte d'exemple, dans son ordre de lecture, de haut en bas (R14, F3)
+const ANNOTATIONS: Annotation[] = [
   {
-    Icon: MonitorIcon,
-    title: "Toutes tes plateformes",
-    text: "Un même jeu sur PC et sur Switch ? Une seule fiche, une ligne par plateforme.",
+    title: "Un statut pour chaque jeu",
+    text: "À jouer, En cours, Terminé… et En rotation pour les jeux sans fin.",
   },
   {
-    Icon: ClockIcon,
-    title: "Où tu en es",
-    text: "Statut, heures jouées, note en demi-étoiles et ton avis, pour chaque jeu.",
+    title: "Tes heures",
+    text: "Le temps passé sur le jeu, toutes plateformes additionnées.",
   },
   {
-    Icon: HomeIcon,
-    title: "Ton tableau de bord",
-    text: "Ton temps de jeu, ton jeu le plus joué et tes statuts, en un coup d'œil.",
+    title: "Toutes tes plateformes, et ta note",
+    text: "Un jeu sur PC et sur PS5 reste une seule carte, noté en demi-étoiles.",
+  },
+  {
+    title: "Sa couleur",
+    text: "Le cadre prend la couleur de l'image du jeu.",
   },
 ];
 
@@ -93,13 +98,11 @@ function CoverWall() {
           className={`flex flex-col gap-3 lg:gap-5 ${columnIndex % 2 === 1 ? "mt-16 lg:mt-28" : ""}`}
         >
           {column.map((game, index) => (
-            <GameImage
-              key={`${game.name}-${index}`}
-              game={game}
-              decorative
-              sizes="(min-width: 1024px) 200px, 25vw"
-              className="aspect-3/4 w-full shrink-0 rounded-lg border border-border shadow-card"
-            />
+            <div key={`${game.name}-${index}`} {...themeScopeProps(game.theme, null)} className="card-frame shrink-0">
+              <div className="card-frame-art">
+                <GameImage game={game} decorative sizes="(min-width: 1024px) 200px, 25vw" className="aspect-3/4 w-full" />
+              </div>
+            </div>
           ))}
         </div>
       ))}
@@ -128,6 +131,30 @@ function ExampleStats() {
         </li>
       ))}
     </ul>
+  );
+}
+
+// Carte de jeu d'exemple (mêmes éléments que GameCard), annotée à côté. Illustration : rien n'est lu.
+const EXAMPLE_GAME = SHOWCASE[0];
+
+function ExampleCard() {
+  return (
+    <div {...themeScopeProps(EXAMPLE_GAME.theme, null)} className="card-frame w-60 shrink-0">
+      <div className="card-frame-art">
+        <GameImage game={EXAMPLE_GAME} decorative sizes="240px" className="aspect-3/4 w-full" />
+        <StatusPill status="rotation" variant="frame" className="absolute bottom-2 left-2" />
+      </div>
+      <div className="flex flex-col gap-1 px-1.5 pt-2.5 pb-1.5">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="min-w-0 truncate text-card-name font-bold stretch-card text-foreground">{EXAMPLE_GAME.name}</p>
+          <span className="shrink-0 font-mono text-sm text-foreground tabular-nums">{formatHours(1405)}</span>
+        </div>
+        <div className="flex items-center justify-between gap-2 text-xs card-frame-muted">
+          <PlatformLogos platforms={["pc_steam", "ps5"]} />
+          <StarRating rating={9} size="sm" />
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -181,10 +208,11 @@ export default function HomePage() {
 
           <div className="relative mx-auto flex w-full max-w-wide flex-1 flex-col px-4 pb-6 lg:justify-center lg:px-7 lg:py-20">
             <div className="mt-8 flex flex-1 flex-col lg:mt-0 lg:max-w-[44%] lg:flex-none xl:max-w-[48%]">
-              <h1 className="text-hero-sm font-extrabold text-foreground lg:text-hero">
-                Tous tes jeux.
+              {/* R14 (F5) : la promesse « Une seule liste. » en blanc, l'introduction en gris */}
+              <h1 className="text-hero-sm font-extrabold stretch-card text-foreground lg:text-hero">
+                <span className="text-muted-foreground">Tous tes jeux.</span>
                 <br />
-                <span className="text-muted-foreground">Une seule liste.</span>
+                Une seule liste.
               </h1>
               <p className="mt-4 max-w-md text-base text-pretty text-muted-foreground lg:mt-6 lg:text-lg">
                 Steam, Epic, consoles&nbsp;: retrouve ce que tu as et où tu en es.
@@ -217,25 +245,30 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Trois cartes qui expliquent l'appli (desktop) */}
-        <div className="mx-auto hidden w-full max-w-wide px-7 pb-12 lg:block">
-          <ul className="grid grid-cols-3 gap-4">
-            {FEATURES.map(({ Icon, title, text }) => (
-              <li
-                key={title}
-                className="flex gap-4 rounded-lg border border-border bg-surface p-5 shadow-card"
-              >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-md border border-border bg-surface-2 text-foreground">
-                  <Icon className="size-5" />
-                </span>
-                <div>
-                  <h2 className="text-base font-semibold text-foreground">{title}</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {/* Une carte de jeu annotée (R14) : le vrai objet de l'appli, au lieu de cartes d'icônes.
+            Les légendes suivent la carte de haut en bas, chacune précédée d'un trait tourné vers elle.
+            Sur mobile : la carte, puis ses légendes dessous. */}
+        <section aria-labelledby="home-card-title" className="mx-auto w-full max-w-wide px-4 pt-10 pb-16 lg:px-7 lg:pt-8">
+          <h2 id="home-card-title" className="text-3xl font-bold stretch-display text-foreground">
+            Chaque jeu a sa carte
+          </h2>
+          <div className="mt-6 flex flex-col items-center gap-8 sm:flex-row lg:gap-6">
+            <ExampleCard />
+            <div className="min-w-0 flex-1">
+              <ol className="flex max-w-xl flex-col gap-5">
+                {ANNOTATIONS.map(({ title, text }) => (
+                  <li key={title} className="flex items-baseline gap-4">
+                    <span aria-hidden="true" className="hidden h-px w-8 shrink-0 self-center bg-border-input sm:block lg:w-12" />
+                    <div>
+                      <h3 className="text-base font-semibold text-foreground">{title}</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   );

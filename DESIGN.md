@@ -1,6 +1,6 @@
 # DESIGN.md — GAMEPLAY
 
-Un tableau de bord sombre, minimaliste et premium. Fond noir, cartes gris très foncé aux coins discrets, chiffres en police monospace. Le bleu sert à la navigation et aux actions. La fiche d'un jeu prend la couleur du jeu.
+**Le Classeur** (R14) : chaque jeu est une **carte de collection** dont le cadre prend la couleur exacte de sa jaquette, posée sur une encre bleu nuit. L'interface reste sobre et dense, ce sont les cadres qui colorent l'écran. Le bleu GAMEPLAY sert à la navigation et aux actions. La fiche d'un jeu est sa carte vue en grand : toute la page prend la couleur du jeu. Une seule touche de matière : un reflet qui traverse la carte au survol.
 
 ## Principes
 - Mobile d'abord : tout marche sur un écran de 375 px de large, puis s'élargit.
@@ -16,35 +16,41 @@ Un tableau de bord sombre, minimaliste et premium. Fond noir, cartes gris très 
 ### Couleurs de base
 | Token | Valeur | Usage |
 |---|---|---|
-| `background` | `#05060A` | Fond de l'appli (noir) |
-| `surface` | `#0E1119` | Cartes, barre de navigation, fenêtres |
-| `surface-2` | `#151924` | Champs, puces, lignes en survol |
-| `border` | `#1F2430` | Bordure fine des cartes et séparateurs (décoratif) |
-| `border-input` | `#646D80` | Contour des champs de formulaire |
-| `foreground` | `#F4F6FB` | Texte principal |
-| `muted-foreground` | `#9AA3B5` | Texte secondaire (libellés, sous-titres) |
-| `subtle-foreground` | `#808A9D` | Petites mentions (dates, « il y a 2 j », compteurs) |
-| `star` | `#FBBF24` | Étoiles de note |
-| `danger` | `#DC2626` | Bouton de suppression |
-| `on-danger` | `#FFFFFF` | Texte posé sur `danger` |
-| `danger-text` | `#F87171` | Messages d'erreur, lien « Supprimer » |
-| `success-text` | `#4ADE80` | « Pseudo disponible », « Enregistré » |
-| `glass` | `rgba(8,10,16,0.45)` + flou 12 px | Pastilles et blocs posés sur une image ou un dégradé |
-| `glass-border` | `rgba(255,255,255,0.14)` | Contour de `glass` |
+Neutres à l'encre bleu nuit du logo (teinte 262), très peu saturés (R14). Valeurs en `oklch` dans `app/globals.css`, hex après réduction de gamut entre parenthèses.
 
-Le verre (`glass`) ne s'utilise que sur une image ou un dégradé. Partout ailleurs, les cartes sont pleines (`surface`).
+| Token | Valeur | Usage |
+|---|---|---|
+| `background` | `oklch(0.155 0.014 262)` (`#090C12`) | Fond de l'appli (encre bleu nuit) |
+| `surface` | `oklch(0.195 0.016 262)` (`#11151C`) | Cartes, barre de navigation, fenêtres |
+| `surface-2` | `oklch(0.235 0.018 262)` (`#191E27`) | Champs, puces, lignes en survol |
+| `border` | `oklch(0.3 0.018 262)` (`#292E37`) | Bordure fine des cartes et séparateurs (décoratif) |
+| `border-input` | `oklch(0.6 0.022 262)` (`#79818E`) | Contour des champs et des boutons secondaires |
+| `foreground` | `oklch(0.965 0.006 262)` (`#F1F3F8`) | Texte principal |
+| `muted-foreground` | `oklch(0.79 0.02 262)` (`#B4BBC8`) | Texte secondaire (libellés, sous-titres) |
+| `subtle-foreground` | `oklch(0.715 0.022 262)` (`#9CA3B1`) | Petites mentions (dates, « il y a 2 j », compteurs) |
+| `star` | `oklch(0.84 0.16 84)` (`#FBC031`) | Étoiles de note |
+| `danger` | `oklch(0.53 0.2 27)` (`#C51E21`) | Bouton de suppression |
+| `on-danger` | blanc | Texte posé sur `danger` |
+| `danger-text` | `oklch(0.74 0.15 22)` (`#FB817F`) | Messages d'erreur, lien « Supprimer » |
+| `success-text` | `oklch(0.82 0.16 150)` (`#6DE18B`) | « Pseudo disponible », « Enregistré » |
+| `glass` | `oklch(0.14 0.012 262 / 0.5)` + flou 12 px | Blocs posés sur une image ou un dégradé |
+| `glass-border` | blanc à 14 % | Contour de `glass` |
+
+Le verre (`glass`) ne s'utilise que sur une image ou un dégradé, et jamais sur une carte de jeu (pastilles pleines, R14) : il reste pour le bloc de chiffres d'un bandeau. Partout ailleurs, les cartes sont pleines (`surface`).
+
+Surfaces du navigateur : sélection de texte en `accent` à 40 %, curseur de saisie en `accent-text`, barre de défilement en `border-input`, cases et curseurs natifs en `accent` (`accent-color`).
 
 ### Couleurs des statuts
 La pastille (point) prend la couleur du statut. Le libellé reste écrit à côté.
 
 | Statut | Token | Valeur | Texte de la même couleur ? |
 |---|---|---|---|
-| En rotation | `status-rotation` | `#60A5FA` | oui |
-| En cours | `status-progress` | `#22D3EE` | oui |
-| En pause | `status-paused` | `#94A3B8` | oui |
-| À jouer | `status-backlog` | `#CBD5E1` | oui |
-| Terminé | `status-done` | `#4ADE80` | oui |
-| Abandonné | `status-dropped` | `#64748B` | non : point seulement, libellé en `muted-foreground` |
+| En rotation | `status-rotation` | `oklch(0.74 0.13 255)` (`#70ADFB`) | oui |
+| En cours | `status-progress` | `oklch(0.8 0.12 205)` (`#44D4E2`) | oui |
+| En pause | `status-paused` | `oklch(0.75 0.035 255)` (`#9FB0C4`) | oui |
+| À jouer | `status-backlog` | `oklch(0.88 0.02 255)` (`#CFD8E5`) | oui |
+| Terminé | `status-done` | `oklch(0.82 0.16 150)` (`#6DE18B`) | oui |
+| Abandonné | `status-dropped` | `oklch(0.58 0.03 255)` (`#6F7C8C`) | non : point seulement, libellé en `muted-foreground` |
 
 ### Accent et thèmes de jeu
 L'appli entière utilise le thème `bleu` : navigation, boutons, onglets actifs. Seule la fiche d'un jeu prend le thème du jeu (colonne `theme`, `bleu` par défaut ; le choix de la couleur est un Should).
@@ -53,8 +59,8 @@ L'appli entière utilise le thème `bleu` : navigation, boutons, onglets actifs.
 
 **Teinte exacte (R12)** : 8 thèmes ne suffisent pas pour avoir vraiment la couleur du jeu. En plus du thème nommé, un jeu peut donc avoir une **teinte** (`theme_hue`, de 0 à 359°) lue dans son image. Les 4 couleurs du thème sont alors calculées dans `app/globals.css` en `oklch`, à partir de cette teinte, avec une clarté et une saturation fixées par rôle pour que les contrastes soient garantis quelle que soit la teinte :
 - `accent` : clarté d'environ 0,55 et texte blanc (au moins 4,5:1). Pour les teintes où cette couleur devient terne (les jaunes), on peut monter la clarté et passer `on-accent` en texte sombre, tant que le contraste reste d'au moins 4,5:1 ;
-- `accent-text` : clarté d'environ 0,78 (au moins 4,5:1 sur `background`, `surface` et `accent-tint`) ;
-- `accent-tint` : clarté d'environ 0,22, peu saturée (fond sombre de la fiche).
+- `accent-text` : clarté 0,79 (R14), saturation 0,13 (au moins 4,5:1 sur `background`, `surface`, `accent-tint` et `frame-tint`) ;
+- `accent-tint` : clarté 0,215, saturation 0,06 (R14 : fond de la fiche, la teinte s'assume davantage).
 Les valeurs exactes sont vérifiées par un script sur les 360 teintes avant d'être figées. Le composant ne pose qu'un nombre (`--game-hue`), jamais une couleur. Image presque grise : pas de teinte, le thème nommé reste. « Couleur de la fiche » propose : « Couleur de l'image » (choisie d'office quand une teinte existe), les 8 pastilles, et un curseur « Teinte » pour ajuster à la main.
 
 Sur la fiche, **toute la page** prend le thème : fond teinté, en-tête de page, dégradé du bandeau, bouton Enregistrer, pastille et plateforme choisies, focus. Aucun bleu ne reste sur une fiche orange (seule la barre de navigation de l'appli garde le bleu).
@@ -77,18 +83,27 @@ Sur la fiche, **toute la page** prend le thème : fond teinté, en-tête de page
 
 Mise en œuvre : variables CSS (`--accent`, `--on-accent`, `--accent-text`, `--accent-tint`) dans `app/globals.css`, une fois par thème, sous `data-theme="rouge"`, etc. La fiche pose `data-theme` sur son conteneur.
 
+**Cadre des cartes de jeu (R14)** : chaque thème donne aussi `--card-hue` (bleu 262, rouge 25, rose 355, orange 45, jaune 95, vert 150, cyan 215, violet 293 ; avec une teinte exacte, `--card-hue` = `--game-hue`). Trois couleurs en sont calculées, là où le thème est posé :
+
+| Token | Valeur | Usage |
+|---|---|---|
+| `frame` | `oklch(0.66 0.12 h)` | Contour d'une carte de jeu : à 45 % au repos (décoratif), plein au survol et au focus (au moins 3:1 sur `background`, `accent-tint` et `frame-tint`) |
+| `frame-tint` | `oklch(0.255 0.05 h)` | Fond d'une carte de jeu, et des cartes de la fiche |
+| `frame-muted` | `oklch(0.82 0.04 h)` | Texte secondaire posé sur un fond teinté (jamais du gris sur une couleur) |
+
 ### Typographie
-- Texte : **Geist**. Chiffres (heures, compteurs, pourcentages, dates courtes) : **Geist Mono**. Les deux sont chargées avec `next/font/google` (déjà dans Next.js, pas de nouvelle dépendance).
-- Tailles : 12, 13, 14, 16, 18, 22, 26, 34, 48 et 80 px. Jamais sous 12 px.
-  - 80 px : nom du jeu dans un grand bandeau (desktop) ; 44 à 52 px sur mobile
-  - 34 px : gros chiffres des cartes de statistiques
-  - 26 px : titre de page ; 16 à 18 px : titre de carte
+- Texte : **Archivo** (R14), variable en graisse et en **largeur** (axe `wdth`). Chiffres (heures, compteurs, pourcentages, dates courtes) : **Geist Mono**, chiffres tabulaires : de la mesure, jamais un costume. Les deux sont chargées avec `next/font/google` (déjà dans Next.js, pas de nouvelle dépendance).
+- **La voix de la carte** : les noms de jeux (cartes, bandeaux, aperçu) et le grand titre de l'accueil sont en Archivo **élargi** (`stretch-card`, 112 %), graisse 700 à 800. Les titres de page sont légèrement élargis (`stretch-display`, 104 %). Le texte courant reste à 100 %.
+- Tailles : 12, 13, 14, 15, 16, 18, 22, 28, 36, 44 et 80 px. Jamais sous 12 px.
+  - 80 px : nom du jeu dans un grand bandeau et titre de l'accueil (desktop) ; 44 px sur mobile
+  - 36 px : titres de la connexion et de l'inscription ; 34 px : gros chiffres des cartes de statistiques
+  - 28 px : titre de page ; 16 à 18 px : titre de carte ; 15 px : nom d'un jeu dans sa carte
   - 14 px : texte courant ; 12 à 13 px : libellés et mentions
-- Graisses : 400 texte, 500 libellés, 600 titres de carte et boutons, 700 titres de page, 800 grands titres.
-- Gros titres resserrés : espacement des lettres de -0,03 à -0,06 em.
+- Graisses : 400 texte, 500 libellés, 600 titres de carte et boutons, 700 titres de page et noms de jeux, 800 grands titres.
+- Gros titres resserrés : espacement des lettres de -0,02 à -0,04 em, jamais plus serré que -0,04 em. Titres sur plusieurs lignes équilibrés (`text-wrap-style: balance`).
 
 ### Espacements
-Échelle : 4, 8, 12, 16, 20, 24, 28, 32, 40, 48 px. Marge de page : 16 px sur mobile, 28 px sur desktop. Espace entre les cartes : 16 px. **Pas de largeur maximale** sur les pages membres : le contenu prend toute la largeur disponible, avec une marge de page de 28 px (40 px à partir de 1600 px), pour qu'il n'y ait jamais de bandes vides à gauche et à droite. Sur grand écran, ce sont les grilles qui gagnent des colonnes (voir Points de rupture), pas les lignes de texte qui s'allongent : un paragraphe garde 75 caractères par ligne au plus. Accueil : contenu jusqu'à 1440 px, mur de jaquettes jusqu'au bord.
+Échelle : 4, 8, 12, 16, 20, 24, 28, 32, 40, 48 px. Marge de page : 16 px sur mobile, 28 px sur desktop. Espace entre les cartes : 16 px, aussi entre les cartes de jeu de la bibliothèque, dans les deux sens (R14). **Pas de largeur maximale** sur les pages membres : le contenu prend toute la largeur disponible, avec une marge de page de 28 px (40 px à partir de 1600 px), pour qu'il n'y ait jamais de bandes vides à gauche et à droite. Sur grand écran, ce sont les grilles qui gagnent des colonnes (voir Points de rupture), pas les lignes de texte qui s'allongent : un paragraphe garde 75 caractères par ligne au plus. Accueil : contenu jusqu'à 1440 px, mur de jaquettes jusqu'au bord.
 
 ### Rayons
 - `sm` 6 px : pastilles de statut, onglets, petites étiquettes
@@ -103,14 +118,16 @@ Chaque couleur a une fonction. Les proportions sont visuelles et indicatives.
 - **30 % — surfaces** : `surface` (cartes, barre de navigation, panneaux), `surface-2` (champs, puces, éléments au-dessus d'une carte), `border`. Même teinte que le fond, un peu plus claire : en sombre, ce qui est « au-dessus » est plus clair.
 - **10 % — accent bleu** : réservé à **une** chose qui compte par zone : le bouton principal, l'élément actif de la navigation, le filtre sélectionné, le focus clavier, la barre de progression du temps de jeu. Les boutons secondaires sont neutres (contour ou fond `surface-2`). Les icônes sont neutres, sauf si elles sont actives.
 - **Couleurs de statut** : seulement en petit point ou en texte court, jamais en grande surface ni en bordure de carte.
-- **Images des jeux** : elles apportent la couleur. Le reste de l'interface reste neutre autour d'elles.
+- **Images des jeux et cadres des cartes** : ils apportent la couleur (R14). Le reste de l'interface reste neutre autour d'eux. La teinte d'un jeu n'apparaît que dans ses cartes et sur sa fiche, jamais dans la navigation ni dans les actions de l'appli.
 - **Test du plissement des yeux** : sur chaque écran, avec un flou de 6 px, un seul élément doit ressortir (le bouton principal ou l'image principale).
 
 ### Ombres et effets
-- Carte : bordure `border` de 1 px et un fin reflet en haut (ombre interne blanche à 4 %).
-- Bouton principal : léger halo `accent` sous le bouton.
-- Élément actif de la navigation : fond `accent` à 25 %, contour `accent-text`, halo bleu discret.
-- Grandes images : halo de la couleur du jeu sous le bandeau.
+Les ombres sont toujours décalées vers le bas et floues : plus aucun halo sans décalage (R14).
+- Carte : bordure `border` de 1 px et un fin reflet en haut (ombre interne blanche à 5 %).
+- Carte de jeu : contour `frame` (voir « Cadre des cartes de jeu »), même reflet en haut.
+- Bouton principal : ombre `accent` décalée sous le bouton.
+- Élément actif de la navigation : tuile pleine (`accent` à 25 %) et contour complet `accent-text`. Ni halo, ni trait sur un seul côté.
+- Grandes images : ombre de la couleur du jeu sous le bandeau.
 
 ### Points de rupture
 - Mobile : moins de 1024 px (barre en bas de l'écran)
@@ -172,10 +189,10 @@ Pour tout jeu sans image, la jaquette, la miniature et le bandeau affichent un *
 Aucune lettre ni texte dans ce visuel : le nom du jeu est écrit à côté. Les illustrations des maquettes (viseur, cubes, globe…) sont provisoires et ne sont pas à reproduire.
 
 ## Composants
-- **Navigation desktop (barre d'icônes)** : 80 px de large, fond `surface`. De haut en bas : symbole du logo, Tableau de bord, Découvrir (icône boussole), Bibliothèque, puis en bas le bouton + (Ajouter un jeu, pointillés neutres, bleu au survol et sur la page d'ajout) et l'avatar neutre (menu du compte, déconnexion). Seul l'élément actif est bleu (règle 60-30-10). Élément actif : voir Ombres, plus un petit trait bleu sur le bord gauche. Chaque icône a un libellé accessible et une infobulle.
+- **Navigation desktop (barre d'icônes)** : 80 px de large, fond `surface`. De haut en bas : symbole du logo, Tableau de bord, Découvrir (icône boussole), Bibliothèque, puis en bas le bouton + (Ajouter un jeu, pointillés neutres, bleu au survol et sur la page d'ajout) et l'avatar neutre (menu du compte, déconnexion). Seul l'élément actif est bleu (règle 60-30-10). Élément actif : voir Ombres (tuile pleine et contour complet, plus de trait sur le bord gauche depuis R14). Chaque icône a un libellé accessible et une infobulle.
 - **Navigation mobile (barre du bas)** : Accueil, Découvrir, bouton + bleu au centre (légèrement surélevé), Bibliothèque, Rechercher (ouvre Découvrir avec le focus dans la recherche du catalogue). Fond `surface` presque opaque avec un flou. Masquée sur la fiche et sur l'ajout, remplacées par une barre d'action fixe.
-- **En-tête de page** : petit titre au-dessus (13 px, `muted-foreground`) et grand titre (26 px). Sur le tableau de bord, le grand titre est « Bonjour, [pseudo] » ou « Bonsoir, [pseudo] » selon l'heure de Paris, pseudo en `accent-text`. À droite : barre de recherche (à partir de T7, elle ouvre /library avec la recherche) et bouton « Ajouter un jeu », sauf sur la fiche, où « Enregistrer » est la seule action principale. Retour rond à gauche sur la fiche et l'ajout.
-- **Button** : hauteur 44 à 48 px, rayon `md`. Variantes `primary` (fond `accent`, texte `on-accent`), `secondary` (fond `surface-2`, contour `border`), `ghost` (transparent), `destructive` (fond `danger`, texte `on-danger`), `danger-ghost` (contour et texte `danger-text`). Le grand bouton blanc « Ouvrir la fiche » avec flèche ronde n'existe que sur les grands bandeaux.
+- **En-tête de page** : le grand titre seul (28 px), sans petit titre au-dessus (R14 : la page active est donnée par la navigation). Une donnée utile peut s'écrire dessous en 13 px `muted-foreground` (bibliothèque : « 8 jeux · 2 229 h de jeu »). Sur le tableau de bord, le grand titre est « Bonjour, [pseudo] » ou « Bonsoir, [pseudo] » selon l'heure de Paris, pseudo en `accent-text`. À droite : barre de recherche (à partir de T7, elle ouvre /library avec la recherche) et bouton « Ajouter un jeu », sauf sur la fiche, où « Enregistrer » est la seule action principale. Retour rond à gauche sur la fiche et l'ajout.
+- **Button** : hauteur 44 à 48 px, rayon `md`. Variantes `primary` (fond `accent`, texte `on-accent`), `secondary` (fond `surface-2`, contour `border-input` : il se lit comme un bouton, R14), `ghost` (transparent), `destructive` (fond `danger`, texte `on-danger`), `danger-ghost` (contour et texte `danger-text`). Le grand bouton blanc « Ouvrir la fiche » avec flèche ronde n'existe que sur les grands bandeaux.
 - **Input, Select, Textarea** : fond `surface-2`, contour `border-input`, rayon `md`, hauteur 48 px. Libellé au-dessus (13 px, `muted-foreground`). Focus : contour `accent-text` et halo bleu de 4 px.
 - **Menu déroulant (SelectMenu)** : plus aucune liste du navigateur (`<select>`) dans l'appli. Le genre et le menu des plateformes utilisent le même composant fait maison : bouton de 48 px qui ressemble à un champ, liste en `surface` avec bordure, rayon `lg` et ombre, choix de 40 px avec une coche sur le choix actuel, survol et choix au clavier en `surface-2`. Il s'ouvre depuis son bouton (animation des menus) et se manie entièrement au clavier : flèches, Début/Fin, Entrée, Échap (le focus revient au bouton), et une lettre tapée va au premier choix qui commence par elle. La valeur part avec le formulaire par un champ caché.
 - **Erreur de champ** : contour `danger-text`, message en `danger-text` (12 à 13 px) juste sous le champ, avec une icône. Le message dit quoi faire (« Le pseudo doit faire entre 3 et 20 caractères »). Les messages viennent de `lib/validation.ts`.
@@ -184,10 +201,10 @@ Aucune lettre ni texte dans ce visuel : le nom du jeu est écrit à côté. Les 
 - **Choix en pastilles** (statut) : boutons de 34 à 38 px, rayon `md`. Choisi : fond teinté, contour, coche.
 - **Compteur d'heures** : champ avec boutons − et + de chaque côté, chiffre en Geist Mono.
 - **StarRating** : cinq étoiles `star` avec demi-étoiles, comme en T5 (clavier, lecteur d'écran, bouton « Effacer »).
-- **StatusPill** : point de couleur + libellé, rayon `sm`. Sur une image : version `glass`.
+- **StatusPill** : point de couleur + libellé, rayon `sm`. Sur l'image d'une carte de jeu : puce pleine `frame-tint` (R14). Sur une autre image : version `glass`.
 - **Carte de statistique** : icône et libellé en haut, gros chiffre (34 px) avec son unité en petit, un mini-graphique à droite, une phrase d'explication en bas (12 px, `subtle-foreground`).
 - **Bloc de chiffres sur image** : `glass`, chiffres séparés par des traits fins (temps de jeu, part de ton temps, note, statut).
-- **Jaquette** (bibliothèque) : visuel vertical, pastille de statut en bas à gauche, cœur Favori en haut à droite (Should), puis nom, heures (total de ses plateformes), logos de toutes ses plateformes, étoiles. Une seule plateforme : son logo et son nom. Plusieurs : leurs logos seuls, 3 au plus puis « +2 », avec les noms dans l'infobulle et pour les lecteurs d'écran. Toute la jaquette mène à la fiche de la plateforme principale (voir « Un jeu, plusieurs plateformes »).
+- **Carte de jeu** (bibliothèque, R14 : « carte de collection », classe `card-frame`) : elle porte le thème du jeu. Contour `frame` de 1 px (45 % au repos, plein au survol et au focus), fond `frame-tint`, image en retrait de 4 px (3 px de cadre + 1 px de contour : rayon `lg` − 4 = `md`, arrondis concentriques). Sur l'image : pastille pleine du statut en bas à gauche. Puis la ligne de stats, toujours au même endroit : nom (Archivo élargi), heures (total de ses plateformes, Geist Mono), précédées d'un petit cœur si le jeu est en favori (simple marque, sans disque qui ressemblerait à un bouton), logos de toutes ses plateformes, étoiles. Sur mobile, le nom est seul sur sa ligne. Abandonné : la carte reste à sa place, cadre neutre et image désaturée, libellé écrit. Les miniatures des listes (« Récemment modifiés ») ont le même cadre en petit. Une seule plateforme : son logo et son nom. Plusieurs : leurs logos seuls, 3 au plus puis « +2 », avec les noms dans l'infobulle et pour les lecteurs d'écran. Toute la jaquette mène à la fiche de la plateforme principale (voir « Un jeu, plusieurs plateformes »).
 - **ConfirmDialog** : fenêtre centrée sur fond assombri et flou. Petite bande du visuel du jeu en haut, icône poubelle rouge, titre « Supprimer [jeu] ? », phrase qui dit ce qui sera perdu, puis « Annuler » et « Supprimer » (`destructive`). Échap et « Annuler » ferment. Focus d'abord sur « Annuler ».
 - **Toast** : message en bas au centre après un enregistrement (« Modifications enregistrées », nom du jeu en dessous), icône coche verte, bouton fermer. Il disparaît seul après 4 secondes et il est annoncé aux lecteurs d'écran (`role="status"`). Il apparaît sur la page où l'on arrive.
 - **EmptyState, Skeleton, ErrorState** : voir États.
@@ -195,16 +212,16 @@ Aucune lettre ni texte dans ce visuel : le nom du jeu est écrit à côté. Les 
 ## Écrans
 Chaque bloc est construit par le ticket indiqué. Avant ce ticket, le bloc n'apparaît pas (pas de faux contenu).
 
-- **Accueil (déconnecté)** : logo, « J'ai déjà un compte » et « Créer un compte » en haut (bouton secondaire : le seul bouton bleu de l'écran est celui sous le grand titre) ; grand titre « Tous tes jeux. Une seule liste. », phrase, deux boutons ; à droite, un mur de vraies jaquettes inclinées qui déborde jusqu'au bord de l'écran, avec un bloc de chiffres par-dessus ; en bas, trois cartes qui expliquent l'appli. Contenu jusqu'à 1440 px de large : pas de grandes bandes vides à gauche et à droite sur un grand écran.
+- **Accueil (déconnecté)** : logo, « J'ai déjà un compte » et « Créer un compte » en haut (bouton secondaire : le seul bouton bleu de l'écran est celui sous le grand titre) ; grand titre « Tous tes jeux. Une seule liste. » (la promesse « Une seule liste. » en `foreground`, l'introduction en `muted-foreground`, Archivo élargi), phrase, deux boutons ; à droite, un mur de cartes de jeux inclinées, chacune encadrée de sa couleur, qui déborde jusqu'au bord de l'écran, avec un bloc de chiffres par-dessus ; en bas, **une seule carte de jeu annotée** au lieu de cartes d'icônes (R14) : ses légendes la suivent de haut en bas (statut, heures, plateformes et note, couleur), chacune précédée d'un trait tourné vers elle ; sur mobile, la carte puis ses légendes. Contenu jusqu'à 1440 px de large : pas de grandes bandes vides à gauche et à droite sur un grand écran.
 - **Connexion et inscription** : formulaire dans une carte `surface` avec bordure et léger halo (440 px), centrée verticalement, avec un titre plus grand et 3 courts avantages sous le formulaire (icône + phrase). Champs de 52 px avec une icône à gauche (personne, enveloppe, cadenas), fond `surface-2`, focus bleu avec halo. Mur de vraies jaquettes à droite. Après « Créer mon compte » réussi, une **fenêtre (pop-up)** s'ouvre au centre sur fond assombri, comme la fenêtre de suppression : grande icône d'enveloppe dans un carré bleu, titre « Vérifie ta boîte mail », phrase « On t'a envoyé un lien de confirmation à <adresse tapée>. Clique dessus, puis connecte-toi. », petite aide « Rien reçu ? Regarde dans les spams, l'email peut mettre une minute. », bouton principal « Aller à la connexion », et fermeture par Échap ou la croix. Le texte reste le même que l'adresse soit nouvelle ou déjà inscrite (règle de l'audit : on ne révèle pas si un email existe). Jamais en rouge. L'email de confirmation est pour l'instant celui de Supabase par défaut (en anglais) : modifier les emails demande de brancher un serveur d'envoi (SMTP). Un modèle aux couleurs de GAMEPLAY est prêt dans `docs/supabase/email-confirmation.html` pour ce jour-là. Sur mobile : petite mosaïque en haut, carte du formulaire, bouton en bas.
-- **Tableau de bord** (T8) : grand bandeau du jeu le plus joué ; « À reprendre » (jeux en rotation ou en cours, sans celui du bandeau) ; trois cartes de statistiques (temps de jeu, jeux, note moyenne) ; « Récemment modifiés » ; carte « Statuts » (barre de répartition, puis une ligne par statut avec nombre, pourcentage et miniatures). Aucune carte avec une grande zone vide : une carte prend la hauteur de son contenu, et les colonnes s'organisent pour finir à la même hauteur. Avec peu de jeux « À reprendre », la carte reste compacte.
-- **Bibliothèque** : en-tête avec le nombre de jeux et d'heures ; **une seule barre de filtres** : recherche, puis pastilles de statut compactes (« Tous » et seulement les statuts qui ont des jeux, chacune avec son nombre), puis le menu des plateformes. Le menu des plateformes est un vrai menu de l'appli (pas la liste du navigateur) : il s'ouvre depuis son bouton, liste les plateformes avec leur logo et leur nombre de jeux, se manie au clavier (flèches, Début/Fin, Entrée, Échap, puis le focus revient au bouton). Sans plateforme choisie, le bouton affiche « Plateformes ». Grille de vraies jaquettes, avec une carte « Ajouter un jeu » en pointillés à la fin de la grille. (Genre et favoris : Should, tri : Could.)
-- **Fiche d'un jeu** : toute la page au thème du jeu, en-tête compris (voir « Thème tiré de l'image ») ; bandeau pleine largeur avec la **bannière du jeu** (genre, plateforme, favori, nom en grand, date d'ajout, bloc de chiffres par-dessus) et le bouton « Changer l'image » ; dessous, une grille sans trou : à gauche « Mon avancement » (statut, heures, note, avis, Enregistrer, Annuler, puis un lien discret « Supprimer ce jeu » en `danger-text` tout en bas de la carte) ; à droite, une colonne qui a la même hauteur : « Mes plateformes » puis « Infos » (genre, total d'heures toutes plateformes, ajouté le, dernière modification). Plus de grande carte « Supprimer ce jeu ». Dans « Infos » : « Couleur de la fiche » (8 pastilles rondes, la couleur actuelle cochée). À partir de 1600 px : 3 colonnes de même hauteur. (Couleur de la fiche : Should.) Si le jeu a un identifiant Steam : carte « Avis Steam » sous la grille (voir plus bas). Sur la fiche de CS2 : carte « Mes stats Faceit » (voir plus bas).
-- **Découvrir** (`/discover`) : en haut, un bandeau avec la bannière d'un jeu populaire (bords en fondu) et une grande **recherche dans le catalogue Steam** (« Chercher un jeu… »). Dessous, des rangées horizontales qui défilent (flèches sur desktop, glisser au doigt sur mobile, clavier) : **Nouveautés**, **Populaires**, **À venir** (avec la date prévue, ou « Bientôt »), puis **Tu y as peut-être joué ?** (les populaires que je n'ai pas encore). Chaque jeu : jaquette verticale, nom, date de sortie ; en bas, « Ajouter » (bouton secondaire, ouvre l'ajout pré-rempli : nom, image Steam, thème détecté) ou la pastille « Dans ta bibliothèque » (mène à ma fiche). Toute la jaquette mène à la page du jeu dans le catalogue. Pendant la recherche, les résultats remplacent les rangées, en grille. Aucun prix nulle part. En bas de page, en petit : « Données : Steam ».
-- **Page d'un jeu du catalogue** (`/discover/[steamAppId]`) : construite **exactement comme la fiche** (R11) : même en-tête, même bandeau (même hauteur, bannière nette, mêmes fondus, même long dégradé vers la grille), page à la couleur de la jaquette (teinte exacte de R12). Sur le bandeau : genres, nom, date et développeur, « Ajouter à ma bibliothèque » (ou « Voir ma fiche ») et « Voir sur Steam ». Pas de grand vide au-dessus du nom. Dessous, une grille sans trou, colonnes de même hauteur : « À propos » (description courte, puis Sortie, Développeur, Genres, Plateformes Steam) et « Avis Steam », qui prend 2 parts sur 3 à partir de 1280 px. Pas de prix, pas de lien d'achat.
+- **Tableau de bord** (T8) : grand bandeau du jeu le plus joué ; « À reprendre » (jeux en rotation ou en cours, sans celui du bandeau) ; trois cartes de statistiques (temps de jeu, jeux, note moyenne) ; « Récemment modifiés » ; carte « Statuts » (barre de répartition, puis une ligne par statut avec nombre, pourcentage et miniatures). Aucune carte avec une grande zone vide : une carte prend la hauteur de son contenu, et les colonnes s'organisent pour finir à la même hauteur. Avec peu de jeux « À reprendre », la carte reste compacte. R14 : chaque jeu de « À reprendre » est une mini-carte encadrée de sa couleur ; dans « Statuts », les lignes restent groupées en haut (pas de trous quand la carte s'étire) ; dans le bandeau, les heures du jeu sont libellées « sur ce jeu », pour ne pas les confondre avec le temps de jeu total.
+- **Bibliothèque** : en-tête avec le nombre de jeux et d'heures ; **une seule barre de filtres** : recherche, puis pastilles de statut compactes (« Tous » et seulement les statuts qui ont des jeux, chacune avec son nombre), puis le menu des plateformes. Le menu des plateformes est un vrai menu de l'appli (pas la liste du navigateur) : il s'ouvre depuis son bouton, liste les plateformes avec leur logo et leur nombre de jeux, se manie au clavier (flèches, Début/Fin, Entrée, Échap, puis le focus revient au bouton). Sans plateforme choisie, le bouton affiche « Plateformes ». Grille de cartes de jeu encadrées (écart de 16 px), avec une carte « Ajouter un jeu » en pointillés neutres à la fin de la grille. (Genre et favoris : Should, tri : Could.)
+- **Fiche d'un jeu** : toute la page au thème du jeu, en-tête compris (voir « Thème tiré de l'image ») ; bandeau pleine largeur avec la **bannière du jeu** (genre, plateforme, favori, nom en grand, date d'ajout, bloc de chiffres par-dessus) et le bouton « Changer l'image » ; dessous, une grille sans trou : à gauche « Mon avancement » (statut, heures, note, avis, Enregistrer, Annuler, puis un lien discret « Supprimer ce jeu » en `danger-text` tout en bas de la carte) ; à droite, une colonne qui a la même hauteur : « Mes plateformes » puis « Infos » (genre, total d'heures toutes plateformes, ajouté le, dernière modification). Plus de grande carte « Supprimer ce jeu ». Dans « Infos » : « Couleur de la fiche » (8 pastilles rondes, la couleur actuelle cochée). R14 : les cartes de la fiche sont sur `frame-tint` (contour teinté), les champs et les puces sur `accent-tint`, le texte secondaire en `frame-muted` (classe `tinted-page`) ; le nom du jeu est en Archivo élargi ; « Mon avis » ne s'étire plus pour remplir la carte, pour qu'« Enregistrer » remonte. À partir de 1600 px : 3 colonnes de même hauteur. (Couleur de la fiche : Should.) Si le jeu a un identifiant Steam : carte « Avis Steam » sous la grille (voir plus bas). Sur la fiche de CS2 : carte « Mes stats Faceit » (voir plus bas).
+- **Découvrir** (`/discover`) : en haut, un bandeau avec la bannière d'un jeu populaire (bords en fondu) et une grande **recherche dans le catalogue Steam** (« Chercher dans le catalogue Steam… »). Dessous, des rangées horizontales qui défilent (flèches sur desktop, glisser au doigt sur mobile, clavier) : **Nouveautés**, **Populaires**, **À venir** (avec la date prévue, ou « Bientôt »), puis **Tu y as peut-être joué ?** (les populaires que je n'ai pas encore). Chaque jeu est une carte de jeu (R14) : cadre neutre tant que le jeu n'est pas dans ma bibliothèque, cadre bleu GAMEPLAY s'il y est (le libellé reste écrit) ; jaquette verticale, nom, date de sortie ; en bas, « Ajouter » (bouton secondaire, ouvre l'ajout pré-rempli : nom, image Steam, thème détecté) ou la pastille « Dans ta bibliothèque » (mène à ma fiche). Toute la jaquette mène à la page du jeu dans le catalogue. Pendant la recherche, les résultats remplacent les rangées, en grille. Aucun prix nulle part. En bas de page, en petit : « Données : Steam ».
+- **Page d'un jeu du catalogue** (`/discover/[steamAppId]`) : construite **exactement comme la fiche** (R11) : même en-tête, même bandeau (même hauteur, bannière nette, mêmes fondus, même long dégradé vers la grille), page à la couleur de la jaquette (teinte exacte de R12). Sur le bandeau : genres, nom, date et développeur, « Ajouter à ma bibliothèque » (ou « Voir ma fiche ») et « Voir sur Steam ». Pas de grand vide au-dessus du nom. Dessous, une grille sans trou, colonnes de même hauteur : « À propos » (description courte, puis Sortie, Développeur, Genres, Systèmes (Steam)) et « Avis Steam », qui prend 2 parts sur 3 à partir de 1280 px. Pas de prix, pas de lien d'achat. R14 : cartes teintées comme sur la fiche (`tinted-page`).
 - **Carte « Avis Steam »** (revue en R11) : la part d'avis positifs devient une **note en étoiles** sur 5 (pourcentage ÷ 20, arrondi à la demi-étoile : 80 % → 4 étoiles), avec les mêmes étoiles que ma note mais en lecture seule, et toujours le texte à côté (« 4 / 5 · 80 % d'avis positifs · 3 059 889 avis ») : jamais les étoiles seules. Deux lignes d'étoiles : « Tous les avis » et « 30 derniers jours », plus une petite courbe de la part d'avis positifs sur les 12 derniers mois. Quand l'adresse des avis de Steam répond : le libellé de Steam (« Très positives ») et 3 **vrais avis** en français. Sinon, la carte reste remplie avec les étoiles et la courbe, plus « Lire les avis sur Steam » : **jamais d'avis inventé**. Chaque vrai avis : pouce (en haut ou en bas, avec « Recommandé » ou « Pas recommandé » écrit, jamais la couleur seule), heures de jeu de l'auteur, date, texte coupé à 300 caractères avec « Lire la suite sur Steam » (lien externe, nouvel onglet). Texte toujours affiché comme du texte, jamais comme du HTML. Sans avis en français : « Pas encore d'avis en français » et le lien vers Steam. Mention « Avis publics de Steam ».
 - **Carte « Mes stats Faceit »** (fiche de CS2 seulement) : sans pseudo relié, un champ « Ton pseudo Faceit » et le bouton « Relier ». Avec un pseudo : avatar Faceit, pseudo, niveau (1 à 10, pastille ronde), ELO en grand (Geist Mono), puis K/D moyen, % de victoires, nombre de matchs, et les 5 derniers résultats en petites pastilles V ou D (lettre écrite, pas seulement la couleur : `success-text` et `danger-text`). Liens « Voir sur Faceit » et « Changer de pseudo ». Erreurs : pseudo introuvable (« Aucun joueur Faceit avec ce pseudo »), Faceit indisponible (« Stats Faceit indisponibles, réessaie plus tard »). Mention « Données : FACEIT ».
-- **Ajouter un jeu** : en deux colonnes. À gauche, une carte avec 3 étapes : 1. « Ton jeu » (nom, genre, puis les jaquettes trouvées sur Steam en grille, ou un lien collé) ; 2. « Où tu y joues » (tuiles avec logos) ; 3. « Ton avancement » (statut). Bouton « Ajouter à ma bibliothèque » juste sous la dernière étape. À droite, un **aperçu vivant** de la jaquette (image choisie, nom, plateforme, statut) qui reste visible au défilement. Le fond de la page reste neutre (`background`) : **pas de photo floutée derrière**. Quand une image est choisie, seul un halo doux de la couleur du thème détecté apparaît derrière l'aperçu, et l'aperçu prend ce thème. Sur mobile : une colonne, aperçu en haut en petit, bouton fixé en bas.
+- **Ajouter un jeu** : en deux colonnes. À gauche, une carte avec 3 étapes : 1. « Ton jeu » (nom, genre, puis les jaquettes trouvées sur Steam en grille, ou un lien collé) ; 2. « Où tu y joues » (tuiles avec logos) ; 3. « Ton avancement » (statut). Bouton « Ajouter à ma bibliothèque » juste sous la dernière étape. À droite, un **aperçu vivant** (image choisie, nom, plateforme, statut) qui reste visible au défilement : c'est la carte de jeu elle-même (R14), qui naît avec un cadre neutre puis prend la teinte de l'image dès qu'elle est lue (couleur en 300 ms, sans mouvement). Le fond de la page reste neutre (`background`) : **pas de photo floutée derrière**. Quand une image est choisie, seul un halo doux de la couleur du thème détecté apparaît derrière l'aperçu, et l'aperçu prend ce thème. Sur mobile : une colonne, aperçu en haut en petit, bouton fixé en bas.
 
 ## Écrans de référence
 Les maquettes validées sont dans `docs/screens/`. L'agent s'en sert comme référence visuelle et implémente chaque écran avec les composants et les tokens de ce fichier, sans recopier de code de maquette. Les jeux, les heures, les notes et les illustrations sont des exemples.
@@ -229,7 +246,7 @@ Chaque liste et chaque écran qui charge des données prévoit :
 
 ## Animations
 Courtes et utiles, jamais décoratives :
-- Survol d'une carte de jeu : elle monte de 3 px avec une ombre (0,2 s).
+- Survol ou focus clavier d'une carte de jeu (R14) : la carte ne bouge pas. Son contour passe à `frame` plein, et un reflet holographique traverse l'image une fois (`--duration-holo` 560 ms, `ease-out`). C'est le seul moment animé qui fait signature. Sans animation, seul le contour change.
 - Clic sur un bouton ou une puce : léger enfoncement (scale 0,97).
 - Fenêtre de suppression : fond qui apparaît en fondu, fenêtre qui grandit légèrement (0,22 s).
 - Toast : glisse depuis le bas (0,35 s).
@@ -245,15 +262,15 @@ Courtes et utiles, jamais décoratives :
 - Tout est coupé quand le système demande moins d'animations (`prefers-reduced-motion`) ; les retours d'état restent (couleur, texte), seuls les mouvements disparaissent.
 
 ## Accessibilité
-- Contrastes vérifiés (WCAG AA), sur `background` / `surface` / `surface-2` :
-  - `foreground` : 18,7 / 17,5 / 16,2:1
-  - `muted-foreground` : 8,0 / 7,4 / 6,9:1
-  - `subtle-foreground` : 5,8 / 5,4 / 5,0:1
-  - `danger-text` : 7,3 / 6,8 / 6,3:1 ; `success-text` : 11,6 / 10,8 / 10,1:1 ; `star` : 12,1 / 11,3 / 10,5:1
-  - Statuts écrits en couleur : 6,8:1 au minimum (En pause sur `surface-2`) ; Abandonné en point seulement
-  - `border-input` (élément d'interface) : 3,9 / 3,6 / 3,4:1
-  - `on-accent` sur `accent` : 5,2:1 (bleu), 4,8:1 au minimum (rouge) ; `on-danger` sur `danger` : 4,8:1
-  - `accent-text` sur `background`, `surface` et `accent-tint` : 6,1:1 au minimum pour tous les thèmes
+- Contrastes vérifiés (WCAG AA) par script (R14 : réduction de gamut faite de deux façons, on garde le pire), pire ratio sur `background`, `surface` et `surface-2` :
+  - `foreground` : 15,1:1 ; `muted-foreground` : 8,7:1 ; `subtle-foreground` : 6,6:1
+  - `danger-text` : 6,8:1 ; `success-text` : 10,2:1 ; `star` : 10,1:1
+  - Statuts écrits en couleur : 7,2:1 au minimum (En rotation sur `surface-2`) ; Abandonné en point seulement (3,9:1)
+  - `border-input` (élément d'interface) : 4,25:1 ; 3,72:1 au minimum sur `accent-tint` (jaune) et 3,90:1 sur `frame-tint`
+  - `on-accent` sur `accent` : 4,83:1 au minimum (rouge), 4,59:1 sur les 360 teintes ; `on-danger` sur `danger` : 5,86:1
+  - `accent-text` : 6,04:1 au minimum pour les 8 thèmes (rouge sur `surface-2`), 5,82:1 sur `frame-tint` ; 7,73:1 au minimum sur les 360 teintes
+  - Sur fond teinté (fiche, cartes de jeu), pire des 8 thèmes et des 360 teintes : `foreground` 13,2:1, `frame-muted` 8,4:1, `subtle-foreground` 5,77:1, statuts 6,3:1, `danger-text` 5,96:1
+  - `frame` (contour plein, interface) : 4,83:1 au minimum sur `frame-tint`, 5,37:1 sur `accent-tint`. Au repos, le contour à 45 % est décoratif : l'image et le nom disent déjà ce qu'est la carte.
 - Focus clavier toujours visible : contour de 2 px en `accent-text`, décalé de 3 px.
 - Zones cliquables d'au moins 44 × 44 px.
 - Chaque icône seule a un `aria-label` ; les logos de plateforme sont décoratifs quand le nom est écrit à côté.

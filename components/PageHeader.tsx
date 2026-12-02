@@ -7,8 +7,10 @@ import MemberAccountMenu from "@/components/MemberAccountMenu";
 import { buttonClassName } from "@/components/ui/Button";
 
 // En-tête commun des pages réservées (DESIGN.md, En-tête de page ; maquettes desktop-01 et mobile-01).
-// - À gauche : retour rond (backLink, sur la fiche et l'ajout), petit titre (eyebrow, 13 px)
-//   et grand titre de la page (title, 26 px, h1). Le titre trop long est coupé avec « … ».
+// - À gauche : retour rond (backLink, sur la fiche et l'ajout) et grand titre de la page (title, 28 px,
+//   h1). Le titre trop long est coupé avec « … ». R14 : plus de petit titre au-dessus du titre (la page
+//   active est donnée par la navigation) ; une donnée utile (meta, 13 px) peut s'écrire dessous,
+//   comme « 8 jeux · 2 229 h de jeu » sur la bibliothèque.
 // - À droite : la recherche (T7, HeaderSearch : barre sur desktop, bouton loupe sur mobile),
 //   masquée avec showSearch={false} (sur /library, « Filtrer par nom… » la remplace) ;
 //   « Ajouter un jeu » à partir de 1024 px (en dessous, c'est le + de la barre du bas),
@@ -16,13 +18,13 @@ import { buttonClassName } from "@/components/ui/Button";
 //   (sur desktop, ils sont en bas de la barre d'icônes).
 // loading : version des écrans de chargement (loading.tsx). Rien n'est lu dans Supabase :
 // l'avatar est un rond gris, et titlePlaceholder remplace un titre pas encore connu.
-// Hauteur minimale de 52 px : petit titre et grand titre tiennent dedans, et le contenu
-// de la page ne bouge pas quand le petit titre apparaît.
+// Hauteur minimale de 52 px : titre et ligne meta tiennent dedans, et le contenu de la page ne bouge
+// pas quand la ligne meta apparaît.
 // titleAs="p" : le grand titre n'est pas le titre principal de la page (h1). Sur la fiche,
 // « Fiche du jeu » est un simple texte : le h1 est le nom du jeu, dans le bandeau.
 
 type PageHeaderProps = {
-  eyebrow?: ReactNode;
+  meta?: ReactNode;
   title?: ReactNode;
   titleAs?: "h1" | "p";
   backLink?: { href: string; label: string };
@@ -33,7 +35,7 @@ type PageHeaderProps = {
 };
 
 export default function PageHeader({
-  eyebrow,
+  meta,
   title,
   titleAs: TitleTag = "h1",
   backLink,
@@ -57,14 +59,14 @@ export default function PageHeader({
         )}
 
         <div className="min-w-0">
-          {eyebrow && <p className="truncate text-label text-muted-foreground">{eyebrow}</p>}
           {titlePlaceholder ? (
             <div aria-hidden="true" className="flex h-8 items-center">
               <span className="skeleton h-6 w-56 max-w-full rounded-sm" />
             </div>
           ) : (
-            title && <TitleTag className="truncate text-3xl font-bold text-foreground">{title}</TitleTag>
+            title && <TitleTag className="truncate text-3xl font-bold stretch-display text-foreground">{title}</TitleTag>
           )}
+          {meta && <p className="mt-0.5 truncate text-label text-muted-foreground">{meta}</p>}
         </div>
       </div>
 

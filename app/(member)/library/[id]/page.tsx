@@ -61,7 +61,7 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
     return (
       <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-7 md:py-8 3xl:px-10">
         <div className="flex w-full flex-1 flex-col">
-          <PageHeader backLink={BACK_LINK} eyebrow="Bibliothèque" title="Fiche du jeu" />
+          <PageHeader backLink={BACK_LINK} title="Fiche du jeu" />
           <ErrorState
             title="Impossible de charger ce jeu"
             description="La connexion au serveur a échoué. Ton jeu n'est pas perdu : vérifie ta connexion puis réessaie."
@@ -85,15 +85,16 @@ export default async function GamePage({ params }: PageProps<"/library/[id]">) {
   return (
     <main
       {...themeScopeProps(entry.theme, entry.themeHue)}
-      className="relative flex w-full flex-1 flex-col px-4 py-6 md:px-7 md:py-8 3xl:px-10"
+      className="tinted-page relative flex w-full flex-1 flex-col px-4 py-6 md:px-7 md:py-8 3xl:px-10"
     >
       {/* Fond teinté de la couleur du jeu (DESIGN.md) : uni derrière l'en-tête et le bandeau, puis un
-          long dégradé vers le fond de la page (R11) */}
+          long dégradé vers le fond de la page (R11). R14 (tinted-page) : les cartes de la fiche sont
+          sur frame-tint, les champs sur accent-tint, le texte secondaire en frame-muted. */}
       <ThemeBackdrop />
 
       {/* Desktop seulement. « Fiche du jeu » n'est pas le h1 : c'est le nom du jeu, dans le bandeau. */}
       <div className="relative hidden w-full lg:block">
-        <PageHeader backLink={BACK_LINK} eyebrow="Bibliothèque" title="Fiche du jeu" titleAs="p" showAddGame={false} />
+        <PageHeader backLink={BACK_LINK} title="Fiche du jeu" titleAs="p" showAddGame={false} />
       </div>
 
       {/* Bandeau pleine largeur : il sort de la marge de la page pour toucher les bords */}

@@ -8,21 +8,25 @@ import type { Status } from "@/lib/types";
 // - "glass" : posée sur une image ou un dégradé (GameCover). Verre flouté, libellé en foreground :
 //   sous le verre, le fond change d'un jeu à l'autre, et un libellé en couleur pourrait passer
 //   sous le contraste AA ; le point garde la couleur du statut.
+// - "frame" (R14) : sur l'image d'une carte de jeu. Puce pleine frame-tint (la teinte du jeu), jamais
+//   de verre ; libellé en foreground, point de la couleur du statut.
 
 type StatusPillProps = {
   status: Status;
-  variant?: "solid" | "glass";
+  variant?: "solid" | "glass" | "frame";
   className?: string;
 };
 
 const VARIANT_CLASSES = {
   solid: "border-border bg-surface-2",
   glass: "border-glass-border bg-glass backdrop-blur-md",
+  // Fond de la carte qui la porte : teinté, ou neutre sur une carte neutre ou Abandonnée (--card-tint)
+  frame: "border-transparent bg-[var(--card-tint,var(--frame-tint))]",
 } as const;
 
 export default function StatusPill({ status, variant = "solid", className = "" }: StatusPillProps) {
   const colors = STATUS_COLOR_CLASSES[status];
-  const labelColor = variant === "glass" ? "text-foreground" : colors.text;
+  const labelColor = variant === "solid" ? colors.text : "text-foreground";
 
   return (
     <span

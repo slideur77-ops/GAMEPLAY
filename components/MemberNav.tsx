@@ -63,8 +63,9 @@ const ADD_GAME_LABEL = "Ajouter un jeu";
 const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent-text";
 
-// Élément actif : fond accent à 25 %, contour accent-text, halo bleu discret (DESIGN.md, Ombres)
-const ACTIVE_CLASSES = "bg-accent/25 text-accent-text shadow-nav-active";
+// Élément actif (R14) : tuile pleine (accent à 25 %), contour complet en accent-text et aria-current.
+// Plus de halo, ni de trait sur le bord gauche (DESIGN.md, Navigation).
+const ACTIVE_CLASSES = "border-accent-text bg-accent/25 text-accent-text";
 
 function isOnPage(currentPath: string | null, href: string) {
   return currentPath !== null && (currentPath === href || currentPath.startsWith(`${href}/`));
@@ -96,8 +97,8 @@ function BottomBarLink({ link, isActive }: { link: NavLink; isActive: boolean })
       }`}
     >
       <span
-        className={`flex h-9 w-12 items-center justify-center rounded-md transition-colors ${
-          isActive ? ACTIVE_CLASSES : ""
+        className={`flex h-9 w-12 items-center justify-center rounded-md border transition-colors ${
+          isActive ? ACTIVE_CLASSES : "border-transparent"
         }`}
       >
         <link.Icon className="size-5" />
@@ -123,20 +124,9 @@ function BottomBarAddLink({ isActive }: { isActive: boolean }) {
   );
 }
 
-// Barre d'icônes : un élément de la liste. Le petit trait bleu de la page active touche le bord
-// gauche de la barre (barre de 80 px, élément de 48 px centré : 16 px de chaque côté, d'où -left-4).
-function SideBarItem({ isActive, children }: { isActive: boolean; children: ReactNode }) {
-  return (
-    <li className="relative">
-      {isActive && (
-        <span
-          aria-hidden="true"
-          className="absolute top-1/2 -left-4 h-6 w-1 -translate-y-1/2 rounded-r-full bg-accent-text"
-        />
-      )}
-      {children}
-    </li>
-  );
+// Barre d'icônes : un élément de la liste (R14 : plus de trait sur le bord gauche, la tuile suffit)
+function SideBarItem({ children }: { children: ReactNode }) {
+  return <li className="relative">{children}</li>;
 }
 
 // Barre d'icônes : icône seule dans un carré de 48 px, avec son infobulle
@@ -148,7 +138,7 @@ function SideBarLink({ link, isActive }: { link: NavLink; isActive: boolean }) {
       aria-current={isActive ? "page" : undefined}
       className={`group relative flex size-12 items-center justify-center rounded-md border transition-colors ${FOCUS_RING} ${
         isActive
-          ? `border-accent-text ${ACTIVE_CLASSES}`
+          ? ACTIVE_CLASSES
           : "border-border text-muted-foreground hover:bg-surface-2 hover:text-foreground"
       }`}
     >
@@ -169,7 +159,7 @@ function SideBarAddLink({ isActive }: { isActive: boolean }) {
       aria-current={isActive ? "page" : undefined}
       className={`group relative flex size-12 items-center justify-center rounded-md border border-dashed transition-colors ${FOCUS_RING} ${
         isActive
-          ? `border-accent-text ${ACTIVE_CLASSES}`
+          ? ACTIVE_CLASSES
           : "border-border-input text-muted-foreground hover:border-accent-text hover:text-accent-text"
       }`}
     >
@@ -241,13 +231,13 @@ export function MemberNavBars({ currentPath, account }: MemberNavBarsProps) {
         </div>
 
         <ul className="mt-8 flex flex-col items-center gap-3">
-          <SideBarItem isActive={isHomeActive}>
+          <SideBarItem>
             <SideBarLink link={HOME} isActive={isHomeActive} />
           </SideBarItem>
-          <SideBarItem isActive={isDiscoverActive}>
+          <SideBarItem>
             <SideBarLink link={DISCOVER} isActive={isDiscoverActive} />
           </SideBarItem>
-          <SideBarItem isActive={isLibraryActive}>
+          <SideBarItem>
             <SideBarLink link={LIBRARY} isActive={isLibraryActive} />
           </SideBarItem>
         </ul>
@@ -255,7 +245,7 @@ export function MemberNavBars({ currentPath, account }: MemberNavBarsProps) {
         {/* En bas : le + (Ajouter un jeu), puis l'avatar et le menu du compte */}
         <div className="mt-auto flex flex-col items-center gap-5">
           <ul>
-            <SideBarItem isActive={isAddGameActive}>
+            <SideBarItem>
               <SideBarAddLink isActive={isAddGameActive} />
             </SideBarItem>
           </ul>

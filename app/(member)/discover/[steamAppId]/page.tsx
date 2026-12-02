@@ -46,7 +46,7 @@ export default async function CatalogGamePage({ params }: PageProps<"/discover/[
     console.error("Jeu du catalogue indisponible :", error instanceof Error ? error.message : error);
     return (
       <main className={PAGE_CLASSES}>
-        <PageHeader backLink={BACK_LINK} eyebrow="Catalogue Steam" title="Jeu du catalogue" showAddGame={false} />
+        <PageHeader backLink={BACK_LINK} title="Jeu du catalogue" showAddGame={false} />
         <ErrorState
           title="Impossible de charger ce jeu"
           description="Le catalogue de Steam ne répond pas. Réessaie dans un instant."
@@ -62,13 +62,14 @@ export default async function CatalogGamePage({ params }: PageProps<"/discover/[
   const ownedEntryId = games ? findOwnedEntryId(game, buildOwnedGames(games)) : null;
 
   return (
-    <DetectedThemeScope steamAppId={steamAppId} className={PAGE_CLASSES}>
+    // R14 (tinted-page) : comme la fiche, les cartes de la page prennent la teinte du jeu
+    <DetectedThemeScope steamAppId={steamAppId} className={`tinted-page ${PAGE_CLASSES}`}>
       {/* Fond teinté de la couleur détectée, exactement comme la fiche (R11) */}
       <ThemeBackdrop />
       {/* Desktop seulement, comme la fiche (sur mobile, le retour est sur le bandeau).
           « Jeu du catalogue » n'est pas le h1 : c'est le nom du jeu, dans le bandeau */}
       <div className="relative hidden w-full lg:block">
-        <PageHeader backLink={BACK_LINK} eyebrow="Catalogue Steam" title="Jeu du catalogue" titleAs="p" showAddGame={false} />
+        <PageHeader backLink={BACK_LINK} title="Jeu du catalogue" titleAs="p" showAddGame={false} />
       </div>
 
       <CatalogGameBanner game={game} ownedEntryId={ownedEntryId} />

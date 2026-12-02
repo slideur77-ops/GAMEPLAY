@@ -16,7 +16,7 @@ export default function DashboardLoading() {
         <p role="status" className="sr-only">
           Chargement de ton tableau de bord…
         </p>
-        <PageHeader eyebrow="Tableau de bord" titlePlaceholder loading />
+        <PageHeader titlePlaceholder loading />
 
         <div aria-hidden="true" className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_--spacing(90)] xl:grid-rows-[auto_auto_1fr] 3xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.5fr)_minmax(0,1fr)]">
           {/* Bandeau */}

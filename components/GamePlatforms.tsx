@@ -68,9 +68,9 @@ export default function GamePlatforms({
         <h2 id="game-platforms-title" className="text-base font-semibold text-foreground">
           Mes plateformes
         </h2>
-        <span className="font-mono text-xs text-subtle-foreground">
-          {platforms.length}
-          <span className="sr-only"> {platforms.length > 1 ? "plateformes" : "plateforme"}</span>
+        {/* R14 (F33) : le compteur a son unité, écrite */}
+        <span className="text-xs text-subtle-foreground">
+          <span className="font-mono">{platforms.length}</span> {platforms.length > 1 ? "plateformes" : "plateforme"}
         </span>
       </div>
 

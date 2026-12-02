@@ -28,7 +28,6 @@ export default function NewGameLoading() {
 
         <PageHeader
           backLink={{ href: "/library", label: "Revenir à la bibliothèque" }}
-          eyebrow="Bibliothèque"
           title="Ajouter un jeu"
           showAddGame={false}
           loading

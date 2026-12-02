@@ -8,6 +8,7 @@ import StatusPill from "@/components/ui/StatusPill";
 import { STATUS_COLOR_CLASSES, STATUS_LABELS } from "@/lib/constants";
 import { getPercent } from "@/lib/dashboard";
 import { formatHours, formatPercent, formatTimeAgo } from "@/lib/format";
+import { themeScopeProps } from "@/lib/theme-scope";
 import type { LibraryGame } from "@/lib/types";
 
 // « Récemment modifiés » du tableau de bord (T8, US-07 ; maquettes desktop-01 et etat-01) :
@@ -79,6 +80,25 @@ export default function DashboardRecent({ games, totalHours, now, className = ""
   );
 }
 
+// Miniature encadrée de la couleur du jeu (R14, carte de collection en petit) : contour plein frame,
+// fond frame-tint, image en retrait de 2 px (arrondi md − 2). Abandonné : cadre neutre, image désaturée.
+function FramedThumbnail({ game, sizes, className }: { game: LibraryGame; sizes: string; className: string }) {
+  const dropped = game.status === "dropped";
+  return (
+    <span
+      {...themeScopeProps(game.theme, game.themeHue)}
+      className={`block shrink-0 rounded-md border p-px ${dropped ? "border-border-input bg-surface" : "border-frame bg-frame-tint"} ${className}`}
+    >
+      <GameImage
+        game={toImageSource(game)}
+        decorative
+        sizes={sizes}
+        className={`aspect-3/4 w-full rounded-nest-in [--radius-outer:var(--radius-md)] [--pad:2px] ${dropped ? "saturate-30" : ""}`}
+      />
+    </span>
+  );
+}
+
 // Moins de 1024 px : une ligne par jeu (miniature, nom et heures, statut et plateformes, « il y a 2 h »)
 function RecentList({ games, now }: { games: LibraryGame[]; now: Date }) {
   return (
@@ -88,7 +108,7 @@ function RecentList({ games, now }: { games: LibraryGame[]; now: Date }) {
         return (
           <li key={game.id}>
             <Link href={`/library/${game.mainEntryId}`} className={`flex items-center gap-3 rounded-md py-3 ${FOCUS_RING}`}>
-              <GameImage game={toImageSource(game)} decorative sizes="40px" className="aspect-3/4 w-10 shrink-0 rounded-md border border-border" />
+              <FramedThumbnail game={game} sizes="40px" className="w-10" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
                   <h3 title={game.name} className="min-w-0 truncate text-sm font-semibold text-foreground">
@@ -165,7 +185,7 @@ function RecentTable({
             <tr key={game.id} className={`group ${index >= COMPACT_COUNT ? "hidden 3xl:table-row" : ""}`}>
               <td className={`${cell} rounded-l-md`}>
                 <Link href={`/library/${game.mainEntryId}`} className={`flex items-center gap-3 rounded-md ${FOCUS_RING}`}>
-                  <GameImage game={toImageSource(game)} decorative sizes="36px" className="aspect-3/4 w-9 shrink-0 rounded-md border border-border" />
+                  <FramedThumbnail game={game} sizes="36px" className="w-9" />
                   <span className="min-w-0">
                     <span title={game.name} className="block truncate text-sm font-semibold text-foreground">
                       {game.name}

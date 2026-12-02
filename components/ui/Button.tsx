@@ -3,7 +3,8 @@ import type { ComponentProps } from "react";
 // Button de DESIGN.md, avec ses cinq variantes :
 // - primary : l'action principale de l'écran (fond accent, léger halo accent sous le bouton) ;
 //   plus sombre au survol (accent-hover) et pressé (accent-active), jamais plus clair (R5) ;
-// - secondary : une action secondaire (fond surface-2, contour border) ;
+// - secondary : une action secondaire (fond surface-2, contour border-input : visible comme un bouton,
+//   3:1 au moins, R14) ;
 // - ghost : une petite action sans fond, en accent-text (ex. « Effacer » la note) ;
 // - destructive : confirmer une suppression (fond danger, texte on-danger) ;
 // - danger-ghost : ouvrir une suppression, contour et texte danger-text (« Supprimer ce jeu »).
@@ -12,7 +13,7 @@ type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive" | "danger
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: "bg-accent text-on-accent shadow-button hover:bg-accent-hover active:bg-accent-active",
   secondary:
-    "border border-border bg-surface-2 text-foreground hover:border-border-input",
+    "border border-border-input bg-surface-2 text-foreground hover:border-foreground",
   ghost: "text-accent-text hover:bg-surface-2",
   destructive: "bg-danger text-on-danger hover:bg-danger/90",
   "danger-ghost": "border border-danger-text text-danger-text hover:bg-danger-text/10",

@@ -169,8 +169,6 @@ export default function EditGameForm({
           label="Mon avis"
           placeholder="Ce que tu en penses (facultatif)"
           rows={4}
-          containerClassName="lg:flex-1"
-          className="lg:flex-1"
           defaultValue={entry.review ?? ""}
           maxLength={REVIEW_MAX_LENGTH}
           onChange={(event) => setReviewLength(countCharacters(event.target.value))}

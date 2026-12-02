@@ -14,7 +14,6 @@ export default function CatalogGameLoading() {
       <div className="hidden lg:block">
         <PageHeader
           backLink={{ href: "/discover", label: "Revenir à Découvrir" }}
-          eyebrow={<span aria-hidden="true">Catalogue Steam</span>}
           title="Jeu du catalogue"
           titleAs="p"
           showAddGame={false}

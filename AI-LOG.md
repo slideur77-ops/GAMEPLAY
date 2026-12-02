@@ -615,3 +615,21 @@ Chaque entrée est datée du cours Projet NoCode & IA auquel elle se rattache.
   - npm run lint et npm run build passent ; aucune couleur, taille ni mise en page modifiée ; aucune dépendance ; variables compilées à partir des tokens (vérifié dans le CSS de production)
   - Page de test temporaire (supprimée), captures avant / après du sous-agent dans ../gameplay-captures/r13/ (page entière, menu ouvert, fenêtre, message à 1440 px ; panneau de recherche à 375 px) ; rayons mesurés : 14 → 17, 19, 23 et 23 pour les éléments flottants ; 10 ou 14 → 1 pour les jaquettes et icônes ; 6 → 3, 10 → 5 et 10 → 8 pour les enfants des champs
 - **Décision** : acceptée (tableau validé). Les jaquettes et icônes à 1 px paraissent carrées : c'est voulu (les cartes ne changent pas).
+
+## 2026-12-02 — R14 : refonte « Le Classeur »
+- **Outil** : Claude Code, niveau 2 (arrêt 3 sur la critique et 3 maquettes, choix de l'utilisateur, puis application), skills Impeccable et ui-ux-pro-max, sous-agents pour la critique, les directions A, B et C, les captures et la relecture finale
+- **Prompt** : critique Impeccable écran par écran, 3 directions (ui-ux-pro-max seul, Impeccable seul, les deux ensemble) montrées en maquettes, puis appliquer la direction choisie à tous les écrans, sans changer données ni fonctionnement
+- **Résultat** :
+  - Critique : 27/40, 52 constats (3 graves : F23, F24, F45). Direction choisie : C « Le Classeur » ; arbitrages de l'utilisateur : fond légèrement bleu, contour teinté discret (45 %) plein au survol et au focus, pastilles pleines, écart de 16 px, au survol un reflet seul sans montée ; DESIGN.md : plus de petit titre au-dessus du titre de page, plus de trait à gauche de l'élément actif
+  - app/globals.css : neutres à l'encre bleu nuit en oklch, statuts recalculés, --card-hue par thème, couleurs calculées frame, frame-tint, frame-muted, frame-subtle ; [data-hue] avec accent-text 0,79 et accent-tint 0,215 / 0,06 ; classes card-frame (carte de collection, image en retrait de 4 px, reflet holographique), card-frame-neutral, card-frame-dropped, tinted-page ; plus aucun halo sans décalage (shadow-nav-active supprimée) ; sélection, curseur, barre de défilement et accent-color aux couleurs de l'appli
+  - Police : Archivo (axe de largeur, next/font, aucune dépendance) remplace Geist ; noms de jeux élargis (stretch-card), Geist Mono gardée pour les chiffres
+  - Cartes encadrées de la couleur du jeu : bibliothèque (GameCard, ligne de stats fixe, cœur sans disque), Découvrir (cadre neutre, bleu si le jeu est déjà là), « À reprendre », miniatures de « Récemment modifiés », aperçu de l'ajout (cadre neutre puis teinte de l'image), mur de l'accueil ; fiche et page catalogue teintées (tinted-page)
+  - En-tête de page sans petit titre (la donnée de la bibliothèque passe dessous) ; navigation : tuile et contour complet ; accueil : une carte annotée remplace les 3 cartes d'icônes
+  - Corrections visuelles et de texte de la critique : F5, F9, F11, F14, F15, F19, F22, F24 (en partie), F33, F40, F44, F51
+- **Vérification** :
+  - npm run lint et npm run build passent ; aucune couleur en dur hors de app/globals.css, aucun any, aucune dépendance ; app/r14-maquettes et app/r14-test (pages temporaires) supprimées
+  - Contrastes par script (deux réductions de gamut, le pire gardé), 8 thèmes et 360 teintes : texte au moins 4,5:1 partout (pires : subtle-foreground 5,77:1 sur accent-tint jaune, frame-subtle 6,35:1), on-accent 4,59:1, contour plein frame 4,83:1, border-input 3,72:1 ; contour au repos à 45 % décoratif
+  - Captures dans ../gameplay-captures/r14/ : maquettes A, B, C (1440 px), avant / après de 7 écrans à 375 et 1440 px, aucun débordement
+  - Relecture finale Impeccable : 7 corrections proposées, 6 faites (pastille neutre sur carte neutre ou Abandonnée, petites mentions teintées, légendes de l'accueil, cœur, « Pas noté » aligné, pastille « Dans ta bibliothèque ») ; reste à trancher : le badge « Ton jeu le plus joué » au-dessus du nom du bandeau
+  - Hors R14 (fonctionnement), pour un ticket R15 : F8, F23, F25, F28, F31, F36, F38, F39, F41, F42, F45, F52. CHARTE.md (Inter) contredit DESIGN.md (Archivo) : signalé, pas modifié
+- **Décision** : à valider sur les vraies pages connectées (cadres sur une bibliothèque de 30+ jeux, fiche CS2 avec Faceit).

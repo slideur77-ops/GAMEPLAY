@@ -153,7 +153,8 @@ function MostPlayedHero({
   const href = `/library/${game.mainEntryId}`;
   const hasImage = game.steamAppId !== null || game.imageUrl !== null;
   const figures = [
-    hoursFigure(game.totalHours),
+    // R14 (F11) : « sur ce jeu », pour ne pas confondre avec le temps de jeu total de la carte dessous
+    hoursFigure(game.totalHours, "sur ce jeu"),
     percentFigure(percent, "de ton temps"),
     ratingFigure(game.rating),
     statusFigure(game.status, { desktopOnly: true }),

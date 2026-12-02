@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 // « Bibliothèque indisponible » si la lecture a échoué.
 // Calculé à partir des jeux déjà chargés : un jeu compte pour 1, même sur plusieurs plateformes
 // (Minecraft sur PC et sur Switch = 1 jeu), comme les tuiles et le tableau de bord.
-function getEyebrow(games: LibraryGame[] | null) {
+function getMeta(games: LibraryGame[] | null) {
   if (games === null) return "Bibliothèque indisponible";
 
   const count = formatGameCount(games.length);
@@ -79,7 +79,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/library"
     <main className="flex w-full flex-1 flex-col px-4 py-6 md:px-7 md:py-8 3xl:px-10">
       <div className="flex w-full flex-1 flex-col">
         {/* Pas de barre de recherche dans l'en-tête : « Filtrer par nom… » fait déjà ce travail */}
-        <PageHeader eyebrow={getEyebrow(games)} title="Bibliothèque" showSearch={false} />
+        <PageHeader meta={getMeta(games)} title="Bibliothèque" showSearch={false} />
 
         <LibraryContent games={games} />
       </div>

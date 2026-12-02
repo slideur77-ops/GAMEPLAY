@@ -76,7 +76,7 @@ export default function LoginForm() {
           type="email"
           label="Email"
           autoComplete="email"
-          placeholder="matteo@exemple.com"
+          placeholder="ton@email.fr"
           required
           icon={<MailIcon className="size-5" />}
           error={errors.email}
