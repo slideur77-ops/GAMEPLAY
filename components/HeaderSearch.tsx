@@ -72,7 +72,7 @@ export default function HeaderSearch() {
           role="search"
           onSubmit={handleSubmit}
           onKeyDown={handlePanelKeyDown}
-          className="absolute inset-x-0 top-full z-20 mt-2 rounded-lg border border-border bg-surface p-3 shadow-card-hover lg:hidden"
+          className="absolute inset-x-0 top-full z-20 mt-2 rounded-nest [--radius-inner:var(--radius-md)] [--pad:calc(--spacing(3)_+_1px)] border border-border bg-surface p-3 shadow-card-hover lg:hidden"
         >
           {/* Le curseur va dans le champ dès l'ouverture : c'est ce qu'on vient de demander */}
           <SearchInput id="header-search-mobile" autoFocus {...fieldProps} />

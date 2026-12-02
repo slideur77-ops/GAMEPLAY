@@ -77,7 +77,7 @@ function ResumeItem({ game }: { game: LibraryGame }) {
         game={toImageSource(game)}
         decorative
         sizes="(min-width: 768px) 48px, 112px"
-        className="aspect-3/4 w-full rounded-lg border border-border md:w-12 md:shrink-0 md:rounded-md"
+        className="aspect-3/4 w-full rounded-lg border border-border md:w-12 md:shrink-0 md:rounded-nest-in [--radius-outer:var(--radius-lg)] [--pad:calc(--spacing(3)_+_1px)]"
       />
 
       <div className="min-w-0 flex-1">

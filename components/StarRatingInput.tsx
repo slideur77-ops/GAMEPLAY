@@ -144,7 +144,7 @@ export default function StarRatingInput({
           onClick={handleClick}
           onPointerMove={handlePointerMove}
           onPointerLeave={() => setHoverValue(null)}
-          className="flex cursor-pointer rounded-md text-star focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
+          className="flex cursor-pointer rounded-nest-in [--radius-outer:var(--radius-md)] [--pad:calc(--spacing(1)_+_1px)] text-star focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
         >
           {STAR_POSITIONS.map((position) => (
             <span key={position} className="flex size-12 items-center justify-center">

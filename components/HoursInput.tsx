@@ -21,7 +21,7 @@ type HoursInputProps = {
 const WHOLE_NUMBER_PATTERN = /^\d+$/;
 
 const STEP_BUTTON_CLASSES =
-  "flex size-11 shrink-0 items-center justify-center rounded-sm bg-surface text-foreground transition-[background-color,scale] hover:bg-border motion-safe:active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text";
+  "flex size-11 shrink-0 items-center justify-center rounded-nest-in [--radius-outer:var(--radius-md)] [--pad:calc(--spacing(1.5)_+_1px)] bg-surface text-foreground transition-[background-color,scale] hover:bg-border motion-safe:active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text";
 
 export default function HoursInput({ name, label, defaultValue, error }: HoursInputProps) {
   const [value, setValue] = useState(String(defaultValue));

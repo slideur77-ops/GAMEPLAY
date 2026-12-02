@@ -67,7 +67,7 @@ export default function Modal({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className={`m-auto max-h-[calc(100dvh-2rem)] w-full animate-dialog-in overflow-hidden rounded-lg border border-border bg-surface p-0 text-foreground shadow-card-hover backdrop:animate-fade-in backdrop:bg-background/70 backdrop:backdrop-blur-sm ${widthClassName}`}
+      className={`m-auto max-h-[calc(100dvh-2rem)] w-full animate-dialog-in overflow-hidden rounded-nest [--radius-inner:var(--radius-md)] [--pad:calc(--spacing(2)_+_1px)] border border-border bg-surface p-0 text-foreground shadow-card-hover backdrop:animate-fade-in backdrop:bg-background/70 backdrop:backdrop-blur-sm ${widthClassName}`}
     >
       {/* Le contenu remplit la fenêtre : un clic dedans ne touche jamais le fond assombri */}
       <div className="relative max-h-[calc(100dvh-2rem)] overflow-y-auto">

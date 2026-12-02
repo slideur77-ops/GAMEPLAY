@@ -51,7 +51,7 @@ export default function SearchInput({
           type="button"
           onClick={onClear}
           aria-label="Effacer la recherche"
-          className="absolute top-1/2 right-0.5 flex size-11 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
+          className="absolute top-1/2 right-0.5 flex size-11 -translate-y-1/2 items-center justify-center rounded-nest-in [--radius-outer:var(--radius-md)] [--pad:--spacing(0.5)] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
         >
           <CloseIcon className="size-4" />
         </button>

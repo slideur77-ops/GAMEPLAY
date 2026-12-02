@@ -102,7 +102,7 @@ function StatusRow({ row }: { row: DashboardStatusRow }) {
     >
       <span
         aria-hidden="true"
-        className={`flex size-9 shrink-0 items-center justify-center rounded-md border ${STATUS_ICON_CLASSES[row.status]}`}
+        className={`flex size-9 shrink-0 items-center justify-center rounded-nest-in [--radius-outer:var(--radius-lg)] [--pad:calc(--spacing(3)_+_1px)] border ${STATUS_ICON_CLASSES[row.status]}`}
       >
         <Icon className="size-4" />
       </span>
@@ -124,7 +124,7 @@ function StatusRow({ row }: { row: DashboardStatusRow }) {
               game={toImageSource(game)}
               decorative
               sizes="28px"
-              className="aspect-3/4 w-7 rounded-sm border-2 border-surface"
+              className="aspect-3/4 w-7 rounded-nest-in [--radius-outer:var(--radius-lg)] [--pad:calc(--spacing(3)_+_1px)] border-2 border-surface"
             />
           ))}
         </div>

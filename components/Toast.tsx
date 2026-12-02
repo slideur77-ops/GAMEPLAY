@@ -50,7 +50,7 @@ export default function Toast({ title, description, clearSearchParam }: ToastPro
       className="pointer-events-none fixed inset-x-4 bottom-28 z-30 flex justify-center lg:bottom-8 lg:left-20"
     >
       {isVisible && (
-        <div className="pointer-events-auto flex w-full max-w-sm animate-toast-in items-center gap-3 rounded-lg border border-border bg-surface p-3 shadow-card-hover">
+        <div className="pointer-events-auto flex w-full max-w-sm animate-toast-in items-center gap-3 rounded-nest [--radius-inner:var(--radius-md)] [--pad:calc(--spacing(3)_+_1px)] border border-border bg-surface p-3 shadow-card-hover">
           <span
             aria-hidden="true"
             className="flex size-9 shrink-0 items-center justify-center rounded-md border border-success-text/40 bg-success-tint text-success-text motion-safe:animate-pulse-once motion-safe:[animation-delay:var(--duration-slow)]"

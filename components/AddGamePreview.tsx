@@ -22,7 +22,6 @@ export type AddGamePreviewValues = {
   platform: Platform | null;
   status: Status;
   image: GameImageFields;
-  // Thème lu dans l'image choisie (R6), null sinon
   // Couleurs lues dans l'image (thème nommé et teinte exacte, R6 et R12), null tant que rien n'est lu
   colors: DetectedColors | null;
 };
@@ -75,9 +74,9 @@ export default function AddGamePreview({ values, variant }: AddGamePreviewProps)
         }`}
       >
         {hasImage ? (
-          <GameImage game={game} decorative crossfade sizes="56px" className="aspect-3/4 w-14 shrink-0 rounded-md border border-border" />
+          <GameImage game={game} decorative crossfade sizes="56px" className="aspect-3/4 w-14 shrink-0 rounded-nest-in [--radius-outer:var(--radius-lg)] [--pad:calc(--spacing(3)_+_1px)] border border-border" />
         ) : (
-          <div className={`aspect-3/4 w-14 shrink-0 rounded-md ${placeholderClasses}`}>
+          <div className={`aspect-3/4 w-14 shrink-0 rounded-nest-in [--radius-outer:var(--radius-lg)] [--pad:calc(--spacing(3)_+_1px)] ${placeholderClasses}`}>
             <ImageIcon className="size-5" />
           </div>
         )}
@@ -108,10 +107,10 @@ export default function AddGamePreview({ values, variant }: AddGamePreviewProps)
             decorative
             crossfade
             sizes="(min-width: 1280px) 360px, 300px"
-            className="aspect-3/4 w-full rounded-lg border border-border"
+            className="aspect-3/4 w-full rounded-nest-in [--radius-outer:var(--radius-lg)] [--pad:calc(--spacing(3)_+_1px)] border border-border"
           />
         ) : (
-          <div className={`aspect-3/4 w-full rounded-lg px-6 text-center ${placeholderClasses}`}>
+          <div className={`aspect-3/4 w-full rounded-nest-in [--radius-outer:var(--radius-lg)] [--pad:calc(--spacing(3)_+_1px)] px-6 text-center ${placeholderClasses}`}>
             <ImageIcon className="size-8" />
             <p className="text-sm">Ta jaquette s&apos;affichera ici. Trouve-la à l&apos;étape 1.</p>
           </div>

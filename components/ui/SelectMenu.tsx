@@ -251,7 +251,7 @@ export default function SelectMenu({
           aria-labelledby={labelId}
           aria-activedescendant={isOpen ? optionId(activeIndex) : undefined}
           onKeyDown={handleListKeyDown}
-          className={`absolute top-full right-0 left-0 z-20 mt-2 max-h-80 overflow-y-auto rounded-lg border border-border bg-surface p-1.5 shadow-card-hover transition-[opacity,scale,visibility] focus-visible:outline-hidden ${
+          className={`absolute top-full right-0 left-0 z-20 mt-2 max-h-80 overflow-y-auto rounded-nest [--radius-inner:var(--radius-md)] [--pad:calc(--spacing(1.5)_+_1px)] border border-border bg-surface p-1.5 shadow-card-hover transition-[opacity,scale,visibility] focus-visible:outline-hidden ${
             align === "end" ? "origin-top md:left-auto md:w-72 md:origin-top-right" : "origin-top"
           } ${
             isOpen

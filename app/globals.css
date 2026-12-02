@@ -429,6 +429,19 @@
   }
 }
 
+/* Arrondis concentriques (R13 ; DESIGN.md, Rayons) : rayon extérieur = rayon intérieur + écart
+   (padding + bordure). Règle validée : les cartes de la page restent à lg ; dans une carte, ce sont les
+   enfants qui s'adaptent (rounded-nest-in) ; les éléments flottants (menu, fenêtre, message, panneau)
+   et les enfants des champs suivent le calcul. Chaque composant pose ses variables avec les tokens :
+   - rounded-nest (conteneur) : --radius-inner (rayon de l'enfant) et --pad (écart) ;
+   - rounded-nest-in (enfant) : --radius-outer (rayon du conteneur) et --pad ; jamais en dessous de 0. */
+@utility rounded-nest {
+  border-radius: calc(var(--radius-inner) + var(--pad));
+}
+@utility rounded-nest-in {
+  border-radius: max(0px, calc(var(--radius-outer) - var(--pad)));
+}
+
 /* Visuel d'un jeu sans image (DESIGN.md), utilisé par components/GameCover.tsx.
    Fond surface et trois taches floues aux couleurs du thème de l'élément (data-theme) :
    accent-tint en bas à gauche, accent en haut à droite, accent-text dans le coin.

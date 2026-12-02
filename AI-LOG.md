@@ -600,3 +600,18 @@ Chaque entrée est datée du cours Projet NoCode & IA auquel elle se rattache.
   - Corrigé pendant les vérifications : au clavier, chaque flèche lançait un enregistrement (10 appuis = 10 enregistrements) ; maintenant 10 appuis = un seul, la page suit en direct
   - À faire avec un vrai compte : exécuter la migration et sa requête de contrôle dans Supabase AVANT de déployer (la bibliothèque lit theme_hue), puis vérifier que le curseur, les pastilles et « Couleur de l'image » restent après rechargement
 - **Décision** : à valider. Teinte en degrés OKLCH ; une pastille remet la teinte à vide ; une image sans couleur lisible ne change rien.
+
+## 2026-12-02 — R13 : arrondis concentriques
+- **Outil** : Claude Code, niveau 2 (enchaîné après R12, arrêt obligatoire sur le tableau d'audit), avec un sous-agent pour les captures avant / après
+- **Prompt** : auditer les couples parent / enfant arrondis et appliquer rayon extérieur = rayon intérieur + écart (padding + bordure), avec des variables et des tokens, sans toucher aux couleurs, tailles ni mise en page
+- **Résultat** :
+  - Règle validée : **les cartes de la page restent à lg (14 px) partout ; dans une carte, ce sont les enfants qui s'adaptent ; les éléments flottants (menu, fenêtre, message, panneau) grandissent selon le calcul**. Les champs restent à md et leurs enfants s'adaptent.
+  - app/globals.css : utilités rounded-nest (conteneur : calc(--radius-inner + --pad)) et rounded-nest-in (enfant : max(0, --radius-outer − --pad)) ; chaque composant pose ses variables avec les tokens (--radius-md, --radius-lg, --spacing(n) + 1 px de bordure)
+  - Éléments flottants : menu déroulant 17 px (SelectMenu), fenêtre 19 px (Modal), message 23 px (Toast), panneau de recherche mobile 23 px (HeaderSearch)
+  - Enfants dans une carte de 14 px avec 13 px d'écart : 1 px pour les jaquettes de l'aperçu de l'ajout (compact et carte), l'icône et les mini-jaquettes des lignes « Statuts », la jaquette de « À reprendre » à partir de 768 px
+  - Enfants de champs : boutons − et + des heures 3 px, zone des étoiles 5 px (visible au focus), bouton Effacer de la recherche 8 px (visible au focus)
+  - Non concernés : couples avec un écart de 14 px ou plus (cartes en p-4, p-5, p-6), cercles et pastilles rondes ; déjà conformes : GameCard, CatalogCard, images coupées par overflow-hidden
+- **Vérification** :
+  - npm run lint et npm run build passent ; aucune couleur, taille ni mise en page modifiée ; aucune dépendance ; variables compilées à partir des tokens (vérifié dans le CSS de production)
+  - Page de test temporaire (supprimée), captures avant / après du sous-agent dans ../gameplay-captures/r13/ (page entière, menu ouvert, fenêtre, message à 1440 px ; panneau de recherche à 375 px) ; rayons mesurés : 14 → 17, 19, 23 et 23 pour les éléments flottants ; 10 ou 14 → 1 pour les jaquettes et icônes ; 6 → 3, 10 → 5 et 10 → 8 pour les enfants des champs
+- **Décision** : acceptée (tableau validé). Les jaquettes et icônes à 1 px paraissent carrées : c'est voulu (les cartes ne changent pas).
